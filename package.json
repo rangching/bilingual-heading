@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "verify:data": "tsx scripts/verify-curriculum.ts"
+    "verify:data": "tsx scripts/verify-curriculum.ts",
+    "export:offline": "tsx scripts/export-offline-pack.ts"
   },
   "dependencies": {
     "firebase": "^13.5.1",
