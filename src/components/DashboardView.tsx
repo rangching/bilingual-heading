@@ -326,7 +326,7 @@ export function DashboardView({
                     尚未完成分級前測（初級／儲備／精進班）
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    門檻：&lt;{schoolConfig.reserveCutoff} 初級 · {schoolConfig.reserveCutoff}–{schoolConfig.advancedCutoff - 1} 儲備 · ≥{schoolConfig.advancedCutoff} 精進
+                    分級區間：初級 20–40 · 儲備 35–60 · 精進 65–79+（自動切點：&lt;{schoolConfig.reserveCutoff} / {schoolConfig.reserveCutoff}–{schoolConfig.advancedCutoff - 1} / ≥{schoolConfig.advancedCutoff}）
                   </p>
                 </>
               )}
@@ -427,7 +427,7 @@ export function DashboardView({
             </div>
             {!immersionMode && (
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 82–98：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論
+                目標 ECL 65–79（含以上）：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論
               </p>
             )}
           </div>
@@ -452,7 +452,7 @@ export function DashboardView({
             </div>
             {!immersionMode && (
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 68–82：被動語態、第二類假設、過去情態動詞、附加問句、使役動詞與動名詞／不定詞
+                目標 ECL 35–60：被動語態、第二類假設、過去情態動詞、附加問句、使役動詞與動名詞／不定詞
               </p>
             )}
           </div>
@@ -477,7 +477,7 @@ export function DashboardView({
             </div>
             {!immersionMode && (
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 10–64：完整 48 課精編教材、三大基礎時態、完成式與 12 段 Lackland AFB 情境對話
+                目標 ECL 20–40：完整 48 課精編教材、三大基礎時態、完成式與 12 段 Lackland AFB 情境對話
               </p>
             )}
           </div>

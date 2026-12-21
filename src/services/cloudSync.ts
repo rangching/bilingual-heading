@@ -30,7 +30,7 @@ import type {
 import type { AppProgressState, ExamAttempt, QuizSkill } from '../types/curriculum';
 
 const IDENTITY_KEY = 'rocna-alc-student-identity-v1';
-const LOCAL_CONFIG_KEY = 'rocna-alc-local-school-config-v1';
+const LOCAL_CONFIG_KEY = 'rocna-alc-local-school-config-v2';
 const LOCAL_SUBMISSIONS_KEY = 'rocna-alc-local-submissions-v1';
 
 const SKILLS: QuizSkill[] = ['grammar', 'tense', 'vocabulary', 'context'];

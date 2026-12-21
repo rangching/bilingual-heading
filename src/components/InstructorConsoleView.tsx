@@ -200,11 +200,23 @@ export function InstructorConsoleView({
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
-    const rCut = Math.max(0, Math.min(100, Number(cfgReserveCutoff) || 65));
-    const aCut = Math.max(rCut, Math.min(100, Number(cfgAdvancedCutoff) || 80));
+    const parsedR = Number(cfgReserveCutoff);
+    const parsedA = Number(cfgAdvancedCutoff);
+    const parsedT = Number(cfgThreshold);
+    const rCut = Math.max(
+      0,
+      Math.min(100, Number.isFinite(parsedR) ? parsedR : DEFAULT_SCHOOL_CONFIG.reserveCutoff)
+    );
+    const aCut = Math.max(
+      rCut,
+      Math.min(100, Number.isFinite(parsedA) ? parsedA : DEFAULT_SCHOOL_CONFIG.advancedCutoff)
+    );
     const updatedCfg: SchoolPublicConfig = {
       schoolName: cfgName.trim() || DEFAULT_SCHOOL_CONFIG.schoolName,
-      eclPassThreshold: Math.max(0, Math.min(100, Number(cfgThreshold) || 70)),
+      eclPassThreshold: Math.max(
+        0,
+        Math.min(100, Number.isFinite(parsedT) ? parsedT : DEFAULT_SCHOOL_CONFIG.eclPassThreshold)
+      ),
       reserveCutoff: rCut,
       advancedCutoff: aCut,
       cohorts: cohorts.length ? cohorts : DEFAULT_SCHOOL_CONFIG.cohorts,
@@ -318,12 +330,12 @@ export function InstructorConsoleView({
   // ECL score histogram buckets
   const eclBuckets = useMemo(() => {
     const buckets = [
-      { label: '<50', min: 0, max: 49, count: 0, color: '#ef4444' },
-      { label: '50–59', min: 50, max: 59, count: 0, color: '#f97316' },
-      { label: '60–69', min: 60, max: 69, count: 0, color: '#eab308' },
-      { label: '70–79', min: 70, max: 79, count: 0, color: '#0ea5e9' },
-      { label: '80–89', min: 80, max: 89, count: 0, color: '#10b981' },
-      { label: '90–100', min: 90, max: 100, count: 0, color: '#c8a03e' },
+      { label: '<20', min: 0, max: 19, count: 0, color: '#ef4444' },
+      { label: '20–34', min: 20, max: 34, count: 0, color: '#f97316' },
+      { label: '35–49', min: 35, max: 49, count: 0, color: '#eab308' },
+      { label: '50–64', min: 50, max: 64, count: 0, color: '#0ea5e9' },
+      { label: '65–79', min: 65, max: 79, count: 0, color: '#10b981' },
+      { label: '80+', min: 80, max: 100, count: 0, color: '#c8a03e' },
     ];
     for (const p of profiles) {
       if (p.latestEclEstimate === null) continue;
@@ -376,9 +388,9 @@ export function InstructorConsoleView({
       avgPlacement: number | null;
       avgLatest: number | null;
     }> = [
-      { id: 'basic', label: '初級班', range: `前測 < ${schoolConfig.reserveCutoff}`, badge: 'badge-teal', count: 0, avgPlacement: null, avgLatest: null },
-      { id: 'reserve', label: '儲備班', range: `前測 ${schoolConfig.reserveCutoff}–${schoolConfig.advancedCutoff - 1}`, badge: 'badge-gold', count: 0, avgPlacement: null, avgLatest: null },
-      { id: 'advanced', label: '精進班', range: `前測 ≥ ${schoolConfig.advancedCutoff}`, badge: 'bg-[#0a1e3d] text-gold-300', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'basic', label: '初級班', range: `ECL 20–40（前測 < ${schoolConfig.reserveCutoff}）`, badge: 'badge-teal', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'reserve', label: '儲備班', range: `ECL 35–60（前測 ${schoolConfig.reserveCutoff}–${schoolConfig.advancedCutoff - 1}）`, badge: 'badge-gold', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'advanced', label: '精進班', range: `ECL 65–79（含以上）（前測 ≥ ${schoolConfig.advancedCutoff}）`, badge: 'bg-[#0a1e3d] text-gold-300', count: 0, avgPlacement: null, avgLatest: null },
       { id: 'unassigned', label: '尚未分級', range: '未完成 24 題前測', badge: 'bg-[var(--bg-elevated)] text-[var(--text-muted)]', count: 0, avgPlacement: null, avgLatest: null },
     ];
     for (const bk of buckets) {
@@ -853,9 +865,9 @@ export function InstructorConsoleView({
               className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
             >
               <option value="ALL">全部分級（初／儲／精）</option>
-              <option value="basic">初級班（B1–12）</option>
-              <option value="reserve">儲備班（B13–18）</option>
-              <option value="advanced">精進班（B19–24）</option>
+              <option value="basic">初級班（B1–12｜20–40）</option>
+              <option value="reserve">儲備班（B13–18｜35–60）</option>
+              <option value="advanced">精進班（B19–24｜65–79+）</option>
               <option value="unassigned">尚未分級</option>
             </select>
 
@@ -1291,6 +1303,7 @@ export function InstructorConsoleView({
                   onChange={(e) => setCfgReserveCutoff(Number(e.target.value))}
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
                 />
+                <p className="text-[10px] text-[var(--text-muted)]">預設 35（對應 35–60）</p>
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="cfg-advanced" className="text-xs font-bold">
@@ -1306,6 +1319,7 @@ export function InstructorConsoleView({
                   onChange={(e) => setCfgAdvancedCutoff(Number(e.target.value))}
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
                 />
+                <p className="text-[10px] text-[var(--text-muted)]">預設 65（對應 65–79 含以上）</p>
               </div>
             </div>
 

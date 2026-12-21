@@ -7,7 +7,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 13: Logistics, Sports & Ability Modals',
     titleZh: 'ALC 第 13 冊：軍需後勤、體能競賽與能力情態助動詞',
-    eclTarget: '68–72',
+    eclTarget: '35–40',
     primaryTense: 'Modals (could / be able to), Phrasal Verbs & So / Too / Either / Neither',
     themeSummaryZh:
       '第 13 冊正式進入 Level III 儲備班，重點涵蓋過去一般能力 could 與特定事件成功 was/were able to 的辨析、可分離與不可分離片語動詞的代名詞位置，以及表示附和與省略的 so / too / either / neither 句型。主題結合美軍 Lackland 基地倉儲補給、海上整補作業與軍校體能聯賽。',
@@ -460,12 +460,12 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 14: Passive Voice, Clauses & Ceremonies',
     titleZh: 'ALC 第 14 冊：全時態被動語態、關係副詞與海軍典禮',
-    eclTarget: '70–74',
+    eclTarget: '40–45',
     primaryTense: 'Passive Voice (All Tenses & Modals) & Adjective Clauses (where / when)',
     themeSummaryZh:
       '第 14 冊系統性整合英文被動語態（含進行式、完成式、未來式與情態助動詞被動），並深入訓練形容詞子句中的關係副詞 where 與 when。情境涵蓋海軍艦艇成軍與主官交接典禮、禮賓儀節及基地宿舍租賃合約管理。',
     navyNoteZh:
-      '在正式軍事命令、安全通報與成軍典禮司儀稿中，英文極常使用被動語態來強調「受詞／任務本身」而非特定執行者（例如 All weapons must be cleared before boarding）。熟悉 being / been / be 三種被動助動詞變化，是突破 ECL 70 分以上的關鍵門檻。',
+      '在正式軍事命令、安全通報與成軍典禮司儀稿中，英文極常使用被動語態來強調「受詞／任務本身」而非特定執行者（例如 All weapons must be cleared before boarding）。熟悉 being / been / be 三種被動助動詞變化，是突破儲備班 ECL 35–60 核心門檻的關鍵門檻。',
     patterns: [
       {
         id: 'b14-p1',
@@ -923,7 +923,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 15: Unreal Conditionals & Overseas TDY',
     titleZh: 'ALC 第 15 冊：第二條件句、過去未實現計畫與海外出差',
-    eclTarget: '72–76',
+    eclTarget: '44–49',
     primaryTense: 'Type 2 Unreal Conditionals & Future-in-the-Past (was going to)',
     themeSummaryZh:
       '第 15 冊聚焦與現在或未來事實相反的第二條件句（If + V2/were, would + V）、搭配 wish 的假設語氣，以及用來表達「原本打算做卻臨時生變」的 was/were going to 句型。主題結合海外臨時出差（TDY）、海關簽證、差旅核銷與艦隊靠港休假（port call / liberty）。',
@@ -1381,7 +1381,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 16: Past Modals, Leadership & Aviation',
     titleZh: 'ALC 第 16 冊：過去情態助動詞、領導統御與艦載航空',
-    eclTarget: '74–78',
+    eclTarget: '48–53',
     primaryTense: 'Past Modals (should have V-pp, had better) & Preferences (would rather)',
     themeSummaryZh:
       '第 16 冊進入進階推論與建言領域，重點包括過去情態助動詞（should have / must have / might have + V-pp）、具警告意味的 had better (not) + V，以及區分同主詞與異主詞的偏好句型 would rather。主題橫跨領導統御與問責、醫療檢傷與失溫處置，以及艦載航空飛行甲板作業。',
@@ -1839,10 +1839,10 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 17: Tags, Embedded Questions & Causatives',
     titleZh: 'ALC 第 17 冊：附加問句、嵌入問句、分詞形容詞與使役動詞',
-    eclTarget: '76–80',
+    eclTarget: '52–56',
     primaryTense: 'Tag Questions, Embedded Questions, -ing/-ed Adjectives & Causatives',
     themeSummaryZh:
-      '第 17 冊是 ECL 衝刺 80 分的語法樞紐，一次攻克四大高頻考點：反意附加問句（含特殊句型）、嵌入間接問句（直述語序）、情緒分詞形容詞（-ing vs. -ed），以及被動使役句（have / get + O + V-pp）。情境聚焦艦艇進塢大修、設備校準查核與嚴格作戰訓練。',
+      '第 17 冊是 儲備班衝刺精進門檻（ECL 65+）的語法樞紐，一次攻克四大高頻考點：反意附加問句（含特殊句型）、嵌入間接問句（直述語序）、情緒分詞形容詞（-ing vs. -ed），以及被動使役句（have / get + O + V-pp）。情境聚焦艦艇進塢大修、設備校準查核與嚴格作戰訓練。',
     navyNoteZh:
       '在跨軍種驗收與乾塢維修（dry dock overhaul）會議中，軍官常用嵌入問句提出禮貌查證（Could you confirm whether the sonar dome has been sealed?），並以被動使役句回報委外維修項目（We had the bulkhead repainted），表達精準且專業。',
     patterns: [
@@ -2302,12 +2302,12 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
     track: 'reserve',
     titleEn: 'ALC Book 18: Gerunds, Used To & Correlatives',
     titleZh: 'ALC 第 18 冊：虛主詞 It、動名詞與不定詞、習慣與對等連接詞',
-    eclTarget: '78–82',
+    eclTarget: '55–60',
     primaryTense: 'Anticipatory It, Gerunds/Infinitives, Be/Get Used To & Correlative Conjunctions',
     themeSummaryZh:
       '第 18 冊為 Level III 儲備班壓軸總結，全面整合四大高階結構：虛主詞 It 句型、動名詞與不定詞的動詞搭配與語意差異、be/get used to + V-ing 的適應概念，以及對等連接詞（not only...but also、neither...nor、either...or）的平行結構與就近原則。情境涵蓋跨軍種互通性、安全查核與艦橋模擬器結訓。',
     navyNoteZh:
-      '達成 ECL 80 分是軍校儲備班邁向美國專業軍事教育（PME）與聯軍協同作戰（coalition interoperability）的重要門檻。運用 Not only does... but it also... 等結構進行高階簡報，能讓你的英語表達更具軍事參謀的說服力與條理性。',
+      '完成儲備班 ECL 35–60 訓練並銜接精進班（ECL 65+），是軍校學員邁向美國專業軍事教育（PME）與聯軍協同作戰（coalition interoperability）的重要門檻。運用 Not only does... but it also... 等結構進行高階簡報，能讓你的英語表達更具軍事參謀的說服力與條理性。',
     patterns: [
       {
         id: 'b18-p1',

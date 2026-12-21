@@ -5,7 +5,7 @@ export const BOOK_05: Book = {
   level: 1,
   titleEn: 'Medical, Future "will" & Quantifiers',
   titleZh: '軍醫看診、未來簡單式 will 與可數／不可數名詞量詞',
-  eclTarget: '36–44',
+  eclTarget: '28–30',
   primaryTense: 'Simple Future (will / won’t) & There is/are + Quantifiers',
   themeSummaryZh:
     '學習身體部位與傷病表達（sick call）、營舍設施盤點（There is / There are）、未來簡單式 will（命令、承諾、航期預測），以及 ECL 必考的可數／不可數名詞量詞（some, any, a few, a little, much, many）。',

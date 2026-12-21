@@ -5,7 +5,7 @@ export const BOOK_06: Book = {
   level: 1,
   titleEn: 'Weather, Transportation & Indirect Objects',
   titleZh: '海空氣象簡報、交通通信與雙賓語結構',
-  eclTarget: '42–48',
+  eclTarget: '29–31',
   primaryTense: 'Level I Tense Consolidation & Indirect Objects (to / for)',
   themeSummaryZh:
     '作為 Level I（Books 1–6）收官總結冊，整合現在／過去／未來三大基礎時態，精熟氣象簡報詞彙（visibility / thunderstorm / overcast）、雙賓語（give IO DO vs. give DO to/for IO）以及 Why/Because 因果說明與 APO/FPO 軍郵金融表達。',

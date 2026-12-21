@@ -7,7 +7,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 19: Joint Operations & Intelligence Analysis',
     titleZh: '聯合作戰與情報研判',
-    eclTarget: '82–86',
+    eclTarget: '65–68',
     primaryTense: 'Type 3 Conditional, Wish / If Only & Past Modals of Deduction',
     themeSummaryZh:
       '本冊聚焦聯合作戰事後檢討（AAR）與情報評估情境，精熟第三類過去非真實條件句、wish / if only 懊悔句型，以及過去推測情態動詞（must have / couldn’t have / might have）。',
@@ -499,7 +499,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 20: Naval Engineering & Technical Systems',
     titleZh: '輪機工程與技術維護',
-    eclTarget: '84–88',
+    eclTarget: '67–70',
     primaryTense: 'Reduced Relative Clauses, Causative Passive & Advanced Quantifiers',
     themeSummaryZh:
       '聚焦艦艇推進系統、船體結構與定保檢修文本，熟練分詞簡化關係子句（主動/被動）、使役被動（have/get something done）與高階數量詞搭配主謂一致。',
@@ -976,7 +976,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 21: Command Briefings & Strategic Policy',
     titleZh: '指揮簡報與戰略政策',
-    eclTarget: '86–90',
+    eclTarget: '70–73',
     primaryTense: 'Mandative Subjunctive Mood & Future Perfect',
     themeSummaryZh:
       '模擬艦隊指揮簡報、國防預算協調與戰略政策文件，精熟假設語氣（Subjunctive Mood：insist/recommend/vital that S + V）以及未來完成式（will have + V-pp）來規劃任務里程碑。',
@@ -1463,7 +1463,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 22: Crisis Response & Damage Control',
     titleZh: '危機處置與損管應變',
-    eclTarget: '88–92',
+    eclTarget: '72–76',
     primaryTense: 'Mixed & Inverted Conditionals & Clauses of Concession',
     themeSummaryZh:
       '聚焦艦艇破口搶救、醫療後送與惡劣海象應變，攻克混合條件句、省略 if 之倒裝條件句（Had we known / Should it fail / Were they to），以及讓步轉折句（despite / although / whereas）。',
@@ -1945,7 +1945,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 23: Maritime Law & Naval Diplomacy',
     titleZh: '海洋法規與海軍外交',
-    eclTarget: '90–94',
+    eclTarget: '75–79',
     primaryTense: 'Perfect Participle Clauses, As If / As Though & Negative Inversion',
     themeSummaryZh:
       '涵蓋聯合國海洋法公約（UNCLOS）核心概念、領海無害通過、港口訪問與外交斡旋，精熟完成式分詞構句（Having V-pp）、as if / as though 彷彿句型與否定副詞倒裝（Not only did... / Seldom have...）。',
@@ -2427,7 +2427,7 @@ export const LEVEL_IV_BOOKS: AdvancedBook[] = [
     track: 'advanced',
     titleEn: 'Book 24: ECL 92–98 Mastery — Idioms, Phrasal Verbs & Inference',
     titleZh: 'ECL 高分衝刺：習語、片語動詞與推論閱讀',
-    eclTarget: '92–98',
+    eclTarget: '79+',
     primaryTense: 'Idiomatic Mastery, Phrasal Verbs & Multi-Sentence Inference',
     themeSummaryZh:
       '本冊專攻 ECL 90+ 最具鑑別度的三大題型：高階軍事與海事來源習語、多義片語動詞（separable/inseparable），以及需要整合跨句線索的簡短軍情推論閱讀。',

@@ -5,7 +5,7 @@ export const BOOK_07: Book = {
   level: 2,
   titleEn: 'Shapes, Comparisons & Shipboard Specs',
   titleZh: '幾何形狀、比較級與艦艇規格',
-  eclTarget: '45–52',
+  eclTarget: '31–33',
   primaryTense: 'Comparatives, Superlatives & Purpose Clauses',
   themeSummaryZh:
     '進入 Level 2 第一冊，本冊從靜態描述升級為精確比較與用途說明。內容涵蓋幾何形狀與艦艇尺寸描述（look like / dimensions）、數學運算與方位角比較（comparatives / both / other）、軍官宿舍 BOQ 與住艙設施的最高級（superlatives / some / any），以及住艙維修工具與目的子句（use X to V / for V-ing），並預習間接要求句型。',

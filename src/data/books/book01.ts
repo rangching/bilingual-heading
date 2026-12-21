@@ -5,7 +5,7 @@ export const BOOK_01: Book = {
   level: 1,
   titleEn: 'The Classroom, People & Barracks Basics',
   titleZh: '教室環境、人員身分與營舍基礎指令',
-  eclTarget: '10–18',
+  eclTarget: '20–22',
   primaryTense: 'Simple Present of "be" & Imperatives',
   themeSummaryZh:
     '建立美軍英語課程（ALC）第一週必備能力：辨識教室與艦艇艙間物品、介紹軍階與國籍、詢問地點與時間，並正確執行教官與值更官的基礎祈使句命令。',

@@ -5,7 +5,7 @@ export const BOOK_08: Book = {
   level: 2,
   titleEn: 'Navigation, Fitness & Radio Commands',
   titleZh: '地圖導航、體能測驗與無線電指令',
-  eclTarget: '50–56',
+  eclTarget: '32–34',
   primaryTense: 'Future "be going to", Modals of Possibility & Indirect Commands',
   themeSummaryZh:
     '本冊聚焦於「行動計畫、推測語氣與指令傳遞」。內容依序涵蓋基地地圖導航與 be going to 計畫未來式、海軍 PRT 體能訓練與不定詞受詞（want/need/forget/remember + to V、as...as）、無線電與電話禮儀中的可能性情態動詞（may/might/could）與正式受格 whom，最後強化值更台（quarterdeck）轉述命令（tell/ask + O + (not) to V）與時間長度 for。',

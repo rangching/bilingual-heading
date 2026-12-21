@@ -5,7 +5,7 @@ export const BOOK_10: Book = {
   level: 2,
   titleEn: 'ALC Book 10: SOP, Polite Requests & Maintenance',
   titleZh: 'ALC 第 10 冊：標準作業程序、禮貌請求與裝備保養',
-  eclTarget: '58–64',
+  eclTarget: '35–37',
   primaryTense: 'Expectation "be supposed to", Polite Requests & Time Clauses',
   themeSummaryZh:
     '進入 Level 2 第一冊，本冊聚焦於軍事與日常執勤中最實用的「規範期待（be supposed to）」、「高階禮貌請求（Would/Do you mind）」、「維修耗時與不定詞評價（it takes / be + adj + to V）」，以及結合海軍職務代號（Designators）與時間子句的職涯簡報。',

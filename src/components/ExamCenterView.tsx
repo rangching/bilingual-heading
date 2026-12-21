@@ -287,7 +287,7 @@ export function ExamCenterView({
               {!immersionMode && (
                 <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
                   先完成 <strong>24 題跨級前測</strong>（初級 8 題＋儲備 8 題＋精進 8 題，限時 18 分鐘），系統即自動對應專屬班別題庫，並開放向上跨級挑戰。
-                  門檻：&lt;{schoolConfig.reserveCutoff} 初級班｜{schoolConfig.reserveCutoff}–{schoolConfig.advancedCutoff - 1} 儲備班｜≥{schoolConfig.advancedCutoff} 精進班
+                  班別區間：初級班 20–40｜儲備班 35–60｜精進班 65–79（含以上）（自動切點：&lt;{schoolConfig.reserveCutoff} 初級 · {schoolConfig.reserveCutoff}–{schoolConfig.advancedCutoff - 1} 儲備 · ≥{schoolConfig.advancedCutoff} 精進）
                 </p>
               )}
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -359,7 +359,7 @@ export function ExamCenterView({
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                  Books 1–12 · 120 題
+                  Books 1–12 · ECL 20–40 · 120 題
                 </span>
                 {renderTrackBadge('basic')}
               </div>
@@ -415,7 +415,7 @@ export function ExamCenterView({
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="badge-gold rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                  Books 13–18 · 90 題
+                  Books 13–18 · ECL 35–60 · 90 題
                 </span>
                 {renderTrackBadge('reserve')}
               </div>
@@ -471,7 +471,7 @@ export function ExamCenterView({
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-[10px] font-bold text-gold-300">
-                  Books 19–24 · 90 題
+                  Books 19–24 · ECL 65–79+ · 90 題
                 </span>
                 {renderTrackBadge('advanced')}
               </div>
@@ -834,6 +834,16 @@ export function ExamCenterView({
                 <p className="text-xs text-slate-200 sm:text-sm">
                   對應題庫：{TRACK_META[lastPlacement.track].bookRange} — {TRACK_META[lastPlacement.track].descriptionZh}
                 </p>
+                {lastPlacement.score >= 35 && lastPlacement.score <= 40 && (
+                  <p className="rounded-lg border border-gold-300/40 bg-gold-400/15 px-3 py-1.5 text-xs text-gold-100">
+                    註：35–40 分屬初級班（20–40）與儲備班（35–60）銜接重疊區，系統預設建議進入儲備班；若需加強基礎亦可先修初級班。
+                  </p>
+                )}
+                {lastPlacement.score >= 61 && lastPlacement.score < schoolConfig.advancedCutoff && (
+                  <p className="rounded-lg border border-sky-300/40 bg-sky-400/15 px-3 py-1.5 text-xs text-sky-100">
+                    註：已逼近精進班門檻（{schoolConfig.advancedCutoff} 分），建議完成儲備班精熟後直接向上跨級挑戰精進班。
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
                     type="button"

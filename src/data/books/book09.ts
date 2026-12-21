@@ -5,7 +5,7 @@ export const BOOK_09: Book = {
   level: 2,
   titleEn: 'Banking, Traffic Safety & Accountability',
   titleZh: '軍中金融、交通安全與責任回報',
-  eclTarget: '54–60',
+  eclTarget: '34–36',
   primaryTense: 'Past Progressive & Advice Modals',
   themeSummaryZh:
     '本冊是 Level 2 的核心樞紐，銜接日常基地生活與高風險事件處置。內容涵蓋軍中銀行帳戶與津貼匯撥（allotment / deposit / withdraw）、交通安全與過去進行式打斷動作（was/were V-ing when V2）、軍官建議與嚴厲安全警語（should / ought to / could / had better），以及裝備遺失責任回報（apologize for + V-ing、that 名詞子句、still / anymore）。',

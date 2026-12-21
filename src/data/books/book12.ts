@@ -5,10 +5,10 @@ export const BOOK_12: Book = {
   level: 2,
   titleEn: 'ALC Book 12: Climate, Heritage, Decisions & SERE',
   titleZh: 'ALC 第 12 冊：部署天候、海軍傳承、職涯抉擇與野外求生',
-  eclTarget: '66–75',
+  eclTarget: '38–40',
   primaryTense: 'Type 1 Conditionals, used to / would & Past Perfect',
   themeSummaryZh:
-    '第 12 冊作為 Level 2 總結冊，全面整合第一條件句（If / unless）、so...that 結果子句、already/still/anymore、不定代名詞、過去習慣（used to / would vs. be used to）、過去完成式（had + V-pp）與間接 Wh- 疑問句，帶領學員穩健邁向 ECL 70–75 分高標。',
+    '第 12 冊作為 Level 2 總結冊，全面整合第一條件句（If / unless）、so...that 結果子句、already/still/anymore、不定代名詞、過去習慣（used to / would vs. be used to）、過去完成式（had + V-pp）與間接 Wh- 疑問句，帶領學員完成初級班 ECL 20–40 基礎奠基，穩健銜接儲備班。',
   navyNoteZh:
     '無論是颱風海象評估（Sea State & Typhoon Contingency）、軍官派任與進修決策（PME）、造船廠與艦艇歷史導覽（Shipyard & Heritage），或是落海與求生訓練（SERE / Man Overboard），都需要精準表達「先後時間序（Past Perfect）」與「應變條件（Type 1 Conditional）」。',
   dialogueTitle: 'Pre-Sortie Weather Brief & Naval Heritage Tour',

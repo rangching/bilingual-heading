@@ -5,7 +5,7 @@ export const BOOK_04: Book = {
   level: 1,
   titleEn: 'Simple Past, Military Uniforms & Modals',
   titleZh: '過去簡單式、軍種服儀與基礎情態助動詞',
-  eclTarget: '30–38',
+  eclTarget: '26–28',
   primaryTense: 'Simple Past (Regular & Irregular) & can / must / may',
   themeSummaryZh:
     '全面攻克英文最核心的過去簡單式（規則 -ed 發音與不規則動詞三態），結合美軍／海軍服儀詞彙與三大基礎情態助動詞 can（能力）、must（義務）、may（許可）。',

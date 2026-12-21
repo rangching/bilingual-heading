@@ -59,8 +59,8 @@ npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
    - 欄位：
      - `schoolName` (string)：`中華民國海軍軍官學校`
      - `eclPassThreshold` (number)：`70`
-     - `reserveCutoff` (number)：`65`（儲備班前測切分門檻）
-     - `advancedCutoff` (number)：`80`（精進班前測切分門檻）
+     - `reserveCutoff` (number)：`35`（儲備班前測切分門檻，對應 35–60）
+     - `advancedCutoff` (number)：`65`（精進班前測切分門檻，對應 65–79 含以上）
      - `cohorts` (array of string)：`["官校-115年班甲班", "官校-115年班乙班", "官校-116年班甲班", "技校-士官二專班", "技校-常備士官班", "赴美先修專班"]`
      - `updatedAt` (timestamp)：選擇當前時間
 

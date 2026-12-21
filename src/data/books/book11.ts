@@ -5,7 +5,7 @@ export const BOOK_11: Book = {
   level: 2,
   titleEn: 'ALC Book 11: Medical, Traffic, Logistics & PAO',
   titleZh: 'ALC 第 11 冊：醫療適航、營區交通、後勤申訴與新聞簡報',
-  eclTarget: '62–70',
+  eclTarget: '37–39',
   primaryTense: 'Present Perfect (Progressive), Relative Clauses & Reported Speech',
   themeSummaryZh:
     '第 11 冊是 ECL 突破 65 分門檻的關鍵轉折。重點涵蓋現在完成式與完成進行式（體檢追蹤）、關係子句（營區交通法規）、too...to / enough to（後勤退貨與缺失申訴），以及新聞官（PAO）簡報最核心的間接引述（Reported Speech）。',

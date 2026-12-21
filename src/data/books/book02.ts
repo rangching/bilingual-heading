@@ -5,7 +5,7 @@ export const BOOK_02: Book = {
   level: 1,
   titleEn: 'Family, Possessives & Present Progressive',
   titleZh: '家庭人員、所有格與現在進行式動態描述',
-  eclTarget: '18–26',
+  eclTarget: '22–24',
   primaryTense: 'Present Progressive (am/is/are + V-ing)',
   themeSummaryZh:
     '從靜態身分進階到「正在發生的動態勤務」：精熟所有格形容詞與名詞所有格（’s）、詢問擁有者（Whose），以及完整掌握現在進行式的肯／否／疑問句變化。',

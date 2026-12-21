@@ -5,7 +5,7 @@ export const BOOK_03: Book = {
   level: 1,
   titleEn: 'Daily Routines, Simple Present & Past "be"',
   titleZh: '每日操課作息、現在簡單式與過去式 be 動詞',
-  eclTarget: '25–32',
+  eclTarget: '24–26',
   primaryTense: 'Simple Present Action Verbs & Past "be" (was/were)',
   themeSummaryZh:
     '從「現在進行」切換到「每日習慣與規律（Simple Present）」，熟練助動詞 do/does 與頻率副詞位置，並正式導入過去時間指標（was / were）與基礎軍種詞彙。',
