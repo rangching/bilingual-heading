@@ -1,13 +1,28 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CurriculumView } from './components/CurriculumView';
 import { DashboardView } from './components/DashboardView';
 import { ExamCenterView } from './components/ExamCenterView';
 import { ExportDialog } from './components/ExportDialog';
 import { Header } from './components/Header';
+import { InstructorConsoleView } from './components/InstructorConsoleView';
 import { NavyReferenceView } from './components/NavyReferenceView';
 import { SearchDialog } from './components/SearchDialog';
+import { StudentCheckInDialog } from './components/StudentCheckInDialog';
 import { TenseMatrixView } from './components/TenseMatrixView';
 import { VocabFlashcardsView } from './components/VocabFlashcardsView';
+import { DEFAULT_SCHOOL_CONFIG } from './data/demoAnalytics';
+import {
+  fetchPublicSchoolConfig,
+  loadStudentIdentity,
+  saveStudentIdentity,
+  submitExamToCloud,
+  syncStudentProgress,
+} from './services/cloudSync';
+import type {
+  CloudSyncStatus,
+  SchoolPublicConfig,
+  StudentIdentity,
+} from './types/analytics';
 import type {
   AppProgressState,
   AppView,
@@ -35,12 +50,37 @@ export function App() {
   const [speechRate, setSpeechRate] = useState<SpeechRate>(1.0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [checkInOpen, setCheckInOpen] = useState(false);
   const [initialBookExamId, setInitialBookExamId] = useState<number | null>(null);
+  const [studentIdentity, setStudentIdentity] = useState<StudentIdentity | null>(() =>
+    loadStudentIdentity()
+  );
+  const [schoolConfig, setSchoolConfig] = useState<SchoolPublicConfig>(DEFAULT_SCHOOL_CONFIG);
+  const [syncStatus, setSyncStatus] = useState<CloudSyncStatus>('idle');
+  const syncTimerRef = useRef<number | null>(null);
   const { toggleScheme } = useColorScheme();
 
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  useEffect(() => {
+    fetchPublicSchoolConfig().then(setSchoolConfig).catch(() => {});
+  }, []);
+
+  // Debounced background progress sync when student identity is registered
+  useEffect(() => {
+    if (!studentIdentity) return;
+    if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = window.setTimeout(async () => {
+      setSyncStatus('syncing');
+      const result = await syncStudentProgress(studentIdentity, progress);
+      setSyncStatus(result);
+    }, 600);
+    return () => {
+      if (syncTimerRef.current) window.clearTimeout(syncTimerRef.current);
+    };
+  }, [progress, studentIdentity]);
 
   // Global keyboard shortcut: Cmd/Ctrl + K for Search
   useEffect(() => {
@@ -94,6 +134,10 @@ export function App() {
     setProgress((prev) =>
       recordExamResult(prev, attempt, newWrongIds, correctedIds)
     );
+    if (studentIdentity) {
+      setSyncStatus('syncing');
+      submitExamToCloud(studentIdentity, attempt, newWrongIds).then(setSyncStatus);
+    }
   };
 
   const handleStartBookExam = (bookId: number) => {
@@ -101,6 +145,12 @@ export function App() {
     setInitialBookExamId(bookId);
     setActiveView('exam');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleUnregister = () => {
+    saveStudentIdentity(null);
+    setStudentIdentity(null);
+    setSyncStatus('idle');
   };
 
   return (
@@ -114,8 +164,11 @@ export function App() {
         onCycleSpeechRate={handleCycleSpeechRate}
         onOpenSearch={() => setSearchOpen(true)}
         onOpenExport={() => setExportOpen(true)}
+        onOpenCheckIn={() => setCheckInOpen(true)}
         onToggleTheme={toggleScheme}
         wrongCount={progress.wrongQuestionIds.length}
+        studentIdentity={studentIdentity}
+        syncStatus={syncStatus}
       />
 
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
@@ -123,6 +176,9 @@ export function App() {
           <DashboardView
             progress={progress}
             immersionMode={immersionMode}
+            studentIdentity={studentIdentity}
+            syncStatus={syncStatus}
+            onOpenCheckIn={() => setCheckInOpen(true)}
             onOpenBook={handleOpenBook}
             onNavigate={handleSelectView}
           />
@@ -181,11 +237,19 @@ export function App() {
             speechRate={speechRate}
           />
         )}
+
+        {activeView === 'instructor' && (
+          <InstructorConsoleView
+            localIdentity={studentIdentity}
+            localProgress={progress}
+            onConfigUpdated={setSchoolConfig}
+          />
+        )}
       </main>
 
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
         <p className="font-semibold text-[var(--text-secondary)]">
-          中華民國海軍軍官學校（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–12)
+          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–12)
         </p>
         <p className="mt-1">
           本教材架構依 Lackland AFB DLIELC ALC 2nd Edition 課綱編纂，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
@@ -204,6 +268,19 @@ export function App() {
         onClose={() => setExportOpen(false)}
         progress={progress}
         onResetProgress={() => setProgress(DEFAULT_PROGRESS)}
+      />
+
+      <StudentCheckInDialog
+        isOpen={checkInOpen}
+        onClose={() => setCheckInOpen(false)}
+        identity={studentIdentity}
+        schoolConfig={schoolConfig}
+        progress={progress}
+        onRegistered={(id) => {
+          setStudentIdentity(id);
+          setSyncStatus(id.mode === 'firebase' ? 'synced' : 'unconfigured');
+        }}
+        onUnregister={handleUnregister}
       />
     </div>
   );

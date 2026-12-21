@@ -9,14 +9,20 @@ import {
   Layers,
   ShieldCheck,
   Target,
+  UserCheck,
+  UserPlus,
 } from 'lucide-react';
 import { ALL_BOOKS, CURRICULUM_STATS, LEVEL_I_BOOKS, LEVEL_II_BOOKS } from '../data/books';
+import type { CloudSyncStatus, StudentIdentity } from '../types/analytics';
 import type { AppProgressState, AppView, Book } from '../types/curriculum';
 import { RocnaCrest } from './RocnaCrest';
 
 interface DashboardViewProps {
   progress: AppProgressState;
   immersionMode: boolean;
+  studentIdentity: StudentIdentity | null;
+  syncStatus: CloudSyncStatus;
+  onOpenCheckIn: () => void;
   onOpenBook: (bookId: number, lessonNumber?: 1 | 2 | 3 | 4) => void;
   onNavigate: (view: AppView) => void;
 }
@@ -24,6 +30,9 @@ interface DashboardViewProps {
 export function DashboardView({
   progress,
   immersionMode,
+  studentIdentity,
+  syncStatus,
+  onOpenCheckIn,
   onOpenBook,
   onNavigate,
 }: DashboardViewProps) {
@@ -164,6 +173,69 @@ export function DashboardView({
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Student Lightweight Check-In Banner */}
+      <section
+        className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 ${
+          studentIdentity
+            ? 'surface-elevated border-emerald-500/35'
+            : 'surface-card border-gold-500/45'
+        }`}
+      >
+        <div className="flex items-center gap-3 text-xs sm:text-sm">
+          {studentIdentity ? (
+            <>
+              <UserCheck className="h-5 w-5 shrink-0 text-emerald-500" />
+              <div>
+                <p className="font-bold text-[var(--text-primary)]">
+                  已登記學員：{studentIdentity.classCohort} · {studentIdentity.studentId} {studentIdentity.displayName}
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {studentIdentity.mode === 'firebase'
+                    ? syncStatus === 'syncing'
+                      ? '正在同步最新學習進度至 Firebase 雲端…'
+                      : syncStatus === 'error'
+                      ? '雲端同步暫時異常（進度已安全保存於本機）'
+                      : '已即時連線雲端：進度與測驗成績將自動彙整至教官後台'
+                    : '本機示範登記中：你可在「教官後台」即時檢視自己的統計數據'}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              <UserPlus className="h-5 w-5 shrink-0 text-[var(--accent-gold)]" />
+              <div>
+                <p className="font-bold text-[var(--text-primary)]">
+                  免記密碼輕量登記，將你的自學進度與成績納入班隊統計
+                </p>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  不登記亦可自由使用本機自學；點擊右側輸入「校方通行碼＋年班＋學號＋姓名」即可同步。
+                </p>
+              </div>
+            </>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenCheckIn}
+            className={`rounded-lg px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+              studentIdentity
+                ? 'border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-gold-500'
+                : 'bg-gold-400 text-navy-950 hover:bg-gold-300'
+            }`}
+          >
+            {studentIdentity ? '更新學籍' : '立即登記'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('instructor')}
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-bold text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
+          >
+            教官後台
+          </button>
         </div>
       </section>
 

@@ -1,3 +1,8 @@
+import type {
+  ExamSubmissionRecord,
+  StudentProfileRecord,
+  WeakQuestionStat,
+} from '../types/analytics';
 import type { AppProgressState, Book, VocabItem } from '../types/curriculum';
 
 function downloadFile(filename: string, content: string, mimeType: string): void {
@@ -115,5 +120,138 @@ export function exportProgressJson(progress: AppProgressState): void {
     `rocna-alc-progress-${new Date().toISOString().slice(0, 10)}.json`,
     JSON.stringify(progress, null, 2),
     'application/json;charset=utf-8'
+  );
+}
+
+export function exportSchoolRosterCsv(
+  profiles: StudentProfileRecord[],
+  threshold: number,
+  cohortLabel = 'all'
+): void {
+  const header = [
+    '年班/隊別',
+    '學號',
+    '姓名',
+    '已修課數(滿48)',
+    '修課完成率(%)',
+    '精通單字數',
+    '複習中單字數',
+    '測驗次數',
+    '最新ECL預估分',
+    '最高ECL預估分',
+    '是否達標',
+    '文法正確率(%)',
+    '時態正確率(%)',
+    '字彙正確率(%)',
+    '語境正確率(%)',
+    '最後活躍時間',
+  ];
+  const pct = (c: number, t: number) => (t > 0 ? Math.round((c / t) * 100) : '');
+  const rows = profiles.map((p) =>
+    [
+      p.classCohort,
+      p.studentId,
+      p.displayName,
+      p.completedLessonsCount,
+      Math.round((p.completedLessonsCount / 48) * 100),
+      p.masteredVocabCount,
+      p.learningVocabCount,
+      p.totalExams,
+      p.latestEclEstimate ?? '',
+      p.bestEclEstimate ?? '',
+      p.latestEclEstimate === null
+        ? '未測驗'
+        : p.latestEclEstimate >= threshold
+        ? '達標'
+        : '預警',
+      pct(p.skillStats.grammar.correct, p.skillStats.grammar.total),
+      pct(p.skillStats.tense.correct, p.skillStats.tense.total),
+      pct(p.skillStats.vocabulary.correct, p.skillStats.vocabulary.total),
+      pct(p.skillStats.context.correct, p.skillStats.context.total),
+      p.lastActiveAt.slice(0, 19).replace('T', ' '),
+    ]
+      .map((cell) => escapeCsvCell(String(cell)))
+      .join(',')
+  );
+
+  const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
+  downloadFile(
+    `rocna-alc-school-roster-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    csvContent,
+    'text/csv;charset=utf-8'
+  );
+}
+
+export function exportExamSubmissionsCsv(
+  submissions: ExamSubmissionRecord[],
+  cohortLabel = 'all'
+): void {
+  const header = [
+    '提交時間',
+    '年班/隊別',
+    '學號',
+    '姓名',
+    '測驗模式',
+    '答對題數',
+    '總題數',
+    'ECL預估分',
+    '耗時(秒)',
+    '文法(對/總)',
+    '時態(對/總)',
+    '字彙(對/總)',
+    '語境(對/總)',
+    '答錯題號',
+  ];
+  const rows = submissions.map((s) =>
+    [
+      s.submittedAt.slice(0, 19).replace('T', ' '),
+      s.classCohort,
+      s.studentId,
+      s.displayName,
+      s.mode,
+      s.correctCount,
+      s.totalQuestions,
+      s.eclEstimate,
+      s.durationSec,
+      `${s.skillBreakdown.grammar.correct}/${s.skillBreakdown.grammar.total}`,
+      `${s.skillBreakdown.tense.correct}/${s.skillBreakdown.tense.total}`,
+      `${s.skillBreakdown.vocabulary.correct}/${s.skillBreakdown.vocabulary.total}`,
+      `${s.skillBreakdown.context.correct}/${s.skillBreakdown.context.total}`,
+      s.wrongQuestionIds.join('; '),
+    ]
+      .map((cell) => escapeCsvCell(String(cell)))
+      .join(',')
+  );
+
+  const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
+  downloadFile(
+    `rocna-alc-exam-records-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    csvContent,
+    'text/csv;charset=utf-8'
+  );
+}
+
+export function exportWeakQuestionsCsv(weakRows: WeakQuestionStat[]): void {
+  const header = ['題號', '冊別', '題型', '錯誤次數', '受影響人數', '題幹', '正確答案', '解析'];
+  const rows = weakRows.map((w) =>
+    [
+      w.questionId,
+      `Book ${w.bookId}`,
+      w.skill,
+      w.wrongCount,
+      w.affectedStudents,
+      w.stemEn,
+      w.correctOptionText,
+      w.explanationZh,
+    ]
+      .map((cell) => escapeCsvCell(String(cell)))
+      .join(',')
+  );
+
+  const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
+  downloadFile(
+    `rocna-alc-weak-questions-${new Date().toISOString().slice(0, 10)}.csv`,
+    csvContent,
+    'text/csv;charset=utf-8'
   );
 }

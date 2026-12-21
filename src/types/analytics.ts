@@ -1,0 +1,68 @@
+import type { QuizSkill } from './curriculum';
+
+export type CloudSyncStatus = 'unconfigured' | 'idle' | 'syncing' | 'synced' | 'error';
+
+export type SkillStatsMap = Record<QuizSkill, { correct: number; total: number }>;
+
+export interface SchoolPublicConfig {
+  schoolName: string;
+  eclPassThreshold: number;
+  cohorts: string[];
+  updatedAt?: string;
+}
+
+export interface StudentIdentity {
+  uid: string;
+  classCohort: string;
+  studentId: string;
+  displayName: string;
+  accessCode: string;
+  registeredAt: string;
+  mode: 'firebase' | 'local-demo';
+}
+
+export interface StudentProfileRecord {
+  ownerUid: string;
+  classCohort: string;
+  studentId: string;
+  displayName: string;
+  completedLessons: string[];
+  completedLessonsCount: number;
+  masteredVocabCount: number;
+  learningVocabCount: number;
+  wrongQuestionIds: string[];
+  totalExams: number;
+  latestEclEstimate: number | null;
+  bestEclEstimate: number | null;
+  skillStats: SkillStatsMap;
+  lastActiveAt: string;
+  source?: 'cloud' | 'local' | 'demo';
+}
+
+export interface ExamSubmissionRecord {
+  id: string;
+  ownerUid: string;
+  classCohort: string;
+  studentId: string;
+  displayName: string;
+  mode: string;
+  totalQuestions: number;
+  correctCount: number;
+  eclEstimate: number;
+  durationSec: number;
+  skillBreakdown: SkillStatsMap;
+  wrongQuestionIds: string[];
+  submittedAt: string;
+  source?: 'cloud' | 'local' | 'demo';
+}
+
+export interface WeakQuestionStat {
+  questionId: string;
+  bookId: number;
+  skill: QuizSkill;
+  stemEn: string;
+  correctOptionText: string;
+  explanationZh: string;
+  wrongCount: number;
+  affectedStudents: number;
+}

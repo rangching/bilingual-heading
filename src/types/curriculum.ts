@@ -22,7 +22,8 @@ export type AppView =
   | 'tenses'
   | 'vocab'
   | 'exam'
-  | 'navy';
+  | 'navy'
+  | 'instructor';
 
 export type SpeechRate = 0.8 | 1.0 | 1.2;
 

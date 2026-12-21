@@ -1,5 +1,6 @@
 import {
   Anchor,
+  BarChart3,
   BookOpen,
   Download,
   Eye,
@@ -12,7 +13,10 @@ import {
   Search,
   Sun,
   Table2,
+  UserCheck,
+  UserPlus,
 } from 'lucide-react';
+import type { CloudSyncStatus, StudentIdentity } from '../types/analytics';
 import type { AppView, SpeechRate } from '../types/curriculum';
 import { RocnaCrest } from './RocnaCrest';
 
@@ -25,8 +29,11 @@ interface HeaderProps {
   onCycleSpeechRate: () => void;
   onOpenSearch: () => void;
   onOpenExport: () => void;
+  onOpenCheckIn: () => void;
   onToggleTheme: () => void;
   wrongCount: number;
+  studentIdentity: StudentIdentity | null;
+  syncStatus: CloudSyncStatus;
 }
 
 const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
@@ -36,6 +43,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboar
   { id: 'vocab', label: '軍用單字卡', icon: Layers },
   { id: 'exam', label: '模擬測驗', icon: GraduationCap },
   { id: 'navy', label: '海官專區', icon: Anchor },
+  { id: 'instructor', label: '教官後台', icon: BarChart3 },
 ];
 
 export function Header({
@@ -47,8 +55,11 @@ export function Header({
   onCycleSpeechRate,
   onOpenSearch,
   onOpenExport,
+  onOpenCheckIn,
   onToggleTheme,
   wrongCount,
+  studentIdentity,
+  syncStatus,
 }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
@@ -77,6 +88,45 @@ export function Header({
           </button>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Student Lightweight Check-In Pill */}
+            <button
+              type="button"
+              onClick={onOpenCheckIn}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition cursor-pointer ${
+                studentIdentity
+                  ? 'border-emerald-400/50 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25'
+                  : 'border-gold-400/45 bg-gold-500/15 text-gold-200 hover:bg-gold-500/25'
+              }`}
+              title={
+                studentIdentity
+                  ? `已登記：${studentIdentity.classCohort} ${studentIdentity.displayName}（點擊更新）`
+                  : '登記年班／學號／姓名以納入校方成效統計'
+              }
+            >
+              {studentIdentity ? (
+                <>
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      syncStatus === 'syncing'
+                        ? 'bg-amber-300 animate-pulse'
+                        : syncStatus === 'error'
+                        ? 'bg-rose-400'
+                        : 'bg-emerald-400'
+                    }`}
+                  />
+                  <UserCheck className="h-3.5 w-3.5 hidden sm:block" />
+                  <span className="max-w-[92px] truncate sm:max-w-[130px]">
+                    {studentIdentity.displayName}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="h-3.5 w-3.5 text-gold-300" />
+                  <span className="hidden sm:inline">學員登記</span>
+                </>
+              )}
+            </button>
+
             {/* Search Trigger */}
             <button
               type="button"

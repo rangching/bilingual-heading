@@ -1,0 +1,338 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Project: rocna-alc-academy
+// Auth Model:
+//   - Students: Firebase Anonymous Auth (request.auth != null)
+//   - Instructors / Admins: Email/Password Auth, verified by document
+//     existence at /admins/{request.auth.uid} (provisioned exclusively
+//     via Firebase Console / Admin SDK)
+//
+// Collection: schoolConfig
+//   Document ID: public
+//   Fields:
+//     - schoolName: string (required, 1..80 chars)
+//     - eclPassThreshold: number (required, 0..100)
+//     - cohorts: list<string> (required, 1..30 items, each string 1..40 chars checked on ends)
+//     - updatedAt: timestamp (required)
+//   Access: Public read (non-sensitive UI metadata); admin-only create/update; no delete.
+//
+//   Document ID: access
+//   Fields:
+//     - accessCode: string (required, 4..32 chars)
+//     - updatedAt: timestamp (required)
+//   Access: Admin-only read/create/update/delete. Never readable by students.
+//
+// Collection: admins
+//   Document ID: {uid} (Firebase Auth UID)
+//   Access: Self get only (so signed-in instructors can verify admin status).
+//           list, create, update, delete strictly denied.
+//
+// Collection: studentProfiles
+//   Document ID: {uid} (must equal request.auth.uid)
+//   Fields (strict schema - exact 16 keys):
+//     - ownerUid: string (required, immutable, == request.auth.uid)
+//     - accessCode: string (required, 4..32 chars, must match schoolConfig/access.accessCode)
+//     - classCohort: string (required, 1..40 chars)
+//     - studentId: string (required, 1..30 chars)
+//     - displayName: string (required, 1..40 chars)
+//     - completedLessons: list<string> (required, 0..48 items)
+//     - completedLessonsCount: int (required, 0..48)
+//     - masteredVocabCount: int (required, 0..500)
+//     - learningVocabCount: int (required, 0..500)
+//     - wrongQuestionIds: list<string> (required, 0..120 items)
+//     - totalExams: int (required, 0..5000)
+//     - latestEclEstimate: number | null (required, 0..100 if non-null)
+//     - bestEclEstimate: number | null (required, 0..100 if non-null)
+//     - skillStats: map (required, exact keys: grammar, tense, vocabulary, context;
+//                        each has exact keys: correct, total as numbers >= 0,
+//                        total <= 600000, correct <= total)
+//     - lastActiveAt: string (required, 10..40 chars)
+//     - updatedAt: timestamp (required, == request.time)
+//   Access: Owner or admin get; admin-only list/delete; owner create/update with
+//           valid accessCode and full schema validation.
+//
+// Collection: examSubmissions
+//   Document ID: {submissionId}
+//   Fields (strict schema - exact 14 keys):
+//     - ownerUid: string (required, immutable, == request.auth.uid)
+//     - accessCode: string (required, 4..32 chars, must match schoolConfig/access.accessCode)
+//     - classCohort: string (required, 1..40 chars)
+//     - studentId: string (required, 1..30 chars)
+//     - displayName: string (required, 1..40 chars)
+//     - mode: string (required, 1..80 chars)
+//     - totalQuestions: int (required, 1..120)
+//     - correctCount: int (required, 0..totalQuestions)
+//     - eclEstimate: number (required, 0..100)
+//     - durationSec: number (required, 0..7200)
+//     - skillBreakdown: map (required, exact keys: grammar, tense, vocabulary, context;
+//                            each has exact keys: correct, total as numbers >= 0,
+//                            total <= totalQuestions, correct <= total)
+//     - wrongQuestionIds: list<string> (required, 0..120 items)
+//     - submittedAt: string (required, 10..40 chars)
+//     - createdAt: timestamp (required, == request.time)
+//   Access: Owner or admin get/list (supports student ownerUid query and admin
+//           classCohort query); authenticated create with valid accessCode;
+//           update strictly denied (immutable records); admin-only delete.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user (anonymous or email/password)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the path resource by UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user owns the existing document via ownerUid field
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Check if the authenticated user is a verified instructor/admin
+    function isAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Verify ownerUid matches the authenticated user on create
+    function uidUnchanged() {
+      return !('ownerUid' in request.resource.data) ||
+             request.resource.data.ownerUid == request.auth.uid;
+    }
+
+    // Ensure ownerUid is not modified on update
+    function uidNotModified() {
+      return !('ownerUid' in request.resource.data) ||
+             request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    // Validate the school access code against the admin-only schoolConfig/access document
+    function isValidAccessCode(code) {
+      return code is string &&
+             code.size() >= 4 &&
+             code.size() <= 32 &&
+             exists(/databases/$(database)/documents/schoolConfig/access) &&
+             code == get(/databases/$(database)/documents/schoolConfig/access).data.accessCode;
+    }
+
+    // Validate exact document field keys (required + no extraneous keys)
+    function hasExactFields(data, fields) {
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
+    }
+
+    // Validate a string value within inclusive length bounds
+    function isValidString(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    // Validate a numeric (int or float) value within inclusive bounds
+    function isValidNumberRange(value, minVal, maxVal) {
+      return value is number && value >= minVal && value <= maxVal;
+    }
+
+    // Validate an integer value within inclusive bounds
+    function isValidIntRange(value, minVal, maxVal) {
+      return value is int && value >= minVal && value <= maxVal;
+    }
+
+    // Validate a nullable ECL estimate score (null or number in 0..100)
+    function isNullableEclScore(value) {
+      return value == null || isValidNumberRange(value, 0, 100);
+    }
+
+    // Validate a bounded list of non-empty string identifiers (checks boundary items)
+    function isValidStringIdList(items, maxSize, maxItemLen) {
+      return items is list &&
+             items.size() <= maxSize &&
+             (items.size() == 0 || (
+               isValidString(items[0], 1, maxItemLen) &&
+               isValidString(items[items.size() - 1], 1, maxItemLen)
+             ));
+    }
+
+    // Validate a single skill statistics entry ({ correct, total })
+    function isValidSkillStatEntry(entry, maxTotal) {
+      return entry is map &&
+             hasExactFields(entry, ['correct', 'total']) &&
+             isValidNumberRange(entry.correct, 0, maxTotal) &&
+             isValidNumberRange(entry.total, 0, maxTotal) &&
+             entry.correct <= entry.total;
+    }
+
+    // Validate the 4-skill statistics/breakdown map
+    function isValidSkillMap(stats, maxTotal) {
+      return stats is map &&
+             hasExactFields(stats, ['grammar', 'tense', 'vocabulary', 'context']) &&
+             isValidSkillStatEntry(stats.grammar, maxTotal) &&
+             isValidSkillStatEntry(stats.tense, maxTotal) &&
+             isValidSkillStatEntry(stats.vocabulary, maxTotal) &&
+             isValidSkillStatEntry(stats.context, maxTotal);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update where allowed)
+    // ===============================================================
+
+    function isValidSchoolPublicConfig(data) {
+      return hasExactFields(data, ['schoolName', 'eclPassThreshold', 'cohorts', 'updatedAt']) &&
+             isValidString(data.schoolName, 1, 80) &&
+             isValidNumberRange(data.eclPassThreshold, 0, 100) &&
+             data.cohorts is list &&
+             data.cohorts.size() >= 1 &&
+             data.cohorts.size() <= 30 &&
+             isValidString(data.cohorts[0], 1, 40) &&
+             isValidString(data.cohorts[data.cohorts.size() - 1], 1, 40) &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidSchoolAccessConfig(data) {
+      return hasExactFields(data, ['accessCode', 'updatedAt']) &&
+             isValidString(data.accessCode, 4, 32) &&
+             data.updatedAt is timestamp;
+    }
+
+    function isValidStudentProfile(data, uid) {
+      let allowedFields = [
+        'ownerUid',
+        'accessCode',
+        'classCohort',
+        'studentId',
+        'displayName',
+        'completedLessons',
+        'completedLessonsCount',
+        'masteredVocabCount',
+        'learningVocabCount',
+        'wrongQuestionIds',
+        'totalExams',
+        'latestEclEstimate',
+        'bestEclEstimate',
+        'skillStats',
+        'lastActiveAt',
+        'updatedAt'
+      ];
+      return hasExactFields(data, allowedFields) &&
+             data.ownerUid == uid &&
+             data.ownerUid == request.auth.uid &&
+             isValidAccessCode(data.accessCode) &&
+             isValidString(data.classCohort, 1, 40) &&
+             isValidString(data.studentId, 1, 30) &&
+             isValidString(data.displayName, 1, 40) &&
+             isValidStringIdList(data.completedLessons, 48, 64) &&
+             isValidIntRange(data.completedLessonsCount, 0, 48) &&
+             isValidIntRange(data.masteredVocabCount, 0, 500) &&
+             isValidIntRange(data.learningVocabCount, 0, 500) &&
+             isValidStringIdList(data.wrongQuestionIds, 120, 64) &&
+             isValidIntRange(data.totalExams, 0, 5000) &&
+             isNullableEclScore(data.latestEclEstimate) &&
+             isNullableEclScore(data.bestEclEstimate) &&
+             isValidSkillMap(data.skillStats, 600000) &&
+             isValidString(data.lastActiveAt, 10, 40) &&
+             data.updatedAt == request.time;
+    }
+
+    function isValidExamSubmission(data) {
+      let allowedFields = [
+        'ownerUid',
+        'accessCode',
+        'classCohort',
+        'studentId',
+        'displayName',
+        'mode',
+        'totalQuestions',
+        'correctCount',
+        'eclEstimate',
+        'durationSec',
+        'skillBreakdown',
+        'wrongQuestionIds',
+        'submittedAt',
+        'createdAt'
+      ];
+      return hasExactFields(data, allowedFields) &&
+             data.ownerUid == request.auth.uid &&
+             isValidAccessCode(data.accessCode) &&
+             isValidString(data.classCohort, 1, 40) &&
+             isValidString(data.studentId, 1, 30) &&
+             isValidString(data.displayName, 1, 40) &&
+             isValidString(data.mode, 1, 80) &&
+             isValidIntRange(data.totalQuestions, 1, 120) &&
+             isValidIntRange(data.correctCount, 0, data.totalQuestions) &&
+             isValidNumberRange(data.eclEstimate, 0, 100) &&
+             isValidNumberRange(data.durationSec, 0, 7200) &&
+             isValidSkillMap(data.skillBreakdown, data.totalQuestions) &&
+             isValidStringIdList(data.wrongQuestionIds, 120, 64) &&
+             isValidString(data.submittedAt, 10, 40) &&
+             data.createdAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public school metadata (schoolName, eclPassThreshold, cohorts)
+    // Explicitly readable without authentication per application requirements.
+    match /schoolConfig/public {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSchoolPublicConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    // Secret school access code - strictly admin-only; never exposed to students.
+    match /schoolConfig/access {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidSchoolAccessConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Instructor / admin allowlist - provisioned solely via Firebase Console or Admin SDK.
+    match /admins/{uid} {
+      allow get: if isOwner(uid);
+      allow list, create, update, delete: if false;
+    }
+
+    // Per-student progress profiles (keyed by Firebase Auth UID)
+    match /studentProfiles/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) &&
+                       uidUnchanged() &&
+                       isValidStudentProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+                       uidNotModified() &&
+                       request.resource.data.ownerUid == resource.data.ownerUid &&
+                       isValidStudentProfile(request.resource.data, uid);
+      allow delete: if isAdmin();
+    }
+
+    // Immutable exam submission records
+    // Supports queries:
+    //   - Student: where('ownerUid', '==', auth.uid) + orderBy('submittedAt', 'desc')
+    //   - Admin:   where('classCohort', '==', cohort) + orderBy('submittedAt', 'desc')
+    match /examSubmissions/{submissionId} {
+      allow get, list: if isDocOwner() || isAdmin();
+      allow create: if isAuthenticated() &&
+                       uidUnchanged() &&
+                       isValidExamSubmission(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Default deny all other collections and documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -300,12 +300,18 @@ body {
 
 @container (width < 640px) {
   .alc-table,
+  .alc-table caption,
   .alc-table thead,
   .alc-table tbody,
   .alc-table tr,
   .alc-table th,
   .alc-table td {
     display: block;
+    width: 100%;
+  }
+
+  .alc-table caption {
+    box-sizing: border-box;
   }
 
   .alc-table thead {
