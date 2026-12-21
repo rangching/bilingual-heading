@@ -29,21 +29,22 @@ rules_version = '2';
 //
 // Collection: studentProfiles
 //   Document ID: {uid} (must equal request.auth.uid)
-//   Fields (strict schema - exact 17 keys):
+//   Fields (strict schema - exact 18 keys):
 //     - ownerUid: string (required, immutable, == request.auth.uid)
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
-//     - completedLessons: list<string> (required, 0..48 items)
-//     - completedLessonsCount: int (required, 0..48)
-//     - masteredVocabCount: int (required, 0..600)
-//     - learningVocabCount: int (required, 0..600)
+//     - completedLessons: list<string> (required, 0..96 items)
+//     - completedLessonsCount: int (required, 0..96)
+//     - masteredVocabCount: int (required, 0..700)
+//     - learningVocabCount: int (required, 0..700)
 //     - wrongQuestionIds: list<string> (required, 0..300 items)
 //     - totalExams: int (required, 0..5000)
 //     - latestEclEstimate: number | null (required, 0..100 if non-null)
 //     - bestEclEstimate: number | null (required, 0..100 if non-null)
 //     - placementScore: number | null (required, 0..100 if non-null)
 //     - assignedTrack: string | null (required, 'basic' | 'reserve' | 'advanced' if non-null)
+//     - practiceCompletedCount: number (required, 0..500)
 //     - skillStats: map (required, exact keys: grammar, tense, vocabulary, context;
 //                        each has exact keys: correct, total as numbers >= 0,
 //                        total <= 600000, correct <= total)
@@ -220,6 +221,7 @@ service cloud.firestore {
         'bestEclEstimate',
         'placementScore',
         'assignedTrack',
+        'practiceCompletedCount',
         'skillStats',
         'lastActiveAt',
         'updatedAt'
@@ -230,16 +232,17 @@ service cloud.firestore {
              isValidString(data.classCohort, 1, 40) &&
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
-             isValidStringIdList(data.completedLessons, 48, 64) &&
-             isValidIntRange(data.completedLessonsCount, 0, 48) &&
-             isValidIntRange(data.masteredVocabCount, 0, 600) &&
-             isValidIntRange(data.learningVocabCount, 0, 600) &&
+             isValidStringIdList(data.completedLessons, 96, 64) &&
+             isValidIntRange(data.completedLessonsCount, 0, 96) &&
+             isValidIntRange(data.masteredVocabCount, 0, 700) &&
+             isValidIntRange(data.learningVocabCount, 0, 700) &&
              isValidStringIdList(data.wrongQuestionIds, 300, 64) &&
              isValidIntRange(data.totalExams, 0, 5000) &&
              isNullableEclScore(data.latestEclEstimate) &&
              isNullableEclScore(data.bestEclEstimate) &&
              isNullableEclScore(data.placementScore) &&
              isNullableTrack(data.assignedTrack) &&
+             isValidNumberRange(data.practiceCompletedCount, 0, 500) &&
              isValidSkillMap(data.skillStats, 600000) &&
              isValidString(data.lastActiveAt, 10, 40) &&
              data.updatedAt == request.time;

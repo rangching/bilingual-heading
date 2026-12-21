@@ -207,4 +207,86 @@ export interface AppProgressState {
   assignedTrack: TrackTier | null;
   placementDate: string | null;
   placementBreakdown: PlacementBreakdown | null;
+  completedReadings: string[];
+  completedListeningIds: string[];
+  completedDrillIds: string[];
+}
+
+export interface GlossaryTerm {
+  term: string;
+  ipa: string;
+  pos: string;
+  meaningZh: string;
+  noteZh: string;
+}
+
+export interface ReadingQuestion {
+  id: string;
+  type: 'main-idea' | 'detail' | 'inference' | 'vocab-in-context';
+  stemEn: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanationZh: string;
+}
+
+export interface ReadingPassage {
+  id: string;
+  bookId: number;
+  titleEn: string;
+  titleZh: string;
+  genre: string;
+  paragraphs: Array<{ en: string; zh: string }>;
+  glossaryTerms: GlossaryTerm[];
+  questions: ReadingQuestion[];
+}
+
+export interface ListeningItem {
+  id: string;
+  bookId: number;
+  format: 'command' | 'statement' | 'short-dialogue' | 'announcement';
+  scriptTurns: Array<{ speaker: string; textEn: string; textZh: string }>;
+  questionEn: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  keySignal: string;
+  explanationZh: string;
+}
+
+export interface GrammarDrillItem {
+  id: string;
+  bookId: number;
+  drillType: 'fill-blank' | 'transform' | 'error-correction';
+  promptZh: string;
+  sentenceEn: string;
+  acceptedAnswers: string[];
+  hintEn: string;
+  explanationZh: string;
+}
+
+export interface IdiomWordFamilyCard {
+  id: string;
+  bookId: number;
+  phrase: string;
+  meaningZh: string;
+  synonyms: string[];
+  wordFamily: string[];
+  exampleEn: string;
+  exampleZh: string;
+}
+
+export interface BookEnrichment {
+  bookId: number;
+  reading: ReadingPassage;
+  listening: ListeningItem[];
+  drills: GrammarDrillItem[];
+  idioms: IdiomWordFamilyCard[];
+}
+
+export interface AdvancedBookUpgrade {
+  bookId: number;
+  dialogueTitle: string;
+  dialogueSettingZh: string;
+  dialogue: DialogueTurn[];
+  lessons: [Lesson, Lesson, Lesson, Lesson];
+  extraVocab: VocabItem[];
 }

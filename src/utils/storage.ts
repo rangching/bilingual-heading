@@ -19,6 +19,9 @@ export const DEFAULT_PROGRESS: AppProgressState = {
   assignedTrack: null,
   placementDate: null,
   placementBreakdown: null,
+  completedReadings: [],
+  completedListeningIds: [],
+  completedDrillIds: [],
 };
 
 function isTrackTier(val: unknown): val is TrackTier {
@@ -53,6 +56,11 @@ export function loadProgress(): AppProgressState {
         parsed.placementBreakdown && typeof parsed.placementBreakdown === 'object'
           ? parsed.placementBreakdown
           : null,
+      completedReadings: Array.isArray(parsed.completedReadings) ? parsed.completedReadings : [],
+      completedListeningIds: Array.isArray(parsed.completedListeningIds)
+        ? parsed.completedListeningIds
+        : [],
+      completedDrillIds: Array.isArray(parsed.completedDrillIds) ? parsed.completedDrillIds : [],
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -132,5 +140,29 @@ export function savePlacementResult(
     assignedTrack: track,
     placementDate: new Date().toISOString(),
     placementBreakdown: breakdown,
+  };
+}
+
+export function markReadingDone(state: AppProgressState, readingId: string): AppProgressState {
+  if (state.completedReadings.includes(readingId)) return state;
+  return {
+    ...state,
+    completedReadings: [...state.completedReadings, readingId],
+  };
+}
+
+export function markListeningDone(state: AppProgressState, listeningId: string): AppProgressState {
+  if (state.completedListeningIds.includes(listeningId)) return state;
+  return {
+    ...state,
+    completedListeningIds: [...state.completedListeningIds, listeningId],
+  };
+}
+
+export function markDrillDone(state: AppProgressState, drillId: string): AppProgressState {
+  if (state.completedDrillIds.includes(drillId)) return state;
+  return {
+    ...state,
+    completedDrillIds: [...state.completedDrillIds, drillId],
   };
 }

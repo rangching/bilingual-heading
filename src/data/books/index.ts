@@ -10,6 +10,17 @@ import {
   TRACK_META,
   getAdvancedBookById,
 } from '../advanced';
+import {
+  ALL_ADVANCED_UPGRADES,
+  ALL_DRILL_ITEMS,
+  ALL_ENRICHMENTS,
+  ALL_IDIOMS,
+  ALL_LISTENING_ITEMS,
+  ALL_READINGS,
+  EXTRA_ADVANCED_VOCAB,
+  getAdvancedUpgrade,
+  getBookEnrichment,
+} from '../enrichment';
 import { BOOK_01 } from './book01';
 import { BOOK_02 } from './book02';
 import { BOOK_03 } from './book03';
@@ -25,10 +36,17 @@ import { BOOK_12 } from './book12';
 
 export {
   ALL_ADVANCED_BOOKS,
+  ALL_DRILL_ITEMS,
+  ALL_ENRICHMENTS,
+  ALL_IDIOMS,
+  ALL_LISTENING_ITEMS,
+  ALL_READINGS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
   TRACK_META,
   getAdvancedBookById,
+  getAdvancedUpgrade,
+  getBookEnrichment,
 };
 
 export const ALL_BOOKS: Book[] = [
@@ -52,8 +70,12 @@ export const LEVEL_II_BOOKS: Book[] = ALL_BOOKS.filter((b) => b.level === 2);
 export const BASIC_VOCAB: VocabItem[] = ALL_BOOKS.flatMap((b) => b.vocabulary);
 export const BASIC_QUIZZES: QuizQuestion[] = ALL_BOOKS.flatMap((b) => b.quizzes);
 
-// Extended full bank across Books 1–24 (Level I–IV)
-export const ALL_VOCAB: VocabItem[] = [...BASIC_VOCAB, ...ALL_ADVANCED_VOCAB];
+// Extended full bank across Books 1–24 (Level I–IV, 552 vocab, 300 MCQ quizzes)
+export const ALL_VOCAB: VocabItem[] = [
+  ...BASIC_VOCAB,
+  ...ALL_ADVANCED_VOCAB,
+  ...EXTRA_ADVANCED_VOCAB,
+];
 export const ALL_QUIZZES: QuizQuestion[] = [...BASIC_QUIZZES, ...ALL_ADVANCED_QUIZZES];
 
 export const TRACK_QUIZZES: Record<TrackTier, QuizQuestion[]> = {
@@ -96,14 +118,29 @@ export const CURRICULUM_STATS = {
   totalBooks: ALL_BOOKS.length + ALL_ADVANCED_BOOKS.length,
   basicBooks: ALL_BOOKS.length,
   advancedBooks: ALL_ADVANCED_BOOKS.length,
-  totalLessons: ALL_BOOKS.reduce((acc, b) => acc + b.lessons.length, 0),
+  totalLessons:
+    ALL_BOOKS.reduce((acc, b) => acc + b.lessons.length, 0) +
+    ALL_ADVANCED_UPGRADES.reduce((acc, u) => acc + u.lessons.length, 0),
   totalPatterns:
     ALL_BOOKS.reduce(
       (acc, b) => acc + b.lessons.reduce((lAcc, l) => lAcc + l.patterns.length, 0),
       0
-    ) + ALL_ADVANCED_BOOKS.reduce((acc, b) => acc + b.patterns.length, 0),
+    ) +
+    ALL_ADVANCED_BOOKS.reduce((acc, b) => acc + b.patterns.length, 0) +
+    ALL_ADVANCED_UPGRADES.reduce(
+      (acc, u) => acc + u.lessons.reduce((lAcc, l) => lAcc + l.patterns.length, 0),
+      0
+    ),
   totalVocab: ALL_VOCAB.length,
   totalNavyVocab: ALL_VOCAB.filter((v) => v.isNavySpecial).length,
-  totalDialogueTurns: ALL_BOOKS.reduce((acc, b) => acc + b.dialogue.length, 0),
+  totalDialogueTurns:
+    ALL_BOOKS.reduce((acc, b) => acc + b.dialogue.length, 0) +
+    ALL_ADVANCED_UPGRADES.reduce((acc, u) => acc + u.dialogue.length, 0),
+  totalDialogues: ALL_BOOKS.length + ALL_ADVANCED_UPGRADES.length,
+  totalReadings: ALL_READINGS.length,
+  totalReadingQuestions: ALL_READINGS.reduce((acc, r) => acc + r.questions.length, 0),
+  totalListening: ALL_LISTENING_ITEMS.length,
+  totalDrills: ALL_DRILL_ITEMS.length,
+  totalIdioms: ALL_IDIOMS.length,
   totalQuizzes: ALL_QUIZZES.length,
 };

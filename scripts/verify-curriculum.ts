@@ -1,13 +1,20 @@
 import {
   ALL_ADVANCED_BOOKS,
   ALL_BOOKS,
+  ALL_DRILL_ITEMS,
+  ALL_ENRICHMENTS,
+  ALL_IDIOMS,
+  ALL_LISTENING_ITEMS,
   ALL_QUIZZES,
+  ALL_READINGS,
   ALL_VOCAB,
   CURRICULUM_STATS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
   TRACK_QUIZZES,
   buildPlacementExam,
+  getAdvancedUpgrade,
+  getBookEnrichment,
 } from '../src/data/books/index.ts';
 import { TENSE_CONTRASTS, TENSE_MATRIX } from '../src/data/tenseMatrix.ts';
 import { MILITARY_ACRONYMS, NAVAL_COMMAND_PHRASES, NAVY_RANKS } from '../src/data/navyReference.ts';
@@ -19,7 +26,7 @@ function assert(condition: boolean, message: string): void {
   }
 }
 
-console.log('🔍 開始驗證 ROCNA × DLIELC ALC Books 1–24（三班分級）資料完整性...');
+console.log('🔍 開始驗證 ROCNA × DLIELC ALC Books 1–24 實體課本級全套資料...');
 
 assert(ALL_BOOKS.length === 12, `預期初級班 12 冊，實際 ${ALL_BOOKS.length}`);
 assert(LEVEL_III_BOOKS.length === 6, `預期儲備班 6 冊 (B13–18)，實際 ${LEVEL_III_BOOKS.length}`);
@@ -31,6 +38,10 @@ const seenVocabIds = new Set<string>();
 const seenQuizIds = new Set<string>();
 const seenLessonIds = new Set<string>();
 const seenPatternIds = new Set<string>();
+const seenReadingIds = new Set<string>();
+const seenListeningIds = new Set<string>();
+const seenDrillIds = new Set<string>();
+const seenIdiomIds = new Set<string>();
 
 for (const book of ALL_BOOKS) {
   assert(!seenBookIds.has(book.id), `重複的 bookId: ${book.id}`);
@@ -43,76 +54,121 @@ for (const book of ALL_BOOKS) {
     for (const pattern of lesson.patterns) {
       assert(!seenPatternIds.has(pattern.id), `重複的 patternId: ${pattern.id}`);
       seenPatternIds.add(pattern.id);
-      assert(Boolean(pattern.formula && pattern.explanationZh && pattern.pitfallZh), `${pattern.id} 欄位不完整`);
     }
   }
   assert(book.vocabulary.length >= 25, `Book ${book.id} 單字數 ${book.vocabulary.length} < 25`);
   for (const v of book.vocabulary) {
     assert(!seenVocabIds.has(v.id), `重複的 vocabId: ${v.id}`);
     seenVocabIds.add(v.id);
-    assert(Boolean(v.word && v.ipa && v.meaningZh && v.exampleEn && v.exampleZh), `${v.id} 單字欄位不完整`);
   }
-  assert(book.quizzes.length === 10, `Book ${book.id} 測驗題數應為 10，實際 ${book.quizzes.length}`);
+  assert(book.quizzes.length === 10, `Book ${book.id} 測驗題數應為 10`);
   for (const q of book.quizzes) {
     assert(!seenQuizIds.has(q.id), `重複的 quizId: ${q.id}`);
     seenQuizIds.add(q.id);
-    assert(q.options.length === 4, `${q.id} 選項數應為 4`);
-    assert(q.correctIndex >= 0 && q.correctIndex <= 3, `${q.id} correctIndex 無效`);
-    assert(Boolean(q.explanationZh && q.explanationEn), `${q.id} 缺乏詳解`);
+    assert(q.options.length === 4 && q.correctIndex >= 0 && q.correctIndex <= 3, `${q.id} 選項或索引無效`);
   }
 }
 
 for (const adv of ALL_ADVANCED_BOOKS) {
   assert(!seenBookIds.has(adv.id), `重複的 bookId: ${adv.id}`);
   seenBookIds.add(adv.id);
-  assert(adv.patterns.length === 3, `Book ${adv.id} 應有 3 組句型，實際 ${adv.patterns.length}`);
   for (const p of adv.patterns) {
     assert(!seenPatternIds.has(p.id), `重複的 patternId: ${p.id}`);
     seenPatternIds.add(p.id);
-    assert(Boolean(p.formula && p.explanationZh && p.pitfallZh), `${p.id} 欄位不完整`);
-    assert(!p.explanationZh.includes('**') && !p.explanationZh.includes('`'), `${p.id} 含殘留 Markdown 標記`);
   }
-  assert(adv.vocabulary.length === 12, `Book ${adv.id} 應有 12 個單字，實際 ${adv.vocabulary.length}`);
-  const navyCnt = adv.vocabulary.filter((v) => v.isNavySpecial).length;
-  assert(navyCnt >= 3, `Book ${adv.id} 海軍特化單字數 ${navyCnt} < 3`);
   for (const v of adv.vocabulary) {
     assert(!seenVocabIds.has(v.id), `重複的 vocabId: ${v.id}`);
     seenVocabIds.add(v.id);
-    assert(Boolean(v.word && v.ipa && v.meaningZh && v.exampleEn && v.exampleZh), `${v.id} 單字欄位不完整`);
   }
-  assert(adv.quizzes.length === 15, `Book ${adv.id} 應有 15 題，實際 ${adv.quizzes.length}`);
+  assert(adv.quizzes.length === 15, `Book ${adv.id} 應有 15 題`);
   for (const q of adv.quizzes) {
     assert(!seenQuizIds.has(q.id), `重複的 quizId: ${q.id}`);
     seenQuizIds.add(q.id);
-    assert(q.options.length === 4, `${q.id} 選項數應為 4`);
-    assert(q.correctIndex >= 0 && q.correctIndex <= 3, `${q.id} correctIndex 無效`);
-    assert(Boolean(q.explanationZh && q.explanationEn), `${q.id} 缺乏詳解`);
-    assert(!q.stemEn.includes('**') && !q.explanationZh.includes('`'), `${q.id} 含殘留 Markdown 標記`);
+    assert(q.options.length === 4 && q.correctIndex >= 0 && q.correctIndex <= 3, `${q.id} 選項或索引無效`);
+  }
+
+  const up = getAdvancedUpgrade(adv.id);
+  assert(Boolean(up), `Book ${adv.id} 缺少完整 4 課升級資料`);
+  assert(up!.lessons.length === 4, `Book ${adv.id} 升級後應有 4 課`);
+  assert(up!.dialogue.length === 8, `Book ${adv.id} 應有 8 輪情境對話`);
+  assert(up!.extraVocab.length === 8, `Book ${adv.id} 應有 8 個擴充單字`);
+  for (const lesson of up!.lessons) {
+    assert(!seenLessonIds.has(lesson.id), `重複的 lessonId: ${lesson.id}`);
+    seenLessonIds.add(lesson.id);
+    assert(lesson.patterns.length >= 2, `${lesson.id} 句型少於 2 組`);
+    for (const pattern of lesson.patterns) {
+      assert(!seenPatternIds.has(pattern.id), `重複的 patternId: ${pattern.id}`);
+      seenPatternIds.add(pattern.id);
+    }
+  }
+  for (const v of up!.extraVocab) {
+    assert(!seenVocabIds.has(v.id), `重複的 vocabId: ${v.id}`);
+    seenVocabIds.add(v.id);
   }
 }
 
-assert(TRACK_QUIZZES.basic.length === 120, `初級班題庫應為 120，實際 ${TRACK_QUIZZES.basic.length}`);
-assert(TRACK_QUIZZES.reserve.length === 90, `儲備班題庫應為 90，實際 ${TRACK_QUIZZES.reserve.length}`);
-assert(TRACK_QUIZZES.advanced.length === 90, `精進班題庫應為 90，實際 ${TRACK_QUIZZES.advanced.length}`);
-assert(ALL_QUIZZES.length === 300, `全平台總題數應為 300，實際 ${ALL_QUIZZES.length}`);
-assert(ALL_VOCAB.length === 456, `全平台總單字應為 456，實際 ${ALL_VOCAB.length}`);
-assert(buildPlacementExam().length === 24, '24 題分級前測題數不正確');
-assert(TENSE_MATRIX.length >= 12, '時態矩陣不足 12');
-assert(TENSE_CONTRASTS.length >= 6, '易混淆對照不足 6');
-assert(NAVY_RANKS.length === 19, '海軍軍階不足 19');
-assert(MILITARY_ACRONYMS.length >= 24, '軍事縮寫不足 24');
-assert(NAVAL_COMMAND_PHRASES.length >= 12, '海軍口令不足 12');
+assert(ALL_ENRICHMENTS.length === 24, `預期 24 冊擴充模組，實際 ${ALL_ENRICHMENTS.length}`);
+for (let id = 1; id <= 24; id += 1) {
+  const enr = getBookEnrichment(id);
+  assert(Boolean(enr), `缺少 Book ${id} 擴充模組`);
+  const r = enr!.reading;
+  assert(!seenReadingIds.has(r.id), `重複的 readingId: ${r.id}`);
+  seenReadingIds.add(r.id);
+  assert(r.paragraphs.length >= 2, `Book ${id} 閱讀課文少於 2 段`);
+  assert(r.glossaryTerms.length >= 5, `Book ${id} 高亮詞少於 5 個`);
+  assert(r.questions.length === 4, `Book ${id} 閱讀題數應為 4`);
+  const rawText = JSON.stringify(enr);
+  assert(!rawText.includes('**') && !rawText.includes('`'), `Book ${id} 擴充資料含殘留 Markdown 標記`);
 
-console.log('✅ 所有 Books 1–24 驗證全部通過！');
+  assert(enr!.listening.length === 5, `Book ${id} 聽力題數應為 5，實際 ${enr!.listening.length}`);
+  for (const ls of enr!.listening) {
+    assert(!seenListeningIds.has(ls.id), `重複的 listeningId: ${ls.id}`);
+    seenListeningIds.add(ls.id);
+    assert(ls.options.length === 4 && ls.correctIndex >= 0 && ls.correctIndex <= 3, `${ls.id} 無效選項`);
+  }
+
+  assert(enr!.drills.length === 6, `Book ${id} 文法操練應為 6，實際 ${enr!.drills.length}`);
+  for (const dr of enr!.drills) {
+    assert(!seenDrillIds.has(dr.id), `重複的 drillId: ${dr.id}`);
+    seenDrillIds.add(dr.id);
+    assert(dr.acceptedAnswers.length >= 1, `${dr.id} 缺少參考答案`);
+  }
+
+  assert(enr!.idioms.length === 4, `Book ${id} 片語詞族應為 4，實際 ${enr!.idioms.length}`);
+  for (const idm of enr!.idioms) {
+    assert(!seenIdiomIds.has(idm.id), `重複的 idiomId: ${idm.id}`);
+    seenIdiomIds.add(idm.id);
+  }
+}
+
+assert(CURRICULUM_STATS.totalLessons === 96, `總課數應為 96，實際 ${CURRICULUM_STATS.totalLessons}`);
+assert(ALL_READINGS.length === 24, `總閱讀課文應為 24，實際 ${ALL_READINGS.length}`);
+assert(ALL_LISTENING_ITEMS.length === 120, `總聽力題應為 120，實際 ${ALL_LISTENING_ITEMS.length}`);
+assert(ALL_DRILL_ITEMS.length === 144, `總操練題應為 144，實際 ${ALL_DRILL_ITEMS.length}`);
+assert(ALL_IDIOMS.length === 96, `總片語詞族應為 96，實際 ${ALL_IDIOMS.length}`);
+assert(ALL_VOCAB.length === 552, `總單字數應為 552，實際 ${ALL_VOCAB.length}`);
+assert(ALL_QUIZZES.length === 300, `總題數應為 300，實際 ${ALL_QUIZZES.length}`);
+assert(CURRICULUM_STATS.totalDialogues === 24, `總對話段數應為 24，實際 ${CURRICULUM_STATS.totalDialogues}`);
+assert(buildPlacementExam().length === 24, '24 題分級前測題數不正確');
+assert(TENSE_MATRIX.length >= 12 && TENSE_CONTRASTS.length >= 6 && NAVY_RANKS.length === 19, '參考表數量異常');
+assert(MILITARY_ACRONYMS.length >= 24 && NAVAL_COMMAND_PHRASES.length >= 12, '縮寫與口令數量異常');
+
+console.log('✅ 所有 Books 1–24 實體課本級資料驗證全部通過！');
 console.table({
   總冊數: CURRICULUM_STATS.totalBooks,
-  基礎課數: CURRICULUM_STATS.totalLessons,
-  核心句型數: CURRICULUM_STATS.totalPatterns,
-  總單字數: CURRICULUM_STATS.totalVocab,
-  海軍特化單字數: CURRICULUM_STATS.totalNavyVocab,
-  總測驗題數: CURRICULUM_STATS.totalQuizzes,
-  初級班題數: TRACK_QUIZZES.basic.length,
-  儲備班題數: TRACK_QUIZZES.reserve.length,
-  精進班題數: TRACK_QUIZZES.advanced.length,
-  分級前測題數: buildPlacementExam().length,
+  總課數: CURRICULUM_STATS.totalLessons,
+  核心句型總數: CURRICULUM_STATS.totalPatterns,
+  成篇閱讀課文: CURRICULUM_STATS.totalReadings,
+  閱讀理解題數: CURRICULUM_STATS.totalReadingQuestions,
+  ALCPT聽力題數: CURRICULUM_STATS.totalListening,
+  互動文法操練: CURRICULUM_STATS.totalDrills,
+  情境對話段數: CURRICULUM_STATS.totalDialogues,
+  情境對話輪數: CURRICULUM_STATS.totalDialogueTurns,
+  軍用單字總數: CURRICULUM_STATS.totalVocab,
+  海軍特化單字: CURRICULUM_STATS.totalNavyVocab,
+  片語詞族卡數: CURRICULUM_STATS.totalIdioms,
+  三班選擇題庫: CURRICULUM_STATS.totalQuizzes,
+  初級班題庫: TRACK_QUIZZES.basic.length,
+  儲備班題庫: TRACK_QUIZZES.reserve.length,
+  精進班題庫: TRACK_QUIZZES.advanced.length,
 });

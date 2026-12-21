@@ -121,21 +121,29 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
     ? Math.max(...progress.examHistory.map((e) => e.eclEstimate))
     : null;
 
+  const practiceCompletedCount = Math.min(
+    500,
+    progress.completedReadings.length +
+      progress.completedListeningIds.length +
+      progress.completedDrillIds.length
+  );
+
   return {
     ownerUid: identity.uid,
     classCohort: identity.classCohort.trim().slice(0, 40),
     studentId: identity.studentId.trim().slice(0, 30),
     displayName: identity.displayName.trim().slice(0, 40),
-    completedLessons: progress.completedLessons.slice(0, 48),
-    completedLessonsCount: Math.min(48, progress.completedLessons.length),
-    masteredVocabCount: Math.min(600, masteredVocabCount),
-    learningVocabCount: Math.min(600, learningVocabCount),
+    completedLessons: progress.completedLessons.slice(0, 96),
+    completedLessonsCount: Math.min(96, progress.completedLessons.length),
+    masteredVocabCount: Math.min(700, masteredVocabCount),
+    learningVocabCount: Math.min(700, learningVocabCount),
     wrongQuestionIds: progress.wrongQuestionIds.slice(0, 300),
     totalExams: Math.min(5000, progress.examHistory.length),
     latestEclEstimate,
     bestEclEstimate,
     placementScore: progress.placementScore ?? null,
     assignedTrack: progress.assignedTrack ?? null,
+    practiceCompletedCount,
     skillStats: computeSkillStatsFromHistory(progress.examHistory),
     lastActiveAt: new Date().toISOString(),
   };
@@ -359,6 +367,7 @@ export function getDemoMergedAnalytics(
       bestEclEstimate: built.bestEclEstimate,
       placementScore: built.placementScore,
       assignedTrack: built.assignedTrack,
+      practiceCompletedCount: built.practiceCompletedCount,
       skillStats: built.skillStats,
       lastActiveAt: built.lastActiveAt,
       source: 'local',
@@ -410,6 +419,7 @@ export async function fetchSchoolAnalyticsData(): Promise<{
         data.assignedTrack === 'advanced'
           ? data.assignedTrack
           : null,
+      practiceCompletedCount: Number(data.practiceCompletedCount) || 0,
       skillStats: data.skillStats || emptySkillStats(),
       lastActiveAt: data.lastActiveAt || new Date(0).toISOString(),
       source: 'cloud',

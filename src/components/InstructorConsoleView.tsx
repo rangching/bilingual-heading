@@ -251,7 +251,7 @@ export function InstructorConsoleView({
     const active7d = profiles.filter((p) => daysSince(p.lastActiveAt) < 7).length;
     const avgLessonPct = totalStudents
       ? Math.round(
-          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * 48)) * 100
+          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * 96)) * 100
         )
       : 0;
     const tested = profiles.filter((p) => p.latestEclEstimate !== null);
@@ -295,7 +295,7 @@ export function InstructorConsoleView({
           (p) => (p.latestEclEstimate ?? 0) >= schoolConfig.eclPassThreshold
         ).length;
         const avgProg = Math.round(
-          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * 48)) * 100
+          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * 96)) * 100
         );
         const avgVocab = Math.round(
           list.reduce((s, p) => s + p.masteredVocabCount, 0) / list.length
@@ -899,7 +899,8 @@ export function InstructorConsoleView({
                   <th scope="col">姓名 / 學號</th>
                   <th scope="col">班隊</th>
                   <th scope="col">分級班別</th>
-                  <th scope="col">修課進度</th>
+                  <th scope="col">修課 (96)</th>
+                  <th scope="col">實作操練</th>
                   <th scope="col">精通單字</th>
                   <th scope="col">前測 → 最新</th>
                   <th scope="col">最後活躍</th>
@@ -955,7 +956,10 @@ export function InstructorConsoleView({
                           )}
                         </td>
                         <td data-label="修課進度" className="font-mono text-xs">
-                          {p.completedLessonsCount}/48 ({Math.round((p.completedLessonsCount / 48) * 100)}%)
+                          {p.completedLessonsCount}/96 ({Math.round((p.completedLessonsCount / 96) * 100)}%)
+                        </td>
+                        <td data-label="實作操練" className="font-mono text-xs font-semibold text-[var(--teal-accent)]">
+                          {p.practiceCompletedCount} 項
                         </td>
                         <td data-label="精通單字" className="font-mono text-xs">
                           {p.masteredVocabCount}
@@ -1005,7 +1009,7 @@ export function InstructorConsoleView({
                       </tr>
                       {isOpen && (
                         <tr key={`${p.ownerUid}-detail`}>
-                          <td colSpan={8} className="!bg-[var(--bg-elevated)] !p-4">
+                          <td colSpan={9} className="!bg-[var(--bg-elevated)] !p-4">
                             <div className="grid gap-4 md:grid-cols-2 text-xs">
                               <div className="space-y-2">
                                 <p className="font-bold text-[var(--accent-navy)]">

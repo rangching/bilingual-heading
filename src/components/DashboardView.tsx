@@ -194,10 +194,12 @@ export function DashboardView({
             {!immersionMode ? (
               <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
                 完整涵蓋 <strong>初級班（B1–12）</strong>、<strong>儲備班（B13–18）</strong>、<strong>精進班（B19–24）</strong>共
-                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalBooks} 冊</strong>、
-                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalPatterns} 組</strong>核心句型、
-                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalVocab} 詞</strong>軍用單字與
-                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalQuizzes} 題</strong> ALCPT / ECL 分級題庫。
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalBooks} 冊 {CURRICULUM_STATS.totalLessons} 課</strong>、
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalReadings} 篇閱讀</strong>、
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalListening} 題聽力</strong>、
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalDrills} 題操練</strong>、
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalVocab} 詞</strong>與
+                <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalQuizzes} 題</strong>分級題庫。
               </p>
             ) : (
               <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
@@ -344,15 +346,19 @@ export function DashboardView({
       <section aria-label="學習戰力指標" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="surface-card rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--text-muted)]">全平台題庫規模</span>
+            <span className="text-xs font-semibold text-[var(--text-muted)]">實作操練完成度</span>
             <BookOpen className="h-5 w-5 text-[var(--accent-navy)]" />
           </div>
           <p className="mt-2 font-mono text-2xl font-extrabold text-[var(--text-primary)]">
-            {CURRICULUM_STATS.totalQuizzes}{' '}
-            <span className="text-sm font-medium text-[var(--text-muted)]">題</span>
+            {progress.completedReadings.length +
+              progress.completedListeningIds.length +
+              progress.completedDrillIds.length}{' '}
+            <span className="text-sm font-medium text-[var(--text-muted)]">
+              / {CURRICULUM_STATS.totalReadings + CURRICULUM_STATS.totalListening + CURRICULUM_STATS.totalDrills}
+            </span>
           </p>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
-            初級 120 · 儲備 90 · 精進 90
+            閱讀 {progress.completedReadings.length}/{CURRICULUM_STATS.totalReadings} · 聽力 {progress.completedListeningIds.length}/{CURRICULUM_STATS.totalListening} · 操練 {progress.completedDrillIds.length}/{CURRICULUM_STATS.totalDrills}
           </p>
         </div>
 

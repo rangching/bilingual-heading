@@ -3,11 +3,14 @@ import {
   AlertTriangle,
   Anchor,
   BookOpen,
+  BookOpenText,
   CheckCircle2,
   Circle,
   Eye,
   GraduationCap,
+  Headphones,
   MessageSquare,
+  PenLine,
   Play,
   Square,
   Volume2,
@@ -20,10 +23,15 @@ import {
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
   getAdvancedBookById,
+  getAdvancedUpgrade,
   getBookById,
+  getBookEnrichment,
 } from '../data/books';
 import type { AppProgressState, SpeechRate } from '../types/curriculum';
 import { speakDialogue, speakText, stopSpeaking } from '../utils/speech';
+import { GrammarDrillsPanel } from './GrammarDrillsPanel';
+import { ListeningLabPanel } from './ListeningLabPanel';
+import { ReadingPassagePanel } from './ReadingPassagePanel';
 
 interface CurriculumViewProps {
   bookId: number;
@@ -33,10 +41,20 @@ interface CurriculumViewProps {
   speechRate: SpeechRate;
   onSelectBookLesson: (bookId: number, lessonNumber: 1 | 2 | 3 | 4) => void;
   onToggleLessonDone: (lessonId: string) => void;
+  onCompleteReading: (readingId: string) => void;
+  onCompleteListening: (listeningId: string) => void;
+  onCompleteDrill: (drillId: string) => void;
   onStartBookExam: (bookId: number) => void;
 }
 
-type BookTab = 'lessons' | 'dialogue' | 'vocab' | 'quiz';
+type BookTab =
+  | 'lessons'
+  | 'reading'
+  | 'listening'
+  | 'drills'
+  | 'dialogue'
+  | 'vocab'
+  | 'quiz';
 
 export function CurriculumView({
   bookId,
@@ -46,6 +64,9 @@ export function CurriculumView({
   speechRate,
   onSelectBookLesson,
   onToggleLessonDone,
+  onCompleteReading,
+  onCompleteListening,
+  onCompleteDrill,
   onStartBookExam,
 }: CurriculumViewProps) {
   const [activeTab, setActiveTab] = useState<BookTab>('lessons');
@@ -54,20 +75,38 @@ export function CurriculumView({
   const [quickAnswers, setQuickAnswers] = useState<Record<string, number>>({});
 
   const advBook = bookId >= 13 ? getAdvancedBookById(bookId) : undefined;
+  const advUpgrade = advBook ? getAdvancedUpgrade(bookId) : undefined;
   const basicBook = !advBook ? getBookById(bookId) : undefined;
-  const currentLesson = basicBook
-    ? basicBook.lessons.find((l) => l.lessonNumber === lessonNumber) ?? basicBook.lessons[0]
-    : undefined;
+  const enrichment = getBookEnrichment(bookId);
+
+  const lessons = basicBook ? basicBook.lessons : advUpgrade?.lessons ?? [];
+  const currentLesson =
+    lessons.find((l) => l.lessonNumber === lessonNumber) ?? lessons[0];
+
+  const dialogueTitle = basicBook
+    ? basicBook.dialogueTitle
+    : advUpgrade?.dialogueTitle ?? '';
+  const dialogueSettingZh = basicBook
+    ? basicBook.dialogueSettingZh
+    : advUpgrade?.dialogueSettingZh ?? '';
+  const dialogueTurns = basicBook
+    ? basicBook.dialogue
+    : advUpgrade?.dialogue ?? [];
+
+  const activeBook = advBook ?? basicBook!;
+  const activeVocab = advBook
+    ? [...advBook.vocabulary, ...(advUpgrade?.extraVocab ?? [])]
+    : basicBook!.vocabulary;
+  const activeQuizzes = activeBook.quizzes;
+  const activePatterns = currentLesson
+    ? currentLesson.patterns
+    : advBook?.patterns ?? [];
 
   useEffect(() => {
     setRevealedIds({});
     setQuickAnswers({});
     stopSpeaking();
     setPlayingTurn(null);
-    if (bookId >= 13 && activeTab === 'dialogue') {
-      setActiveTab('lessons');
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookId]);
 
   useEffect(() => {
@@ -81,13 +120,24 @@ export function CurriculumView({
   const showZh = (id: string) => !immersionMode || Boolean(revealedIds[id]);
 
   const handlePlayDialogue = () => {
-    if (!basicBook) return;
+    if (!dialogueTurns.length) return;
     if (playingTurn !== null) {
       stopSpeaking();
       setPlayingTurn(null);
       return;
     }
-    speakDialogue(basicBook.dialogue, speechRate, (idx) => setPlayingTurn(idx));
+    speakDialogue(dialogueTurns, speechRate, (idx) => setPlayingTurn(idx));
+  };
+
+  const countDoneLessons = (bId: number) => {
+    if (bId <= 12) {
+      return getBookById(bId).lessons.filter((l) =>
+        progress.completedLessons.includes(l.id)
+      ).length;
+    }
+    const up = getAdvancedUpgrade(bId);
+    if (!up) return 0;
+    return up.lessons.filter((l) => progress.completedLessons.includes(l.id)).length;
   };
 
   const sidebarGroups = [
@@ -96,8 +146,7 @@ export function CurriculumView({
       items: LEVEL_I_BOOKS.map((b) => ({
         id: b.id,
         title: b.titleZh.split('、')[0],
-        badge: `${b.lessons.filter((l) => progress.completedLessons.includes(l.id)).length}/4`,
-        done: b.lessons.filter((l) => progress.completedLessons.includes(l.id)).length === 4,
+        done: countDoneLessons(b.id),
       })),
     },
     {
@@ -105,8 +154,7 @@ export function CurriculumView({
       items: LEVEL_II_BOOKS.map((b) => ({
         id: b.id,
         title: b.titleZh.split('、')[0],
-        badge: `${b.lessons.filter((l) => progress.completedLessons.includes(l.id)).length}/4`,
-        done: b.lessons.filter((l) => progress.completedLessons.includes(l.id)).length === 4,
+        done: countDoneLessons(b.id),
       })),
     },
     {
@@ -114,8 +162,7 @@ export function CurriculumView({
       items: LEVEL_III_BOOKS.map((b) => ({
         id: b.id,
         title: b.titleZh.split('、')[0],
-        badge: `${b.quizzes.length}題`,
-        done: false,
+        done: countDoneLessons(b.id),
       })),
     },
     {
@@ -123,19 +170,32 @@ export function CurriculumView({
       items: LEVEL_IV_BOOKS.map((b) => ({
         id: b.id,
         title: b.titleZh.split('、')[0],
-        badge: `${b.quizzes.length}題`,
-        done: false,
+        done: countDoneLessons(b.id),
       })),
     },
   ];
 
-  const activeBook = advBook ?? basicBook!;
-  const activePatterns = advBook ? advBook.patterns : currentLesson?.patterns ?? [];
-  const activeVocab = activeBook.vocabulary;
-  const activeQuizzes = activeBook.quizzes;
   const isLessonDone = currentLesson
     ? progress.completedLessons.includes(currentLesson.id)
     : false;
+
+  const tabs: Array<{ id: BookTab; label: string; icon: typeof BookOpen }> = [
+    { id: 'lessons', label: `核心課程 (L1–L4)`, icon: BookOpen },
+    { id: 'reading', label: '閱讀課文', icon: BookOpenText },
+    {
+      id: 'listening',
+      label: `ALCPT 聽力 (${enrichment?.listening.length ?? 0})`,
+      icon: Headphones,
+    },
+    {
+      id: 'drills',
+      label: `互動操練 (${enrichment?.drills.length ?? 0})`,
+      icon: PenLine,
+    },
+    { id: 'dialogue', label: `情境對話 (${dialogueTurns.length})`, icon: MessageSquare },
+    { id: 'vocab', label: `軍詞與片語 (${activeVocab.length})`, icon: Anchor },
+    { id: 'quiz', label: `隨堂檢核 (${activeQuizzes.length})`, icon: GraduationCap },
+  ];
 
   return (
     <div className="grid gap-6 lg:grid-cols-[265px_minmax(0,1fr)]">
@@ -176,14 +236,14 @@ export function CurriculumView({
                       </span>
                       <span
                         className={`ml-1 shrink-0 font-mono text-[10px] ${
-                          item.done
+                          item.done === 4
                             ? 'text-emerald-400 font-bold'
                             : active
                             ? 'text-slate-300'
                             : 'text-[var(--text-muted)]'
                         }`}
                       >
-                        {item.badge}
+                        {item.done}/4
                       </span>
                     </button>
                   );
@@ -284,26 +344,13 @@ export function CurriculumView({
           )}
         </section>
 
-        {/* Sub-tabs inside a Book */}
+        {/* 7 Unified Sub-tabs inside every Book 1–24 */}
         <div
           role="tablist"
           aria-label="分冊學習分頁"
-          className="surface-card flex flex-wrap gap-1.5 rounded-xl p-1.5"
+          className="surface-card flex gap-1.5 overflow-x-auto rounded-xl p-1.5 scroller"
         >
-          {(
-            advBook
-              ? [
-                  { id: 'lessons' as const, label: `核心高階句型 (${advBook.patterns.length}組)`, icon: BookOpen },
-                  { id: 'vocab' as const, label: `本冊高階軍詞 (${activeVocab.length})`, icon: Anchor },
-                  { id: 'quiz' as const, label: `隨堂檢核 (${activeQuizzes.length}題)`, icon: GraduationCap },
-                ]
-              : [
-                  { id: 'lessons' as const, label: '核心課程 (L1–L4)', icon: BookOpen },
-                  { id: 'dialogue' as const, label: `情境對話 (${basicBook!.dialogue.length}輪)`, icon: MessageSquare },
-                  { id: 'vocab' as const, label: `本冊軍詞 (${activeVocab.length})`, icon: Anchor },
-                  { id: 'quiz' as const, label: `隨堂檢核 (${activeQuizzes.length}題)`, icon: GraduationCap },
-                ]
-          ).map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -314,7 +361,7 @@ export function CurriculumView({
                 setPlayingTurn(null);
                 setActiveTab(id);
               }}
-              className={`inline-flex flex-1 min-w-[120px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === id
                   ? 'bg-[#0a1e3d] text-gold-300 shadow-sm'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
@@ -329,17 +376,16 @@ export function CurriculumView({
         {/* TAB 1: Lessons & Sentence Patterns */}
         {activeTab === 'lessons' && (
           <div className="space-y-5">
-            {/* Lesson Picker Row (only for Books 1–12 with 4 lessons) */}
-            {basicBook && (
+            {lessons.length > 0 && (
               <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-                {basicBook.lessons.map((lesson) => {
+                {lessons.map((lesson) => {
                   const done = progress.completedLessons.includes(lesson.id);
                   const selected = lesson.lessonNumber === lessonNumber;
                   return (
                     <button
                       key={lesson.id}
                       type="button"
-                      onClick={() => onSelectBookLesson(basicBook.id, lesson.lessonNumber)}
+                      onClick={() => onSelectBookLesson(activeBook.id, lesson.lessonNumber)}
                       className={`rounded-xl border p-3 text-left transition cursor-pointer ${
                         selected
                           ? 'border-gold-500 bg-[var(--gold-badge-bg)] shadow-sm'
@@ -370,14 +416,13 @@ export function CurriculumView({
               </div>
             )}
 
-            {/* Active Lesson / Advanced Book Content */}
             <article className="surface-card rounded-2xl p-5 shadow-sm sm:p-6 space-y-5">
-              {currentLesson && basicBook && (
+              {currentLesson && (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                     <div>
                       <span className="badge-gold rounded-md px-2 py-0.5 font-mono text-[11px] font-bold">
-                        Book {basicBook.id} · Lesson {currentLesson.lessonNumber}
+                        Book {activeBook.id} · Lesson {currentLesson.lessonNumber}
                       </span>
                       <h2 className="mt-2 text-xl font-extrabold text-[var(--text-primary)]">
                         {currentLesson.titleEn}
@@ -416,7 +461,6 @@ export function CurriculumView({
                 </>
               )}
 
-              {/* Patterns */}
               <div className="space-y-5">
                 {activePatterns.map((pattern) => {
                   const zhVisible = showZh(pattern.id);
@@ -511,17 +555,50 @@ export function CurriculumView({
           </div>
         )}
 
-        {/* TAB 2: Scenario Dialogue Theater (Basic Books 1–12) */}
-        {activeTab === 'dialogue' && basicBook && (
+        {/* TAB 2: Reading Passage */}
+        {activeTab === 'reading' && enrichment && (
+          <ReadingPassagePanel
+            reading={enrichment.reading}
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            isCompleted={progress.completedReadings.includes(enrichment.reading.id)}
+            onCompleteReading={onCompleteReading}
+          />
+        )}
+
+        {/* TAB 3: ALCPT Listening Lab */}
+        {activeTab === 'listening' && enrichment && (
+          <ListeningLabPanel
+            items={enrichment.listening}
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            completedIds={progress.completedListeningIds}
+            onCompleteListening={onCompleteListening}
+            title={`Book ${activeBook.id} ALCPT 實戰聽力專訓`}
+          />
+        )}
+
+        {/* TAB 4: Interactive Grammar Drills */}
+        {activeTab === 'drills' && enrichment && (
+          <GrammarDrillsPanel
+            drills={enrichment.drills}
+            immersionMode={immersionMode}
+            completedIds={progress.completedDrillIds}
+            onCompleteDrill={onCompleteDrill}
+          />
+        )}
+
+        {/* TAB 5: Scenario Dialogue Theater */}
+        {activeTab === 'dialogue' && dialogueTurns.length > 0 && (
           <section className="surface-card rounded-2xl p-5 shadow-sm sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div>
                 <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                  {basicBook.dialogueTitle}
+                  {dialogueTitle}
                 </h2>
                 {!immersionMode && (
                   <p className="text-xs text-[var(--text-secondary)]">
-                    情境設定：{basicBook.dialogueSettingZh}
+                    情境設定：{dialogueSettingZh}
                   </p>
                 )}
               </div>
@@ -549,9 +626,9 @@ export function CurriculumView({
             </div>
 
             <div className="space-y-3">
-              {basicBook.dialogue.map((turn, idx) => {
+              {dialogueTurns.map((turn, idx) => {
                 const isSpeaking = playingTurn === idx;
-                const turnKey = `${basicBook.id}-d-${idx}`;
+                const turnKey = `${activeBook.id}-d-${idx}`;
                 const zhVisible = showZh(turnKey);
                 return (
                   <div
@@ -609,99 +686,153 @@ export function CurriculumView({
           </section>
         )}
 
-        {/* TAB 3: Book Vocabulary List */}
+        {/* TAB 6: Vocabulary + Idioms & Word Family Cards */}
         {activeTab === 'vocab' && (
-          <section className="grid gap-3 sm:grid-cols-2">
-            {activeVocab.map((item) => {
-              const zhVisible = showZh(item.id);
-              const srs = progress.vocabProgress[item.id]?.status ?? 'new';
-              return (
-                <div
-                  key={item.id}
-                  className="surface-card flex flex-col gap-2 rounded-xl p-4 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-base font-extrabold text-[var(--text-primary)]">
-                          {item.word}
-                        </span>
-                        <span className="font-mono text-xs text-[var(--text-muted)]">
-                          {item.pos}
-                        </span>
-                        {item.isNavySpecial && (
-                          <span className="badge-gold inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
-                            <Anchor className="h-2.5 w-2.5" />
-                            海軍
+          <div className="space-y-6">
+            <section className="grid gap-3 sm:grid-cols-2">
+              {activeVocab.map((item) => {
+                const zhVisible = showZh(item.id);
+                const srs = progress.vocabProgress[item.id]?.status ?? 'new';
+                return (
+                  <div
+                    key={item.id}
+                    className="surface-card flex flex-col gap-2 rounded-xl p-4 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="text-base font-extrabold text-[var(--text-primary)]">
+                            {item.word}
                           </span>
-                        )}
-                        <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                            srs === 'mastered'
-                              ? 'badge-success'
-                              : srs === 'learning'
-                              ? 'badge-teal'
-                              : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
-                          }`}
-                        >
-                          {srs === 'mastered' ? '精通' : srs === 'learning' ? '複習中' : '新詞'}
-                        </span>
+                          <span className="font-mono text-xs text-[var(--text-muted)]">
+                            {item.pos}
+                          </span>
+                          {item.isNavySpecial && (
+                            <span className="badge-gold inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                              <Anchor className="h-2.5 w-2.5" />
+                              海軍
+                            </span>
+                          )}
+                          <span
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                              srs === 'mastered'
+                                ? 'badge-success'
+                                : srs === 'learning'
+                                ? 'badge-teal'
+                                : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                            }`}
+                          >
+                            {srs === 'mastered' ? '精通' : srs === 'learning' ? '複習中' : '新詞'}
+                          </span>
+                        </div>
+                        <p className="font-mono text-xs text-[var(--accent-gold)]">
+                          {item.ipa} · L{item.lessonNumber}
+                        </p>
                       </div>
-                      <p className="font-mono text-xs text-[var(--accent-gold)]">
-                        {item.ipa} · L{item.lessonNumber}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => speakText(`${item.word}. ${item.exampleEn}`, speechRate)}
-                      aria-label={`朗讀單字與例句 ${item.word}`}
-                      className="rounded-lg bg-[var(--bg-elevated)] p-2 text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
-                    >
-                      <Volume2 className="h-4 w-4" />
-                    </button>
-                  </div>
-
-                  {zhVisible ? (
-                    <p className="text-sm font-bold text-[var(--accent-navy)]">{item.meaningZh}</p>
-                  ) : (
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs italic text-[var(--text-secondary)]">
-                        {item.definitionEn}
-                      </p>
                       <button
                         type="button"
-                        onClick={() => toggleReveal(item.id)}
-                        className="shrink-0 text-[11px] font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                        onClick={() => speakText(`${item.word}. ${item.exampleEn}`, speechRate)}
+                        aria-label={`朗讀單字與例句 ${item.word}`}
+                        className="rounded-lg bg-[var(--bg-elevated)] p-2 text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
                       >
-                        看中文
+                        <Volume2 className="h-4 w-4" />
                       </button>
                     </div>
-                  )}
 
-                  <div className="flex flex-wrap gap-1.5">
-                    {item.collocations.map((col) => (
-                      <span
-                        key={col}
-                        className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
-                      >
-                        {col}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-auto border-t border-[var(--border-subtle)] pt-2 text-xs">
-                    <p className="font-medium text-[var(--text-primary)]">{item.exampleEn}</p>
-                    {zhVisible && (
-                      <p className="mt-0.5 text-[var(--text-secondary)]">{item.exampleZh}</p>
+                    {zhVisible ? (
+                      <p className="text-sm font-bold text-[var(--accent-navy)]">{item.meaningZh}</p>
+                    ) : (
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs italic text-[var(--text-secondary)]">
+                          {item.definitionEn}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => toggleReveal(item.id)}
+                          className="shrink-0 text-[11px] font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                        >
+                          看中文
+                        </button>
+                      </div>
                     )}
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.collocations.map((col) => (
+                        <span
+                          key={col}
+                          className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
+                        >
+                          {col}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-auto border-t border-[var(--border-subtle)] pt-2 text-xs">
+                      <p className="font-medium text-[var(--text-primary)]">{item.exampleEn}</p>
+                      {zhVisible && (
+                        <p className="mt-0.5 text-[var(--text-secondary)]">{item.exampleZh}</p>
+                      )}
+                    </div>
                   </div>
+                );
+              })}
+            </section>
+
+            {/* Idioms & Word Family Cards */}
+            {enrichment && enrichment.idioms.length > 0 && (
+              <section className="space-y-3">
+                <h3 className="text-base font-extrabold text-[var(--text-primary)]">
+                  本冊軍用片語、同義詞與詞族拓展（{enrichment.idioms.length} 組）
+                </h3>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {enrichment.idioms.map((idCard) => (
+                    <article
+                      key={idCard.id}
+                      className="surface-card rounded-xl border-l-4 border-l-gold-500 p-4 shadow-sm space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-extrabold text-[var(--accent-navy)]">
+                            {idCard.phrase}
+                          </p>
+                          {!immersionMode && (
+                            <p className="text-xs font-bold text-[var(--accent-gold)]">
+                              {idCard.meaningZh}
+                            </p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => speakText(`${idCard.phrase}. ${idCard.exampleEn}`, speechRate)}
+                          aria-label={`朗讀片語 ${idCard.phrase}`}
+                          className="rounded p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5 text-[11px]">
+                        <span className="badge-teal rounded px-2 py-0.5">
+                          同義：{idCard.synonyms.join(' / ')}
+                        </span>
+                        <span className="surface-elevated rounded px-2 py-0.5 font-mono">
+                          詞族：{idCard.wordFamily.join(' · ')}
+                        </span>
+                      </div>
+                      <div className="text-xs pt-1 border-t border-[var(--border-subtle)]">
+                        <p className="font-medium text-[var(--text-primary)]">{idCard.exampleEn}</p>
+                        {!immersionMode && (
+                          <p className="mt-0.5 text-[var(--text-secondary)]">{idCard.exampleZh}</p>
+                        )}
+                      </div>
+                    </article>
+                  ))}
                 </div>
-              );
-            })}
-          </section>
+              </section>
+            )}
+          </div>
         )}
 
-        {/* TAB 4: Book Quick Quiz Preview */}
+        {/* TAB 7: Book Quick Quiz Preview */}
         {activeTab === 'quiz' && (
           <section className="space-y-4">
             <div className="surface-elevated flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">

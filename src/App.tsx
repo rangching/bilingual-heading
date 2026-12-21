@@ -36,6 +36,9 @@ import { stopSpeaking } from './utils/speech';
 import {
   DEFAULT_PROGRESS,
   loadProgress,
+  markDrillDone,
+  markListeningDone,
+  markReadingDone,
   recordExamResult,
   savePlacementResult,
   saveProgress,
@@ -152,6 +155,18 @@ export function App() {
     setProgress((prev) => savePlacementResult(prev, score, track, breakdown));
   };
 
+  const handleCompleteReading = (readingId: string) => {
+    setProgress((prev) => markReadingDone(prev, readingId));
+  };
+
+  const handleCompleteListening = (listeningId: string) => {
+    setProgress((prev) => markListeningDone(prev, listeningId));
+  };
+
+  const handleCompleteDrill = (drillId: string) => {
+    setProgress((prev) => markDrillDone(prev, drillId));
+  };
+
   const handleStartBookExam = (bookId: number) => {
     stopSpeaking();
     setInitialBookExamId(bookId);
@@ -220,6 +235,9 @@ export function App() {
               }))
             }
             onToggleLessonDone={handleToggleLessonDone}
+            onCompleteReading={handleCompleteReading}
+            onCompleteListening={handleCompleteListening}
+            onCompleteDrill={handleCompleteDrill}
             onStartBookExam={handleStartBookExam}
           />
         )}
@@ -252,6 +270,7 @@ export function App() {
             onClearInitialBookExam={() => setInitialBookExamId(null)}
             onClearAutoPlacement={() => setAutoStartPlacement(false)}
             onCompletePlacement={handleCompletePlacement}
+            onCompleteListening={handleCompleteListening}
             onSubmitExam={handleSubmitExam}
           />
         )}

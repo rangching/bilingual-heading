@@ -1,4 +1,4 @@
-import type { DialogueTurn, SpeechRate } from '../types/curriculum';
+import type { DialogueTurn, ListeningItem, SpeechRate } from '../types/curriculum';
 
 let sequenceCancelFlag = false;
 
@@ -111,4 +111,63 @@ export function speakDialogue(
   };
 
   playAt(0);
+}
+
+export function speakListeningItem(
+  item: ListeningItem,
+  rate: SpeechRate,
+  onStatusChange?: (playing: boolean) => void
+): void {
+  if (!isSpeechSupported()) {
+    onStatusChange?.(false);
+    return;
+  }
+
+  stopSpeaking();
+  sequenceCancelFlag = false;
+  onStatusChange?.(true);
+
+  const segments: Array<{ text: string; pitch: number; pauseMs: number }> =
+    item.scriptTurns.map((t, idx) => ({
+      text: t.textEn,
+      pitch: idx % 2 === 0 ? 0.98 : 1.09,
+      pauseMs: 320,
+    }));
+
+  segments.push({
+    text: item.questionEn,
+    pitch: 1.0,
+    pauseMs: 0,
+  });
+
+  const playSegment = (index: number) => {
+    if (sequenceCancelFlag || index >= segments.length) {
+      onStatusChange?.(false);
+      return;
+    }
+    const seg = segments[index];
+    const utterance = new SpeechSynthesisUtterance(seg.text);
+    utterance.lang = 'en-US';
+    utterance.rate = rate;
+    utterance.pitch = seg.pitch;
+    const voice = getPreferredUsVoice();
+    if (voice) utterance.voice = voice;
+
+    utterance.onend = () => {
+      if (sequenceCancelFlag) {
+        onStatusChange?.(false);
+        return;
+      }
+      if (index + 1 >= segments.length) {
+        onStatusChange?.(false);
+        return;
+      }
+      const gap = index === item.scriptTurns.length - 1 ? 520 : seg.pauseMs;
+      window.setTimeout(() => playSegment(index + 1), gap);
+    };
+    utterance.onerror = () => onStatusChange?.(false);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  playSegment(0);
 }

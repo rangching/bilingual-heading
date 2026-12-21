@@ -400,6 +400,7 @@ export const DEMO_PROFILES: StudentProfileRecord[] = DEMO_SEEDS.map((s) => {
     bestEclEstimate: s.bestEcl,
     placementScore,
     assignedTrack: inferTrackFromScore(placementScore),
+    practiceCompletedCount: Math.round(s.lessons * 2.4),
     skillStats: s.skills,
     lastActiveAt: daysAgoIso(s.daysAgo),
     source: 'demo',

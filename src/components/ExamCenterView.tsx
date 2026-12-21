@@ -16,6 +16,7 @@ import {
 import {
   ALL_ADVANCED_BOOKS,
   ALL_BOOKS,
+  ALL_LISTENING_ITEMS,
   ALL_QUIZZES,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
@@ -24,6 +25,7 @@ import {
   buildPlacementExam,
   getQuestionTrack,
 } from '../data/books';
+import { ListeningLabPanel } from './ListeningLabPanel';
 import type { SchoolPublicConfig } from '../types/analytics';
 import type {
   AppProgressState,
@@ -50,6 +52,7 @@ interface ExamCenterViewProps {
     track: TrackTier,
     breakdown: PlacementBreakdown
   ) => void;
+  onCompleteListening: (listeningId: string) => void;
   onSubmitExam: (
     attempt: ExamAttempt,
     newWrongIds: string[],
@@ -83,9 +86,11 @@ export function ExamCenterView({
   onClearInitialBookExam,
   onClearAutoPlacement,
   onCompletePlacement,
+  onCompleteListening,
   onSubmitExam,
 }: ExamCenterViewProps) {
-  const [stage, setStage] = useState<'lobby' | 'taking' | 'result'>('lobby');
+  const [stage, setStage] = useState<'lobby' | 'taking' | 'listening' | 'result'>('lobby');
+  const [listeningPool, setListeningPool] = useState(ALL_LISTENING_ITEMS.slice(0, 10));
   const [examTitle, setExamTitle] = useState('');
   const [isPlacementRun, setIsPlacementRun] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -514,18 +519,18 @@ export function ExamCenterView({
           </article>
         </section>
 
-        {/* Cross-Level Sprint & Wrong Book */}
+        {/* Cross-Level Sprint, Listening Lab & Wrong Book */}
         <section className="grid gap-4 md:grid-cols-3">
-          <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-gold-500/40 p-5 md:col-span-2">
+          <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-2 border-gold-500/40 p-5">
             <div className="space-y-1">
               <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[10px] font-extrabold text-navy-950">
-                30 題 · 限時 22 分鐘 · Books 1–24 全跨級
+                30 題 · 限時 22 分鐘 · B1–24
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                全範圍跨級 ECL / ALCPT 衝刺模擬考
+                全範圍跨級衝刺模擬考
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                從 300 題全題庫中平均抽樣初級、儲備與精進題目，模擬正式赴美前高強度評量。
+                從 300 題全題庫中隨機抽樣 30 題，模擬正式赴美前高強度評量。
               </p>
             </div>
             <button
@@ -533,10 +538,35 @@ export function ExamCenterView({
               onClick={() =>
                 startExam('Books 1–24 全範圍衝刺模擬考', shuffle(ALL_QUIZZES).slice(0, 30), 22)
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-400 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               <Award className="h-4 w-4" />
               <span>啟動 30 題衝刺考</span>
+            </button>
+          </div>
+
+          <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-2 border-sky-500/35 p-5">
+            <div className="space-y-1">
+              <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                10 題 · 純聽力專訓
+              </span>
+              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
+                ALCPT 跨冊聽力模擬
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                從全站 {ALL_LISTENING_ITEMS.length} 題真實情境聽力中隨機抽 10 題（含限聽 1 次仿考模式）。
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setListeningPool(shuffle(ALL_LISTENING_ITEMS).slice(0, 10));
+                setStage('listening');
+              }}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+            >
+              <Play className="h-3.5 w-3.5 fill-current" />
+              <span>啟動 10 題聽力專訓</span>
             </button>
           </div>
 
@@ -546,6 +576,9 @@ export function ExamCenterView({
                 錯題消滅 · {wrongPool.length} 題
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">錯題本專攻複習</h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                集中重測歷次錯題，答對後系統將自動移除。
+              </p>
             </div>
             <button
               type="button"
@@ -585,6 +618,28 @@ export function ExamCenterView({
             </div>
           </section>
         )}
+      </div>
+    );
+  }
+
+  if (stage === 'listening') {
+    return (
+      <div className="mx-auto max-w-4xl space-y-4">
+        <button
+          type="button"
+          onClick={() => setStage('lobby')}
+          className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold hover:border-gold-500 cursor-pointer"
+        >
+          ← 返回分級題庫大廳
+        </button>
+        <ListeningLabPanel
+          items={listeningPool}
+          immersionMode={immersionMode}
+          speechRate={speechRate}
+          completedIds={progress.completedListeningIds}
+          onCompleteListening={onCompleteListening}
+          title="ALCPT 跨冊聽力專訓模擬（隨機 10 題）"
+        />
       </div>
     );
   }

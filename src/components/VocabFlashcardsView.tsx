@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
   Anchor,
+  CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Headphones,
   RotateCw,
   Search,
   Volume2,
+  XCircle,
 } from 'lucide-react';
 import { ALL_ADVANCED_BOOKS, ALL_BOOKS, ALL_VOCAB } from '../data/books';
 import type {
@@ -14,6 +17,7 @@ import type {
   SrsStatus,
   VocabCategory,
 } from '../types/curriculum';
+import { checkUserAnswer } from '../utils/grader';
 import { speakText } from '../utils/speech';
 
 interface VocabFlashcardsViewProps {
@@ -42,7 +46,9 @@ export function VocabFlashcardsView({
   speechRate,
   onRateVocab,
 }: VocabFlashcardsViewProps) {
-  const [mode, setMode] = useState<'flashcards' | 'list'>('flashcards');
+  const [mode, setMode] = useState<'flashcards' | 'dictation' | 'list'>('flashcards');
+  const [dictInput, setDictInput] = useState('');
+  const [dictResult, setDictResult] = useState<boolean | null>(null);
   const [bookFilter, setBookFilter] = useState<'all' | number>('all');
   const [catFilter, setCatFilter] = useState<'all' | 'navy' | VocabCategory>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | SrsStatus>('all');
@@ -111,18 +117,34 @@ export function VocabFlashcardsView({
             <button
               type="button"
               onClick={() => setMode('flashcards')}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'flashcards'
                   ? 'bg-[#0a1e3d] text-gold-300'
                   : 'text-[var(--text-secondary)]'
               }`}
             >
-              翻轉字卡訓練
+              翻轉字卡
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('dictation');
+                setDictInput('');
+                setDictResult(null);
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                mode === 'dictation'
+                  ? 'bg-[#0a1e3d] text-gold-300'
+                  : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              <Headphones className="h-3.5 w-3.5" />
+              <span>拼寫聽寫</span>
             </button>
             <button
               type="button"
               onClick={() => setMode('list')}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'list'
                   ? 'bg-[#0a1e3d] text-gold-300'
                   : 'text-[var(--text-secondary)]'
@@ -384,6 +406,109 @@ export function VocabFlashcardsView({
             >
               <span>下一張</span>
               <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      ) : mode === 'dictation' && activeCard ? (
+        <div className="mx-auto max-w-xl surface-card rounded-2xl border-2 border-gold-500/40 p-6 shadow-lg space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="rounded-md bg-[#0a1e3d] px-2.5 py-0.5 font-mono text-xs font-bold text-gold-300">
+              DICTATION {safeIndex + 1} / {filtered.length} · B{activeCard.bookId}
+            </span>
+            <span className="badge-teal rounded px-2 py-0.5 text-[11px] font-bold">
+              {activeCard.pos}
+            </span>
+          </div>
+
+          <div className="text-center space-y-3 py-2">
+            <p className="text-sm font-bold text-[var(--text-primary)]">
+              {immersionMode ? activeCard.definitionEn : activeCard.meaningZh}
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => speakText(activeCard.word, speechRate)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a1e3d] px-5 py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+              >
+                <Volume2 className="h-4 w-4" />
+                <span>播放單字發音</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => speakText(activeCard.exampleEn, speechRate)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              >
+                <Headphones className="h-4 w-4 text-[var(--accent-gold)]" />
+                <span>聽例句提示</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={dictInput}
+              onChange={(e) => setDictInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && dictInput.trim()) {
+                  const ok = checkUserAnswer(dictInput, [activeCard.word]);
+                  setDictResult(ok);
+                  if (ok) onRateVocab(activeCard.id, 'learning');
+                }
+              }}
+              placeholder="聽音拼寫出英文單字..."
+              aria-label="輸入聽寫單字"
+              className="flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!dictInput.trim()) return;
+                const ok = checkUserAnswer(dictInput, [activeCard.word]);
+                setDictResult(ok);
+                if (ok) onRateVocab(activeCard.id, 'learning');
+              }}
+              className="rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+            >
+              檢查拼字
+            </button>
+          </div>
+
+          {dictResult !== null && (
+            <div className={`rounded-xl p-3.5 text-xs space-y-1 ${dictResult ? 'badge-success' : 'badge-danger'}`}>
+              <div className="flex items-center gap-1.5 font-bold">
+                {dictResult ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                <span>
+                  {dictResult ? '拼寫正確！' : `拼寫有誤，正確拼法：${activeCard.word}`}
+                </span>
+              </div>
+              <p className="font-mono">{activeCard.word} {activeCard.ipa}</p>
+              <p>{activeCard.exampleEn}</p>
+            </div>
+          )}
+
+          <div className="flex justify-between border-t border-[var(--border-subtle)] pt-3">
+            <button
+              type="button"
+              onClick={() => {
+                setDictInput('');
+                setDictResult(null);
+                setCardIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
+              }}
+              className="rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-xs font-bold cursor-pointer"
+            >
+              ← 上一題
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDictInput('');
+                setDictResult(null);
+                setCardIndex((prev) => (prev + 1) % filtered.length);
+              }}
+              className="rounded-lg bg-[#0a1e3d] px-3.5 py-2 text-xs font-bold text-gold-300 cursor-pointer"
+            >
+              下一題 →
             </button>
           </div>
         </div>
