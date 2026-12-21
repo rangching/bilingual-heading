@@ -2,9 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   Cloud,
-  Eye,
-  EyeOff,
-  KeyRound,
   LogOut,
   UserCheck,
   X,
@@ -35,14 +32,12 @@ export function StudentCheckInDialog({
 }: StudentCheckInDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [classCohort, setClassCohort] = useState(
-    identity?.classCohort || schoolConfig.cohorts[0] || '115年班-甲班'
+    identity?.classCohort || schoolConfig.cohorts[0] || '官校-115年班甲班'
   );
   const [customCohort, setCustomCohort] = useState('');
   const [useCustomCohort, setUseCustomCohort] = useState(false);
   const [studentId, setStudentId] = useState(identity?.studentId || '');
   const [displayName, setDisplayName] = useState(identity?.displayName || '');
-  const [accessCode, setAccessCode] = useState(identity?.accessCode || '');
-  const [showCode, setShowCode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -59,11 +54,10 @@ export function StudentCheckInDialog({
         setCustomCohort(existingCohort);
       } else {
         setUseCustomCohort(false);
-        setClassCohort(existingCohort || schoolConfig.cohorts[0] || '115年班-甲班');
+        setClassCohort(existingCohort || schoolConfig.cohorts[0] || '官校-115年班甲班');
       }
       setStudentId(identity?.studentId || '');
       setDisplayName(identity?.displayName || '');
-      setAccessCode(identity?.accessCode || '');
       dialog.showModal();
     } else if (!isOpen && dialog.open) {
       dialog.close();
@@ -105,7 +99,6 @@ export function StudentCheckInDialog({
         classCohort: chosenCohort,
         studentId,
         displayName,
-        accessCode,
       },
       progress
     );
@@ -117,7 +110,7 @@ export function StudentCheckInDialog({
     onRegistered(res.identity);
     setSuccessMsg(
       res.identity.mode === 'firebase'
-        ? '已完成雲端登記！你的學習進度與測驗成績將自動同步給校方教官。'
+        ? '已完成雲端登記！你的學習進度與測驗成績將自動同步給教官。'
         : '已完成本機示範登記！你可在「教官後台」即時看到自己的統計資料。'
     );
   };
@@ -137,7 +130,7 @@ export function StudentCheckInDialog({
         <div className="flex items-center gap-2.5">
           <UserCheck className="h-5 w-5 text-gold-300" />
           <h1 id="checkin-dialog-title" className="text-base font-bold">
-            學員輕量登記（免記密碼）
+            學員登記（班隊・學號・姓名）
           </h1>
         </div>
         <form method="dialog">
@@ -164,8 +157,8 @@ export function StudentCheckInDialog({
             </p>
             <p>
               {isFirebaseConfigured
-                ? '輸入校方通行碼與個人學籍資料後，進度與測驗成績將自動加密同步至校方後台。'
-                : '尚未綁定 Firebase 雲端專案；請輸入預設通行碼 ROCNA2026 即可體驗登記與教官後台即時連動。'}
+                ? '官校生與技校學生皆免記密碼，只要輸入班隊、學號與姓名即可自動同步學習進度。'
+                : '尚未綁定 Firebase 雲端專案；輸入班隊、學號與姓名即可立即體驗登記與教官後台連動。'}
             </p>
           </div>
         </div>
@@ -173,14 +166,14 @@ export function StudentCheckInDialog({
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="checkin-cohort" className="text-xs font-bold text-[var(--text-primary)]">
-              年班 / 隊別 *
+              班隊 *
             </label>
             <button
               type="button"
               onClick={() => setUseCustomCohort((prev) => !prev)}
               className="text-[11px] font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
             >
-              {useCustomCohort ? '改選預設清單' : '自行輸入其他年班'}
+              {useCustomCohort ? '改選預設清單' : '自行輸入其他班隊'}
             </button>
           </div>
           {useCustomCohort ? (
@@ -191,7 +184,7 @@ export function StudentCheckInDialog({
               maxLength={40}
               value={customCohort}
               onChange={(e) => setCustomCohort(e.target.value)}
-              placeholder="例如：117年班-丙班"
+              placeholder="例如：技校-輪機專班"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
           ) : (
@@ -213,7 +206,7 @@ export function StudentCheckInDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label htmlFor="checkin-student-id" className="text-xs font-bold text-[var(--text-primary)]">
-              學號 / 級職編號 *
+              學號 *
             </label>
             <input
               id="checkin-student-id"
@@ -222,7 +215,7 @@ export function StudentCheckInDialog({
               maxLength={30}
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              placeholder="例如：115108"
+              placeholder="例如：115108 / T115007"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
           </div>
@@ -240,35 +233,6 @@ export function StudentCheckInDialog({
               placeholder="例如：王大明"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <label htmlFor="checkin-code" className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-primary)]">
-            <KeyRound className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-            <span>校方通行碼 *</span>
-          </label>
-          <div className="relative">
-            <input
-              id="checkin-code"
-              type={showCode ? 'text' : 'password'}
-              required
-              minLength={4}
-              maxLength={32}
-              autoComplete="off"
-              value={accessCode}
-              onChange={(e) => setAccessCode(e.target.value)}
-              placeholder="請向授課教官索取（示範碼：ROCNA2026）"
-              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 pr-10 font-mono text-sm text-[var(--text-primary)]"
-            />
-            <button
-              type="button"
-              onClick={() => setShowCode((p) => !p)}
-              aria-label={showCode ? '隱藏通行碼' : '顯示通行碼'}
-              className="absolute right-2.5 top-2.5 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
-            >
-              {showCode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
           </div>
         </div>
 
@@ -303,7 +267,7 @@ export function StudentCheckInDialog({
             </button>
           ) : (
             <span className="text-[11px] text-[var(--text-muted)]">
-              未登記亦可自由自學（紀錄僅存本機）
+              免通行碼、免密碼，填寫三欄即可開始
             </span>
           )}
 

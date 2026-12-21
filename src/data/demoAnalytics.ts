@@ -10,15 +10,14 @@ export const DEFAULT_SCHOOL_CONFIG: SchoolPublicConfig = {
   schoolName: '中華民國海軍軍官學校',
   eclPassThreshold: 70,
   cohorts: [
-    '115年班-甲班',
-    '115年班-乙班',
-    '116年班-甲班',
-    '116年班-乙班',
+    '官校-115年班甲班',
+    '官校-115年班乙班',
+    '官校-116年班甲班',
+    '技校-士官二專班',
+    '技校-常備士官班',
     '赴美先修專班',
   ],
 };
-
-export const DEFAULT_ACCESS_CODE = 'ROCNA2026';
 
 const ALL_LESSON_IDS = ALL_BOOKS.flatMap((b) => b.lessons.map((l) => l.id));
 
@@ -122,7 +121,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s04',
-    cohort: '115年班-甲班',
+    cohort: '官校-115年班甲班',
     studentId: '115101',
     name: '黃志遠',
     lessons: 35,
@@ -139,7 +138,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s05',
-    cohort: '115年班-甲班',
+    cohort: '官校-115年班甲班',
     studentId: '115104',
     name: '吳宇軒',
     lessons: 28,
@@ -156,7 +155,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s06',
-    cohort: '115年班-甲班',
+    cohort: '官校-115年班甲班',
     studentId: '115109',
     name: '鄭羽彤',
     lessons: 31,
@@ -172,7 +171,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s07',
-    cohort: '115年班-甲班',
+    cohort: '官校-115年班甲班',
     studentId: '115112',
     name: '李宗翰',
     lessons: 11,
@@ -188,7 +187,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s08',
-    cohort: '115年班-乙班',
+    cohort: '官校-115年班乙班',
     studentId: '115202',
     name: '蔡秉諺',
     lessons: 34,
@@ -205,7 +204,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s09',
-    cohort: '115年班-乙班',
+    cohort: '官校-115年班乙班',
     studentId: '115206',
     name: '許哲維',
     lessons: 26,
@@ -221,7 +220,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s10',
-    cohort: '115年班-乙班',
+    cohort: '官校-115年班乙班',
     studentId: '115211',
     name: '楊雅雯',
     lessons: 10,
@@ -237,7 +236,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s11',
-    cohort: '115年班-乙班',
+    cohort: '官校-115年班乙班',
     studentId: '115215',
     name: '謝冠宇',
     lessons: 22,
@@ -253,7 +252,7 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s12',
-    cohort: '116年班-甲班',
+    cohort: '官校-116年班甲班',
     studentId: '116103',
     name: '郭彥廷',
     lessons: 29,
@@ -270,8 +269,8 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s13',
-    cohort: '116年班-甲班',
-    studentId: '116107',
+    cohort: '技校-士官二專班',
+    studentId: 'T115007',
     name: '王柏翔',
     lessons: 20,
     mastered: 98,
@@ -286,8 +285,8 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s14',
-    cohort: '116年班-甲班',
-    studentId: '116114',
+    cohort: '技校-士官二專班',
+    studentId: 'T115014',
     name: '蘇庭葳',
     lessons: 24,
     mastered: 126,
@@ -303,8 +302,8 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s15',
-    cohort: '116年班-乙班',
-    studentId: '116201',
+    cohort: '技校-常備士官班',
+    studentId: 'T116001',
     name: '周俊豪',
     lessons: 18,
     mastered: 88,
@@ -319,8 +318,8 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s16',
-    cohort: '116年班-乙班',
-    studentId: '116208',
+    cohort: '技校-常備士官班',
+    studentId: 'T116008',
     name: '葉書瑋',
     lessons: 8,
     mastered: 42,
@@ -335,8 +334,8 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
   {
     uid: 'demo-s17',
-    cohort: '116年班-乙班',
-    studentId: '116213',
+    cohort: '技校-士官二專班',
+    studentId: 'T115019',
     name: '劉子豪',
     lessons: 19,
     mastered: 102,

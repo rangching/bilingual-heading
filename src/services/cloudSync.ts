@@ -15,7 +15,6 @@ import {
   signOut,
 } from 'firebase/auth';
 import {
-  DEFAULT_ACCESS_CODE,
   DEFAULT_SCHOOL_CONFIG,
   DEMO_PROFILES,
   DEMO_SUBMISSIONS,
@@ -32,7 +31,6 @@ import type { AppProgressState, ExamAttempt, QuizSkill } from '../types/curricul
 
 const IDENTITY_KEY = 'rocna-alc-student-identity-v1';
 const LOCAL_CONFIG_KEY = 'rocna-alc-local-school-config-v1';
-const LOCAL_ACCESS_KEY = 'rocna-alc-local-access-code-v1';
 const LOCAL_SUBMISSIONS_KEY = 'rocna-alc-local-submissions-v1';
 
 const SKILLS: QuizSkill[] = ['grammar', 'tense', 'vocabulary', 'context'];
@@ -95,15 +93,6 @@ export function loadLocalSchoolConfig(): SchoolPublicConfig {
   }
 }
 
-export function loadLocalAccessCode(): string {
-  if (typeof window === 'undefined') return DEFAULT_ACCESS_CODE;
-  try {
-    return localStorage.getItem(LOCAL_ACCESS_KEY) || DEFAULT_ACCESS_CODE;
-  } catch {
-    return DEFAULT_ACCESS_CODE;
-  }
-}
-
 function loadLocalSubmissions(): ExamSubmissionRecord[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -134,7 +123,6 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
 
   return {
     ownerUid: identity.uid,
-    accessCode: identity.accessCode,
     classCohort: identity.classCohort.trim().slice(0, 40),
     studentId: identity.studentId.trim().slice(0, 30),
     displayName: identity.displayName.trim().slice(0, 40),
@@ -182,34 +170,24 @@ export async function registerStudentIdentity(
     classCohort: string;
     studentId: string;
     displayName: string;
-    accessCode: string;
   },
   progress: AppProgressState
 ): Promise<{ ok: true; identity: StudentIdentity } | { ok: false; error: string }> {
   const cleanCohort = input.classCohort.trim();
   const cleanId = input.studentId.trim();
   const cleanName = input.displayName.trim();
-  const cleanCode = input.accessCode.trim();
 
-  if (!cleanCohort || !cleanId || !cleanName || cleanCode.length < 4) {
-    return { ok: false, error: '請完整填寫年班／隊別、學號、姓名與至少 4 碼校方通行碼。' };
+  if (!cleanCohort || !cleanId || !cleanName) {
+    return { ok: false, error: '請完整填寫班隊、學號與姓名。' };
   }
 
   if (!isFirebaseConfigured || !auth || !db) {
-    const expected = loadLocalAccessCode();
-    if (cleanCode !== expected) {
-      return {
-        ok: false,
-        error: `校方通行碼不正確（目前本機示範模式預設為 ${expected}）。`,
-      };
-    }
     const existing = loadStudentIdentity();
     const identity: StudentIdentity = {
       uid: existing?.uid || `local-${cleanId.toLowerCase().replace(/[^a-z0-9]/g, '') || Date.now()}`,
       classCohort: cleanCohort,
       studentId: cleanId,
       displayName: cleanName,
-      accessCode: cleanCode,
       registeredAt: existing?.registeredAt || new Date().toISOString(),
       mode: 'local-demo',
     };
@@ -224,7 +202,6 @@ export async function registerStudentIdentity(
       classCohort: cleanCohort,
       studentId: cleanId,
       displayName: cleanName,
-      accessCode: cleanCode,
       registeredAt: new Date().toISOString(),
       mode: 'firebase',
     };
@@ -239,12 +216,6 @@ export async function registerStudentIdentity(
     return { ok: true, identity };
   } catch (err) {
     const code = (err as { code?: string })?.code || '';
-    if (code.includes('permission-denied')) {
-      return {
-        ok: false,
-        error: '校方通行碼不正確，或資料庫安全規則尚未啟用。請向教官確認通行碼。',
-      };
-    }
     return {
       ok: false,
       error: `雲端登記失敗（${code || '網路異常'}），請稍後再試。`,
@@ -306,7 +277,6 @@ export async function submitExamToCloud(
   try {
     await addDoc(collection(db, 'examSubmissions'), {
       ownerUid: identity.uid,
-      accessCode: identity.accessCode,
       classCohort: identity.classCohort.trim().slice(0, 40),
       studentId: identity.studentId.trim().slice(0, 30),
       displayName: identity.displayName.trim().slice(0, 40),
@@ -357,10 +327,8 @@ export function getDemoMergedAnalytics(
   profiles: StudentProfileRecord[];
   submissions: ExamSubmissionRecord[];
   config: SchoolPublicConfig;
-  accessCode: string;
 } {
   const config = loadLocalSchoolConfig();
-  const accessCode = loadLocalAccessCode();
   const profiles: StudentProfileRecord[] = [...DEMO_PROFILES];
   const submissions: ExamSubmissionRecord[] = [...loadLocalSubmissions(), ...DEMO_SUBMISSIONS];
 
@@ -387,24 +355,22 @@ export function getDemoMergedAnalytics(
   }
 
   submissions.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-  return { profiles, submissions, config, accessCode };
+  return { profiles, submissions, config };
 }
 
 export async function fetchSchoolAnalyticsData(): Promise<{
   profiles: StudentProfileRecord[];
   submissions: ExamSubmissionRecord[];
   config: SchoolPublicConfig;
-  accessCode: string;
 }> {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Firebase 尚未設定');
   }
 
-  const [profilesSnap, subsSnap, pubSnap, accSnap] = await Promise.all([
+  const [profilesSnap, subsSnap, pubSnap] = await Promise.all([
     getDocs(collection(db, 'studentProfiles')),
     getDocs(query(collection(db, 'examSubmissions'), orderBy('submittedAt', 'desc'))),
     getDoc(doc(db, 'schoolConfig', 'public')),
-    getDoc(doc(db, 'schoolConfig', 'access')),
   ]);
 
   const profiles: StudentProfileRecord[] = profilesSnap.docs.map((d) => {
@@ -457,24 +423,13 @@ export async function fetchSchoolAnalyticsData(): Promise<{
       }
     : DEFAULT_SCHOOL_CONFIG;
 
-  const accessCode = accSnap.exists()
-    ? String(accSnap.data().accessCode || DEFAULT_ACCESS_CODE)
-    : DEFAULT_ACCESS_CODE;
-
-  return { profiles, submissions, config, accessCode };
+  return { profiles, submissions, config };
 }
 
-export async function updateSchoolConfig(
-  publicCfg: SchoolPublicConfig,
-  newAccessCode: string
-): Promise<void> {
-  const cleanCode = newAccessCode.trim();
+export async function updateSchoolConfig(publicCfg: SchoolPublicConfig): Promise<void> {
   if (!isFirebaseConfigured || !db) {
     try {
       localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(publicCfg));
-      if (cleanCode.length >= 4) {
-        localStorage.setItem(LOCAL_ACCESS_KEY, cleanCode);
-      }
     } catch {
       // ignore storage errors
     }
@@ -487,11 +442,4 @@ export async function updateSchoolConfig(
     cohorts: publicCfg.cohorts.map((c) => c.trim()).filter(Boolean).slice(0, 30),
     updatedAt: serverTimestamp(),
   });
-
-  if (cleanCode.length >= 4 && cleanCode.length <= 32) {
-    await setDoc(doc(db, 'schoolConfig', 'access'), {
-      accessCode: cleanCode,
-      updatedAt: serverTimestamp(),
-    });
-  }
 }

@@ -87,7 +87,6 @@ export function InstructorConsoleView({
   const [profiles, setProfiles] = useState<StudentProfileRecord[]>([]);
   const [submissions, setSubmissions] = useState<ExamSubmissionRecord[]>([]);
   const [schoolConfig, setSchoolConfig] = useState<SchoolPublicConfig>(DEFAULT_SCHOOL_CONFIG);
-  const [accessCode, setAccessCode] = useState('ROCNA2026');
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
 
@@ -102,7 +101,6 @@ export function InstructorConsoleView({
   const [cfgName, setCfgName] = useState(DEFAULT_SCHOOL_CONFIG.schoolName);
   const [cfgThreshold, setCfgThreshold] = useState(DEFAULT_SCHOOL_CONFIG.eclPassThreshold);
   const [cfgCohortsText, setCfgCohortsText] = useState(DEFAULT_SCHOOL_CONFIG.cohorts.join('\n'));
-  const [cfgAccessCode, setCfgAccessCode] = useState('ROCNA2026');
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
   const loadDemoData = () => {
@@ -110,11 +108,9 @@ export function InstructorConsoleView({
     setProfiles(merged.profiles);
     setSubmissions(merged.submissions);
     setSchoolConfig(merged.config);
-    setAccessCode(merged.accessCode);
     setCfgName(merged.config.schoolName);
     setCfgThreshold(merged.config.eclPassThreshold);
     setCfgCohortsText(merged.config.cohorts.join('\n'));
-    setCfgAccessCode(merged.accessCode);
   };
 
   const loadCloudData = async () => {
@@ -125,11 +121,9 @@ export function InstructorConsoleView({
       setProfiles(res.profiles);
       setSubmissions(res.submissions);
       setSchoolConfig(res.config);
-      setAccessCode(res.accessCode);
       setCfgName(res.config.schoolName);
       setCfgThreshold(res.config.eclPassThreshold);
       setCfgCohortsText(res.config.cohorts.join('\n'));
-      setCfgAccessCode(res.accessCode);
     } catch (err) {
       setDataError(`讀取雲端資料失敗：${(err as Error).message || '請確認權限規則與網路連線'}`);
     } finally {
@@ -204,14 +198,13 @@ export function InstructorConsoleView({
       eclPassThreshold: Math.max(0, Math.min(100, Number(cfgThreshold) || 70)),
       cohorts: cohorts.length ? cohorts : DEFAULT_SCHOOL_CONFIG.cohorts,
     };
-    await updateSchoolConfig(updatedCfg, cfgAccessCode);
+    await updateSchoolConfig(updatedCfg);
     setSchoolConfig(updatedCfg);
-    setAccessCode(cfgAccessCode.trim() || accessCode);
     onConfigUpdated(updatedCfg);
     setSaveNotice(
       isFirebaseConfigured
-        ? '已同步更新雲端校方設定與通行碼！'
-        : '已儲存至本機示範設定（學生登記通行碼已更新）。'
+        ? '已同步更新雲端校方設定！'
+        : '已儲存至本機示範設定。'
     );
     window.setTimeout(() => setSaveNotice(null), 3500);
   };
@@ -1159,7 +1152,7 @@ export function InstructorConsoleView({
 
           <form onSubmit={handleSaveSettings} className="surface-card rounded-2xl p-5 shadow-sm space-y-4">
             <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-              校方參數與通行碼設定
+              校方參數與班隊清單設定
             </h2>
 
             <div className="space-y-1.5">
@@ -1174,46 +1167,29 @@ export function InstructorConsoleView({
               />
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label htmlFor="cfg-code" className="text-xs font-bold">
-                  校方登記通行碼（4–32碼）
-                </label>
-                <input
-                  id="cfg-code"
-                  type="text"
-                  required
-                  minLength={4}
-                  maxLength={32}
-                  value={cfgAccessCode}
-                  onChange={(e) => setCfgAccessCode(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label htmlFor="cfg-threshold" className="text-xs font-bold">
-                  ECL 達標及格線（分）
-                </label>
-                <input
-                  id="cfg-threshold"
-                  type="number"
-                  min={0}
-                  max={100}
-                  required
-                  value={cfgThreshold}
-                  onChange={(e) => setCfgThreshold(Number(e.target.value))}
-                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
-                />
-              </div>
+            <div className="space-y-1.5">
+              <label htmlFor="cfg-threshold" className="text-xs font-bold">
+                ECL 達標及格線（分）
+              </label>
+              <input
+                id="cfg-threshold"
+                type="number"
+                min={0}
+                max={100}
+                required
+                value={cfgThreshold}
+                onChange={(e) => setCfgThreshold(Number(e.target.value))}
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
+              />
             </div>
 
             <div className="space-y-1.5">
               <label htmlFor="cfg-cohorts" className="text-xs font-bold">
-                年班／隊別清單（每行一個）
+                班隊清單（含官校／技校，每行一個）
               </label>
               <textarea
                 id="cfg-cohorts"
-                rows={5}
+                rows={6}
                 value={cfgCohortsText}
                 onChange={(e) => setCfgCohortsText(e.target.value)}
                 className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-sm"

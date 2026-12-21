@@ -16,7 +16,6 @@ export interface StudentIdentity {
   classCohort: string;
   studentId: string;
   displayName: string;
-  accessCode: string;
   registeredAt: string;
   mode: 'firebase' | 'local-demo';
 }

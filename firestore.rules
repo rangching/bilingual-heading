@@ -20,12 +20,6 @@ rules_version = '2';
 //     - updatedAt: timestamp (required)
 //   Access: Public read (non-sensitive UI metadata); admin-only create/update; no delete.
 //
-//   Document ID: access
-//   Fields:
-//     - accessCode: string (required, 4..32 chars)
-//     - updatedAt: timestamp (required)
-//   Access: Admin-only read/create/update/delete. Never readable by students.
-//
 // Collection: admins
 //   Document ID: {uid} (Firebase Auth UID)
 //   Access: Self get only (so signed-in instructors can verify admin status).
@@ -33,9 +27,8 @@ rules_version = '2';
 //
 // Collection: studentProfiles
 //   Document ID: {uid} (must equal request.auth.uid)
-//   Fields (strict schema - exact 16 keys):
+//   Fields (strict schema - exact 15 keys):
 //     - ownerUid: string (required, immutable, == request.auth.uid)
-//     - accessCode: string (required, 4..32 chars, must match schoolConfig/access.accessCode)
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
@@ -53,13 +46,12 @@ rules_version = '2';
 //     - lastActiveAt: string (required, 10..40 chars)
 //     - updatedAt: timestamp (required, == request.time)
 //   Access: Owner or admin get; admin-only list/delete; owner create/update with
-//           valid accessCode and full schema validation.
+//           full schema validation.
 //
 // Collection: examSubmissions
 //   Document ID: {submissionId}
-//   Fields (strict schema - exact 14 keys):
+//   Fields (strict schema - exact 13 keys):
 //     - ownerUid: string (required, immutable, == request.auth.uid)
-//     - accessCode: string (required, 4..32 chars, must match schoolConfig/access.accessCode)
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
@@ -75,7 +67,7 @@ rules_version = '2';
 //     - submittedAt: string (required, 10..40 chars)
 //     - createdAt: timestamp (required, == request.time)
 //   Access: Owner or admin get/list (supports student ownerUid query and admin
-//           classCohort query); authenticated create with valid accessCode;
+//           classCohort query); authenticated create with full schema validation;
 //           update strictly denied (immutable records); admin-only delete.
 //
 // ===============================================================
@@ -118,15 +110,6 @@ service cloud.firestore {
     function uidNotModified() {
       return !('ownerUid' in request.resource.data) ||
              request.resource.data.ownerUid == resource.data.ownerUid;
-    }
-
-    // Validate the school access code against the admin-only schoolConfig/access document
-    function isValidAccessCode(code) {
-      return code is string &&
-             code.size() >= 4 &&
-             code.size() <= 32 &&
-             exists(/databases/$(database)/documents/schoolConfig/access) &&
-             code == get(/databases/$(database)/documents/schoolConfig/access).data.accessCode;
     }
 
     // Validate exact document field keys (required + no extraneous keys)
@@ -199,16 +182,9 @@ service cloud.firestore {
              data.updatedAt is timestamp;
     }
 
-    function isValidSchoolAccessConfig(data) {
-      return hasExactFields(data, ['accessCode', 'updatedAt']) &&
-             isValidString(data.accessCode, 4, 32) &&
-             data.updatedAt is timestamp;
-    }
-
     function isValidStudentProfile(data, uid) {
       let allowedFields = [
         'ownerUid',
-        'accessCode',
         'classCohort',
         'studentId',
         'displayName',
@@ -227,7 +203,6 @@ service cloud.firestore {
       return hasExactFields(data, allowedFields) &&
              data.ownerUid == uid &&
              data.ownerUid == request.auth.uid &&
-             isValidAccessCode(data.accessCode) &&
              isValidString(data.classCohort, 1, 40) &&
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
@@ -247,7 +222,6 @@ service cloud.firestore {
     function isValidExamSubmission(data) {
       let allowedFields = [
         'ownerUid',
-        'accessCode',
         'classCohort',
         'studentId',
         'displayName',
@@ -263,7 +237,6 @@ service cloud.firestore {
       ];
       return hasExactFields(data, allowedFields) &&
              data.ownerUid == request.auth.uid &&
-             isValidAccessCode(data.accessCode) &&
              isValidString(data.classCohort, 1, 40) &&
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
@@ -288,13 +261,6 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isAdmin() && isValidSchoolPublicConfig(request.resource.data);
       allow delete: if false;
-    }
-
-    // Secret school access code - strictly admin-only; never exposed to students.
-    match /schoolConfig/access {
-      allow read: if isAdmin();
-      allow create, update: if isAdmin() && isValidSchoolAccessConfig(request.resource.data);
-      allow delete: if isAdmin();
     }
 
     // Instructor / admin allowlist - provisioned solely via Firebase Console or Admin SDK.

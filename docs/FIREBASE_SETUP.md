@@ -1,7 +1,7 @@
 # 5 分鐘 Firebase 雲端後端綁定指南
 
 完成以下設定後，GitHub Pages 線上版將自動從「本機示範模式」無縫切換為**真實多學員雲端統計模式**：
-- 學生輸入「**校方通行碼＋年班／隊別＋學號＋姓名**」（免記密碼，底層自動使用 Firebase Anonymous Auth 靜默驗證）即可同步進度與測驗成績。
+- 學生（官校生與技校學生皆適用，**免通行碼、免記密碼**）只要輸入「**班隊、學號、姓名**」（底層自動使用 Firebase Anonymous Auth 靜默驗證）即可同步進度與測驗成績。
 - 教官使用 **Email／密碼** 登入「**教官後台**」，即可查閱全校成效、落後預警與一鍵匯出 Excel CSV 報表。
 
 ---
@@ -21,7 +21,7 @@
 ## 步驟 2：啟用 Authentication 登入方式
 1. 左側選單 → **Build → Authentication → Sign-in method**。
 2. 啟用以下兩個提供者：
-   - **Anonymous（匿名）**：供學生免密碼輕量登記使用。
+   - **Anonymous（匿名）**：供學生免密碼登記（班隊／學號／姓名）使用。
    - **Email/Password（電子郵件／密碼）**：供教官／校方管理員登入後台使用。
 3. 切換至 **Settings → Authorized domains**，確認已加入：
    - `localhost`（本機開發）
@@ -42,8 +42,8 @@ npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
 
 ---
 
-## 步驟 4：初始化三份校方設定文件
-在 **Firestore Database → Data** 中，手動建立以下三個集合文件：
+## 步驟 4：初始化兩份校方設定文件
+在 **Firestore Database → Data** 中，手動建立以下兩個集合文件：
 
 1. **第一位教官白名單**（讓該帳號可讀寫全校成效）
    - 集合：`admins`
@@ -59,14 +59,7 @@ npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
    - 欄位：
      - `schoolName` (string)：`中華民國海軍軍官學校`
      - `eclPassThreshold` (number)：`70`
-     - `cohorts` (array of string)：`["115年班-甲班", "115年班-乙班", "116年班-甲班", "116年班-乙班", "赴美先修專班"]`
-     - `updatedAt` (timestamp)：選擇當前時間
-
-3. **機密校方登記通行碼**（**學生端絕對無法讀取此文件**，僅由 Firestore Security Rules 伺服器端核對）
-   - 集合：`schoolConfig`
-   - 文件 ID：`access`
-   - 欄位：
-     - `accessCode` (string)：`ROCNA2026`（建議改為貴校自訂通行碼，長度 4–32 碼）
+     - `cohorts` (array of string)：`["官校-115年班甲班", "官校-115年班乙班", "官校-116年班甲班", "技校-士官二專班", "技校-常備士官班", "赴美先修專班"]`
      - `updatedAt` (timestamp)：選擇當前時間
 
 ---
@@ -82,4 +75,4 @@ npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
    - `VITE_FIREBASE_APP_ID`
 3. 前往 **Actions → Deploy to GitHub Pages → Run workflow** 重新執行部署。完成後，線上網站即自動啟用雲端同步與教官登入驗證！
 
-> **提示**：完成綁定後，教官可直接於網頁「教官後台 → 校方設定與報表匯出」分頁隨時修改通行碼、ECL 及格門檻與年班清單。
+> **提示**：完成綁定後，教官可直接於網頁「教官後台 → 校方設定與報表匯出」分頁隨時修改 ECL 及格門檻與班隊清單（含官校／技校）。

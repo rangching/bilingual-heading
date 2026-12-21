@@ -208,10 +208,10 @@ export function DashboardView({
               <UserPlus className="h-5 w-5 shrink-0 text-[var(--accent-gold)]" />
               <div>
                 <p className="font-bold text-[var(--text-primary)]">
-                  免記密碼輕量登記，將你的自學進度與成績納入班隊統計
+                  免密碼簡單登記（班隊・學號・姓名），進度自動納入成效統計
                 </p>
                 <p className="text-xs text-[var(--text-secondary)]">
-                  不登記亦可自由使用本機自學；點擊右側輸入「校方通行碼＋年班＋學號＋姓名」即可同步。
+                  官校與技校學生皆適用，免通行碼；不登記亦可自由使用本機自學。
                 </p>
               </div>
             </>
