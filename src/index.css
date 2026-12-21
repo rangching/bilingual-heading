@@ -1,0 +1,444 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-navy-950: #061327;
+  --color-navy-900: #0a1e3d;
+  --color-navy-800: #102b54;
+  --color-navy-700: #183d73;
+  --color-navy-600: #245294;
+  --color-gold-300: #f0d788;
+  --color-gold-400: #e2bc5b;
+  --color-gold-500: #c8a03e;
+  --color-gold-600: #a67f22;
+}
+
+:root {
+  /* Core brand & semantic palette (raw light/dark pairs) */
+  --bg-page-light: #f3f6fb;
+  --bg-page-dark: #081221;
+  --bg-surface-light: #ffffff;
+  --bg-surface-dark: #0f1d34;
+  --bg-elevated-light: #edf2f9;
+  --bg-elevated-dark: #162845;
+  --bg-header-light: #0a1e3d;
+  --bg-header-dark: #061121;
+  --bg-table-head-light: #0e274c;
+  --bg-table-head-dark: #12284a;
+
+  --text-primary-light: #0d1f3a;
+  --text-primary-dark: #e8eef7;
+  --text-secondary-light: #3d5270;
+  --text-secondary-dark: #a6b7cf;
+  --text-muted-light: #5c708e;
+  --text-muted-dark: #7d93b3;
+
+  --border-subtle-light: #d5deeb;
+  --border-subtle-dark: #22385a;
+  --border-strong-light: #b6c5dc;
+  --border-strong-dark: #33507c;
+
+  --accent-navy-light: #0a1e3d;
+  --accent-navy-dark: #5f9be8;
+  --accent-gold-light: #9e7619;
+  --accent-gold-dark: #e2bc5b;
+  --gold-badge-bg-light: #fbf3dc;
+  --gold-badge-bg-dark: rgba(200, 160, 62, 0.16);
+  --gold-badge-text-light: #7c5b0e;
+  --gold-badge-text-dark: #f0d788;
+
+  --teal-accent-light: #0d6e6e;
+  --teal-accent-dark: #4fd1c5;
+  --teal-bg-light: #e6f6f5;
+  --teal-bg-dark: rgba(45, 212, 191, 0.12);
+
+  --danger-text-light: #a61b29;
+  --danger-text-dark: #ff8a96;
+  --danger-bg-light: #fdf0f1;
+  --danger-bg-dark: rgba(239, 68, 68, 0.13);
+
+  --success-text-light: #166534;
+  --success-text-dark: #6ee7b7;
+  --success-bg-light: #ecfdf3;
+  --success-bg-dark: rgba(16, 185, 129, 0.13);
+
+  --scrollbar-thumb-light: #7b8fa8;
+  --scrollbar-thumb-dark: #3b5378;
+  --scrollbar-track-light: #e5ebf4;
+  --scrollbar-track-dark: #0c192d;
+
+  /* Default fallback values (light) */
+  --bg-page: var(--bg-page-light);
+  --bg-surface: var(--bg-surface-light);
+  --bg-elevated: var(--bg-elevated-light);
+  --bg-header: var(--bg-header-light);
+  --bg-table-head: var(--bg-table-head-light);
+  --text-primary: var(--text-primary-light);
+  --text-secondary: var(--text-secondary-light);
+  --text-muted: var(--text-muted-light);
+  --border-subtle: var(--border-subtle-light);
+  --border-strong: var(--border-strong-light);
+  --accent-navy: var(--accent-navy-light);
+  --accent-gold: var(--accent-gold-light);
+  --gold-badge-bg: var(--gold-badge-bg-light);
+  --gold-badge-text: var(--gold-badge-text-light);
+  --teal-accent: var(--teal-accent-light);
+  --teal-bg: var(--teal-bg-light);
+  --danger-text: var(--danger-text-light);
+  --danger-bg: var(--danger-bg-light);
+  --success-text: var(--success-text-light);
+  --success-bg: var(--success-bg-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+
+  @media (prefers-color-scheme: dark) {
+    --bg-page: var(--bg-page-dark);
+    --bg-surface: var(--bg-surface-dark);
+    --bg-elevated: var(--bg-elevated-dark);
+    --bg-header: var(--bg-header-dark);
+    --bg-table-head: var(--bg-table-head-dark);
+    --text-primary: var(--text-primary-dark);
+    --text-secondary: var(--text-secondary-dark);
+    --text-muted: var(--text-muted-dark);
+    --border-subtle: var(--border-subtle-dark);
+    --border-strong: var(--border-strong-dark);
+    --accent-navy: var(--accent-navy-dark);
+    --accent-gold: var(--accent-gold-dark);
+    --gold-badge-bg: var(--gold-badge-bg-dark);
+    --gold-badge-text: var(--gold-badge-text-dark);
+    --teal-accent: var(--teal-accent-dark);
+    --teal-bg: var(--teal-bg-dark);
+    --danger-text: var(--danger-text-dark);
+    --danger-bg: var(--danger-bg-dark);
+    --success-text: var(--success-text-dark);
+    --success-bg: var(--success-bg-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg-page: light-dark(var(--bg-page-light), var(--bg-page-dark));
+    --bg-surface: light-dark(var(--bg-surface-light), var(--bg-surface-dark));
+    --bg-elevated: light-dark(var(--bg-elevated-light), var(--bg-elevated-dark));
+    --bg-header: light-dark(var(--bg-header-light), var(--bg-header-dark));
+    --bg-table-head: light-dark(var(--bg-table-head-light), var(--bg-table-head-dark));
+    --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
+    --text-secondary: light-dark(var(--text-secondary-light), var(--text-secondary-dark));
+    --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
+    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --accent-navy: light-dark(var(--accent-navy-light), var(--accent-navy-dark));
+    --accent-gold: light-dark(var(--accent-gold-light), var(--accent-gold-dark));
+    --gold-badge-bg: light-dark(var(--gold-badge-bg-light), var(--gold-badge-bg-dark));
+    --gold-badge-text: light-dark(var(--gold-badge-text-light), var(--gold-badge-text-dark));
+    --teal-accent: light-dark(var(--teal-accent-light), var(--teal-accent-dark));
+    --teal-bg: light-dark(var(--teal-bg-light), var(--teal-bg-dark));
+    --danger-text: light-dark(var(--danger-text-light), var(--danger-text-dark));
+    --danger-bg: light-dark(var(--danger-bg-light), var(--danger-bg-dark));
+    --success-text: light-dark(var(--success-text-light), var(--success-text-dark));
+    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
+    --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+    --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  }
+
+  /* MANDATORY: Keep base color-scheme light dark; mirror <meta> override */
+  color-scheme: light dark;
+  accent-color: #c8a03e;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+}
+
+@supports not (scrollbar-color: auto) {
+  .scroller {
+    scrollbar-width: auto;
+  }
+  .scroller::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .scroller::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  .scroller::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle nautical chart grid texture for hero banner */
+.nautical-grid {
+  background-image:
+    linear-gradient(to right, rgba(226, 188, 91, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 188, 91, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Semantic surface classes backed by light-dark tokens */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.surface-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.badge-gold {
+  background-color: var(--gold-badge-bg);
+  color: var(--gold-badge-text);
+  border: 1px solid rgba(200, 160, 62, 0.35);
+}
+
+.badge-teal {
+  background-color: var(--teal-bg);
+  color: var(--teal-accent);
+  border: 1px solid rgba(13, 110, 110, 0.25);
+}
+
+.badge-danger {
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
+  border: 1px solid rgba(166, 27, 41, 0.25);
+}
+
+.badge-success {
+  background-color: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid rgba(22, 101, 52, 0.25);
+}
+
+/* Responsive Semantic Table with Container Queries (Modern Web Guidance) */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(680px, 75vh);
+  container-type: inline-size;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+}
+
+.alc-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.alc-table caption {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+}
+
+.alc-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.alc-table thead th {
+  background-color: var(--bg-table-head);
+  color: #f8fafc;
+  font-weight: 600;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 2px solid #c8a03e;
+  white-space: nowrap;
+}
+
+.alc-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  border-right: 1px solid var(--border-subtle);
+  font-weight: 600;
+  vertical-align: top;
+}
+
+.alc-table tbody td {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+  color: var(--text-primary);
+}
+
+.alc-table tbody tr:hover th,
+.alc-table tbody tr:hover td {
+  background-color: var(--bg-elevated);
+}
+
+@container (width < 640px) {
+  .alc-table,
+  .alc-table thead,
+  .alc-table tbody,
+  .alc-table tr,
+  .alc-table th,
+  .alc-table td {
+    display: block;
+  }
+
+  .alc-table thead {
+    display: none;
+  }
+
+  .alc-table tbody tr {
+    margin: 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background-color: var(--bg-surface);
+  }
+
+  .alc-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    border-right: none;
+    background-color: var(--bg-elevated);
+    border-bottom: 2px solid #c8a03e;
+  }
+
+  .alc-table tbody td {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.6rem 0.9rem;
+  }
+
+  .alc-table tbody td:last-child {
+    border-bottom: none;
+  }
+
+  .alc-table td::before {
+    content: attr(data-label) "：";
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-gold);
+    margin-bottom: 0.2rem;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Native <dialog> modal rules (Modern Web Guidance) */
+dialog.app-dialog {
+  padding: 0;
+  border: 1px solid rgba(200, 160, 62, 0.45);
+  border-radius: 1rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 24px 64px -12px rgba(6, 19, 39, 0.55);
+  max-width: min(720px, calc(100vw - 2rem));
+  width: 100%;
+  max-height: calc(100vh - 3rem);
+  margin: auto;
+}
+
+dialog.app-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.app-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.app-dialog::backdrop {
+  background-color: rgba(6, 19, 39, 0.68);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* 3D Flashcard Flip */
+.flashcard-scene {
+  perspective: 1200px;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 360px;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+}
+
+/* Dual-state theme toggle icons driven by meta color-scheme & OS preference */
+.theme-icon-light,
+.theme-icon-dark {
+  display: none;
+}
+
+/* OS light (or unspecified) + no dark override -> show light (currently light, click switches to dark) */
+@media (prefers-color-scheme: light), (prefers-color-scheme: no-preference) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-icon-dark {
+    display: inline-flex;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-light {
+    display: inline-flex;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-light {
+    display: inline-flex;
+  }
+  :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-dark {
+    display: inline-flex;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+    color: black;
+  }
+}

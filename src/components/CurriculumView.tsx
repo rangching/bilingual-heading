@@ -1,0 +1,710 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertTriangle,
+  Anchor,
+  BookOpen,
+  CheckCircle2,
+  Circle,
+  Eye,
+  GraduationCap,
+  MessageSquare,
+  Play,
+  Square,
+  Volume2,
+} from 'lucide-react';
+import { ALL_BOOKS, LEVEL_I_BOOKS, LEVEL_II_BOOKS, getBookById } from '../data/books';
+import type { AppProgressState, SpeechRate } from '../types/curriculum';
+import { speakDialogue, speakText, stopSpeaking } from '../utils/speech';
+
+interface CurriculumViewProps {
+  bookId: number;
+  lessonNumber: 1 | 2 | 3 | 4;
+  progress: AppProgressState;
+  immersionMode: boolean;
+  speechRate: SpeechRate;
+  onSelectBookLesson: (bookId: number, lessonNumber: 1 | 2 | 3 | 4) => void;
+  onToggleLessonDone: (lessonId: string) => void;
+  onStartBookExam: (bookId: number) => void;
+}
+
+type BookTab = 'lessons' | 'dialogue' | 'vocab' | 'quiz';
+
+export function CurriculumView({
+  bookId,
+  lessonNumber,
+  progress,
+  immersionMode,
+  speechRate,
+  onSelectBookLesson,
+  onToggleLessonDone,
+  onStartBookExam,
+}: CurriculumViewProps) {
+  const [activeTab, setActiveTab] = useState<BookTab>('lessons');
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [playingTurn, setPlayingTurn] = useState<number | null>(null);
+  const [quickAnswers, setQuickAnswers] = useState<Record<string, number>>({});
+
+  const book = getBookById(bookId);
+  const currentLesson =
+    book.lessons.find((l) => l.lessonNumber === lessonNumber) ?? book.lessons[0];
+
+  useEffect(() => {
+    setRevealedIds({});
+    setQuickAnswers({});
+    stopSpeaking();
+    setPlayingTurn(null);
+  }, [bookId]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  const toggleReveal = (id: string) => {
+    setRevealedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const showZh = (id: string) => !immersionMode || Boolean(revealedIds[id]);
+
+  const handlePlayDialogue = () => {
+    if (playingTurn !== null) {
+      stopSpeaking();
+      setPlayingTurn(null);
+      return;
+    }
+    speakDialogue(book.dialogue, speechRate, (idx) => setPlayingTurn(idx));
+  };
+
+  const isLessonDone = progress.completedLessons.includes(currentLesson.id);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+      {/* Desktop Book Sidebar */}
+      <aside className="hidden lg:block">
+        <div className="surface-card sticky top-[124px] max-h-[calc(100vh-144px)] overflow-y-auto rounded-xl p-3 scroller space-y-4">
+          {[
+            { label: 'Level I · Books 1–6', books: LEVEL_I_BOOKS },
+            { label: 'Level II · Books 7–12', books: LEVEL_II_BOOKS },
+          ].map((group) => (
+            <div key={group.label}>
+              <p className="px-2 pb-1.5 font-mono text-[10px] font-bold tracking-wider text-[var(--accent-gold)] uppercase">
+                {group.label}
+              </p>
+              <div className="space-y-1">
+                {group.books.map((b) => {
+                  const done = b.lessons.filter((l) =>
+                    progress.completedLessons.includes(l.id)
+                  ).length;
+                  const active = b.id === book.id;
+                  return (
+                    <button
+                      key={b.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectBookLesson(b.id, 1);
+                        setActiveTab('lessons');
+                      }}
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition cursor-pointer ${
+                        active
+                          ? 'bg-[#0a1e3d] text-white font-bold ring-1 ring-gold-400/60'
+                          : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                      }`}
+                    >
+                      <span className="truncate">
+                        <span className={`font-mono mr-1.5 ${active ? 'text-gold-300' : 'text-[var(--accent-gold)]'}`}>
+                          B{String(b.id).padStart(2, '0')}
+                        </span>
+                        {b.titleZh.split('、')[0]}
+                      </span>
+                      <span
+                        className={`ml-1 shrink-0 font-mono text-[10px] ${
+                          done === 4
+                            ? 'text-emerald-400 font-bold'
+                            : active
+                            ? 'text-slate-300'
+                            : 'text-[var(--text-muted)]'
+                        }`}
+                      >
+                        {done}/4
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* Main Book Workspace */}
+      <div className="min-w-0 space-y-5">
+        {/* Mobile Book Selector */}
+        <div className="lg:hidden">
+          <label htmlFor="mobile-book-select" className="mb-1 block text-xs font-bold text-[var(--text-secondary)]">
+            切換冊別（Book 1–12）
+          </label>
+          <select
+            id="mobile-book-select"
+            value={book.id}
+            onChange={(e) => {
+              onSelectBookLesson(Number(e.target.value), 1);
+              setActiveTab('lessons');
+            }}
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm font-bold text-[var(--text-primary)]"
+          >
+            {ALL_BOOKS.map((b) => (
+              <option key={b.id} value={b.id}>
+                Book {b.id}（Level {b.level}）— {b.titleZh}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Book Header Card */}
+        <section className="rounded-2xl border border-gold-500/40 bg-gradient-to-r from-[#0a1e3d] to-[#163766] p-5 text-white shadow-md sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-md bg-gold-400 px-2 py-0.5 font-mono text-xs font-extrabold text-navy-950">
+                  BOOK {String(book.id).padStart(2, '0')}
+                </span>
+                <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 text-xs font-semibold text-gold-300">
+                  Level {book.level}
+                </span>
+                <span className="rounded-md border border-gold-300/40 bg-gold-500/15 px-2 py-0.5 font-mono text-xs text-gold-200">
+                  ECL Target {book.eclTarget}
+                </span>
+              </div>
+              <h1 className="text-xl font-extrabold sm:text-2xl">{book.titleEn}</h1>
+              {!immersionMode && (
+                <p className="text-sm font-medium text-gold-200">{book.titleZh}</p>
+              )}
+              <p className="text-xs font-medium text-slate-200">
+                核心時態與結構：<span className="text-white font-semibold">{book.primaryTense}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onStartBookExam(book.id)}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gold-400 px-4 py-2 text-xs font-bold text-navy-950 hover:bg-gold-300 cursor-pointer"
+            >
+              <GraduationCap className="h-4 w-4" />
+              <span>本冊計時測驗 (10題)</span>
+            </button>
+          </div>
+
+          {!immersionMode && (
+            <div className="mt-4 grid gap-3 border-t border-white/15 pt-4 text-xs leading-relaxed text-slate-200 sm:grid-cols-2">
+              <p>
+                <strong className="text-gold-300">課程重點：</strong>
+                {book.themeSummaryZh}
+              </p>
+              <p className="flex items-start gap-1.5">
+                <Anchor className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" />
+                <span>
+                  <strong className="text-gold-300">海官／受訓備註：</strong>
+                  {book.navyNoteZh}
+                </span>
+              </p>
+            </div>
+          )}
+        </section>
+
+        {/* Sub-tabs inside a Book */}
+        <div
+          role="tablist"
+          aria-label="分冊學習分頁"
+          className="surface-card flex flex-wrap gap-1.5 rounded-xl p-1.5"
+        >
+          {[
+            { id: 'lessons' as const, label: '核心課程 (L1–L4)', icon: BookOpen },
+            { id: 'dialogue' as const, label: `情境對話 (${book.dialogue.length}輪)`, icon: MessageSquare },
+            { id: 'vocab' as const, label: `本冊軍詞 (${book.vocabulary.length})`, icon: Anchor },
+            { id: 'quiz' as const, label: '隨堂檢核 (10題)', icon: GraduationCap },
+          ].map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => {
+                stopSpeaking();
+                setPlayingTurn(null);
+                setActiveTab(id);
+              }}
+              className={`inline-flex flex-1 min-w-[120px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
+                activeTab === id
+                  ? 'bg-[#0a1e3d] text-gold-300 shadow-sm'
+                  : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* TAB 1: Lessons & Sentence Patterns */}
+        {activeTab === 'lessons' && (
+          <div className="space-y-5">
+            {/* Lesson Picker Row */}
+            <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+              {book.lessons.map((lesson) => {
+                const done = progress.completedLessons.includes(lesson.id);
+                const selected = lesson.lessonNumber === lessonNumber;
+                return (
+                  <button
+                    key={lesson.id}
+                    type="button"
+                    onClick={() => onSelectBookLesson(book.id, lesson.lessonNumber)}
+                    className={`rounded-xl border p-3 text-left transition cursor-pointer ${
+                      selected
+                        ? 'border-gold-500 bg-[var(--gold-badge-bg)] shadow-sm'
+                        : 'surface-card hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-extrabold text-[var(--accent-gold)]">
+                        LESSON {lesson.lessonNumber}
+                      </span>
+                      {done ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                      ) : (
+                        <Circle className="h-4 w-4 text-[var(--text-muted)]" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs font-bold text-[var(--text-primary)] line-clamp-1">
+                      {lesson.titleEn}
+                    </p>
+                    {!immersionMode && (
+                      <p className="mt-0.5 text-[11px] text-[var(--text-secondary)] line-clamp-1">
+                        {lesson.titleZh}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Lesson Content */}
+            <article className="surface-card rounded-2xl p-5 shadow-sm sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+                <div>
+                  <span className="badge-gold rounded-md px-2 py-0.5 font-mono text-[11px] font-bold">
+                    Book {book.id} · Lesson {currentLesson.lessonNumber}
+                  </span>
+                  <h2 className="mt-2 text-xl font-extrabold text-[var(--text-primary)]">
+                    {currentLesson.titleEn}
+                  </h2>
+                  {showZh(currentLesson.id) && (
+                    <p className="mt-0.5 text-sm font-semibold text-[var(--text-secondary)]">
+                      {currentLesson.titleZh} — {currentLesson.focusZh}
+                    </p>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleLessonDone(currentLesson.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                    isLessonDone
+                      ? 'badge-success'
+                      : 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-gold-500'
+                  }`}
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>{isLessonDone ? '已完成本課' : '標記本課完成'}</span>
+                </button>
+              </div>
+
+              {/* Lesson Objectives */}
+              <div className="surface-elevated rounded-xl p-4">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+                  DLIELC Lesson Objectives
+                </p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[var(--text-primary)] sm:text-sm">
+                  {currentLesson.objectivesEn.map((obj, idx) => (
+                    <li key={idx}>{obj}</li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Patterns */}
+              <div className="space-y-5">
+                {currentLesson.patterns.map((pattern) => {
+                  const zhVisible = showZh(pattern.id);
+                  return (
+                    <div
+                      key={pattern.id}
+                      className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-semibold">
+                            {pattern.tenseTag}
+                          </span>
+                          <h3 className="mt-1.5 text-base font-extrabold text-[var(--text-primary)]">
+                            {pattern.titleEn}
+                          </h3>
+                          {zhVisible && (
+                            <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                              {pattern.titleZh}
+                            </p>
+                          )}
+                        </div>
+                        {immersionMode && (
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(pattern.id)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-gold-500/50 px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-gold)] cursor-pointer"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                            <span>{zhVisible ? '隱藏中文' : '偷看解析'}</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Formula Highlight */}
+                      <div className="rounded-lg border border-gold-500/30 bg-[#0a1e3d] px-4 py-2.5 font-mono text-xs font-semibold text-gold-300 sm:text-sm">
+                        {pattern.formula}
+                      </div>
+
+                      {/* 4 Sentence Variations */}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {[
+                          { label: '肯定句 Affirmative (+)', text: pattern.affirmative },
+                          { label: '否定句 Negative (−)', text: pattern.negative },
+                          { label: '疑問句 Question (?)', text: pattern.question },
+                          { label: '簡答／回應 Response', text: pattern.shortAnswer },
+                        ].map((row) => (
+                          <div
+                            key={row.label}
+                            className="surface-elevated flex items-start justify-between gap-2 rounded-lg p-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-bold text-[var(--text-muted)]">
+                                {row.label}
+                              </p>
+                              <p className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
+                                {row.text}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => speakText(row.text, speechRate)}
+                              aria-label={`朗讀例句：${row.text}`}
+                              className="shrink-0 rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                            >
+                              <Volume2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Chinese Explanation & Taiwanese Learner Pitfall */}
+                      {zhVisible && (
+                        <div className="grid gap-3 md:grid-cols-2">
+                          <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs leading-relaxed text-[var(--text-primary)]">
+                            <p className="mb-1 font-bold text-[var(--accent-navy)]">
+                              文法與語境精解
+                            </p>
+                            <p>{pattern.explanationZh}</p>
+                          </div>
+                          <div className="badge-danger rounded-lg p-3 text-xs leading-relaxed">
+                            <p className="mb-1 flex items-center gap-1.5 font-bold">
+                              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                              <span>中式英文陷阱提醒（ALCPT 易錯點）</span>
+                            </p>
+                            <p>{pattern.pitfallZh}</p>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          </div>
+        )}
+
+        {/* TAB 2: Scenario Dialogue Theater */}
+        {activeTab === 'dialogue' && (
+          <section className="surface-card rounded-2xl p-5 shadow-sm sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
+              <div>
+                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                  {book.dialogueTitle}
+                </h2>
+                {!immersionMode && (
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    情境設定：{book.dialogueSettingZh}
+                  </p>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={handlePlayDialogue}
+                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                  playingTurn !== null
+                    ? 'bg-rose-600 text-white hover:bg-rose-700'
+                    : 'bg-[#0a1e3d] text-gold-300 hover:bg-[#143566]'
+                }`}
+              >
+                {playingTurn !== null ? (
+                  <>
+                    <Square className="h-3.5 w-3.5 fill-current" />
+                    <span>停止播放</span>
+                  </>
+                ) : (
+                  <>
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    <span>整段連續朗讀（en-US）</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              {book.dialogue.map((turn, idx) => {
+                const isSpeaking = playingTurn === idx;
+                const turnKey = `${book.id}-d-${idx}`;
+                const zhVisible = showZh(turnKey);
+                return (
+                  <div
+                    key={turnKey}
+                    className={`rounded-xl border p-4 transition ${
+                      isSpeaking
+                        ? 'border-gold-500 bg-[var(--gold-badge-bg)] shadow-md'
+                        : 'surface-elevated'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-xs text-[var(--accent-navy)]">
+                            {turn.speaker}
+                          </span>
+                          {zhVisible && (
+                            <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                              {turn.roleZh}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
+                          {turn.lineEn}
+                        </p>
+                        {zhVisible && (
+                          <p className="text-xs text-[var(--text-secondary)]">{turn.lineZh}</p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1 shrink-0">
+                        {immersionMode && (
+                          <button
+                            type="button"
+                            onClick={() => toggleReveal(turnKey)}
+                            aria-label="顯示或隱藏此句中文"
+                            className="rounded-md p-1.5 text-[var(--accent-gold)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => speakText(turn.lineEn, speechRate)}
+                          aria-label={`朗讀：${turn.lineEn}`}
+                          className="rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 3: Book Vocabulary List */}
+        {activeTab === 'vocab' && (
+          <section className="grid gap-3 sm:grid-cols-2">
+            {book.vocabulary.map((item) => {
+              const zhVisible = showZh(item.id);
+              const srs = progress.vocabProgress[item.id]?.status ?? 'new';
+              return (
+                <div
+                  key={item.id}
+                  className="surface-card flex flex-col gap-2 rounded-xl p-4 shadow-sm"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-base font-extrabold text-[var(--text-primary)]">
+                          {item.word}
+                        </span>
+                        <span className="font-mono text-xs text-[var(--text-muted)]">
+                          {item.pos}
+                        </span>
+                        {item.isNavySpecial && (
+                          <span className="badge-gold inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                            <Anchor className="h-2.5 w-2.5" />
+                            海軍
+                          </span>
+                        )}
+                        <span
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            srs === 'mastered'
+                              ? 'badge-success'
+                              : srs === 'learning'
+                              ? 'badge-teal'
+                              : 'bg-[var(--bg-elevated)] text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {srs === 'mastered' ? '精通' : srs === 'learning' ? '複習中' : '新詞'}
+                        </span>
+                      </div>
+                      <p className="font-mono text-xs text-[var(--accent-gold)]">
+                        {item.ipa} · L{item.lessonNumber}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakText(`${item.word}. ${item.exampleEn}`, speechRate)}
+                      aria-label={`朗讀單字與例句 ${item.word}`}
+                      className="rounded-lg bg-[var(--bg-elevated)] p-2 text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  {zhVisible ? (
+                    <p className="text-sm font-bold text-[var(--accent-navy)]">{item.meaningZh}</p>
+                  ) : (
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs italic text-[var(--text-secondary)]">
+                        {item.definitionEn}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => toggleReveal(item.id)}
+                        className="shrink-0 text-[11px] font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+                      >
+                        看中文
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {item.collocations.map((col) => (
+                      <span
+                        key={col}
+                        className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
+                      >
+                        {col}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto border-t border-[var(--border-subtle)] pt-2 text-xs">
+                    <p className="font-medium text-[var(--text-primary)]">{item.exampleEn}</p>
+                    {zhVisible && (
+                      <p className="mt-0.5 text-[var(--text-secondary)]">{item.exampleZh}</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        )}
+
+        {/* TAB 4: Book Quick Quiz Preview */}
+        {activeTab === 'quiz' && (
+          <section className="space-y-4">
+            <div className="surface-elevated flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
+              <p className="text-xs font-semibold text-[var(--text-secondary)]">
+                即時單題練習模式（若需計時模擬、自動收錄錯題本與 ECL 弱項分析，請點右側按鈕）
+              </p>
+              <button
+                type="button"
+                onClick={() => onStartBookExam(book.id)}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0a1e3d] px-3.5 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+              >
+                <GraduationCap className="h-4 w-4" />
+                <span>正式計時模擬考</span>
+              </button>
+            </div>
+
+            {book.quizzes.map((q, idx) => {
+              const picked = quickAnswers[q.id];
+              const answered = picked !== undefined;
+              const isCorrect = picked === q.correctIndex;
+              return (
+                <div key={q.id} className="surface-card rounded-xl p-4 sm:p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                        Q{idx + 1} · {q.skill}
+                      </span>
+                      <p className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                        {q.stemEn}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakText(q.stemEn, speechRate)}
+                      aria-label={`朗讀題目 ${idx + 1}`}
+                      className="shrink-0 rounded-lg bg-[var(--bg-elevated)] p-2 text-[var(--accent-navy)] cursor-pointer"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {q.options.map((opt, optIdx) => {
+                      let style = 'surface-elevated hover:border-gold-500';
+                      if (answered) {
+                        if (optIdx === q.correctIndex) {
+                          style = 'badge-success font-bold ring-1 ring-emerald-500/50';
+                        } else if (optIdx === picked) {
+                          style = 'badge-danger font-bold ring-1 ring-rose-500/50';
+                        }
+                      }
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          onClick={() =>
+                            setQuickAnswers((prev) => ({ ...prev, [q.id]: optIdx }))
+                          }
+                          className={`rounded-lg px-3.5 py-2.5 text-left text-xs font-medium transition sm:text-sm cursor-pointer ${style}`}
+                        >
+                          <span className="mr-2 font-mono font-bold">
+                            {String.fromCharCode(65 + optIdx)}.
+                          </span>
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {answered && (
+                    <div
+                      className={`rounded-lg p-3 text-xs leading-relaxed ${
+                        isCorrect ? 'badge-success' : 'badge-danger'
+                      }`}
+                    >
+                      <p className="font-bold">
+                        {isCorrect ? '答對了！' : `答錯了，正確答案為 ${String.fromCharCode(65 + q.correctIndex)}。`}
+                      </p>
+                      <p className="mt-1">{q.explanationEn}</p>
+                      {!immersionMode && <p className="mt-1">{q.explanationZh}</p>}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}

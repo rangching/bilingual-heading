@@ -1,0 +1,186 @@
+export type LevelId = 1 | 2;
+
+export type VocabCategory =
+  | 'Classroom & Study'
+  | 'Base Life & Facilities'
+  | 'Ranks & Personnel'
+  | 'Uniform & Gear'
+  | 'Operations & Routine'
+  | 'Medical & Fitness'
+  | 'Weather & Travel'
+  | 'Maintenance & Tech'
+  | 'Finance & Admin'
+  | 'Naval & Maritime';
+
+export type QuizSkill = 'grammar' | 'tense' | 'vocabulary' | 'context';
+
+export type SrsStatus = 'new' | 'learning' | 'mastered';
+
+export type AppView =
+  | 'dashboard'
+  | 'curriculum'
+  | 'tenses'
+  | 'vocab'
+  | 'exam'
+  | 'navy';
+
+export type SpeechRate = 0.8 | 1.0 | 1.2;
+
+export interface SentencePattern {
+  id: string;
+  titleEn: string;
+  titleZh: string;
+  tenseTag: string;
+  formula: string;
+  affirmative: string;
+  negative: string;
+  question: string;
+  shortAnswer: string;
+  explanationZh: string;
+  pitfallZh: string;
+}
+
+export interface VocabItem {
+  id: string;
+  bookId: number;
+  lessonNumber: number;
+  word: string;
+  pos: string;
+  ipa: string;
+  meaningZh: string;
+  definitionEn: string;
+  category: VocabCategory;
+  collocations: string[];
+  exampleEn: string;
+  exampleZh: string;
+  isNavySpecial: boolean;
+}
+
+export interface DialogueTurn {
+  speaker: string;
+  roleZh: string;
+  lineEn: string;
+  lineZh: string;
+}
+
+export interface QuizQuestion {
+  id: string;
+  bookId: number;
+  skill: QuizSkill;
+  stemEn: string;
+  options: [string, string, string, string];
+  correctIndex: 0 | 1 | 2 | 3;
+  explanationEn: string;
+  explanationZh: string;
+}
+
+export interface Lesson {
+  id: string;
+  lessonNumber: 1 | 2 | 3 | 4;
+  titleEn: string;
+  titleZh: string;
+  focusZh: string;
+  objectivesEn: string[];
+  patterns: SentencePattern[];
+}
+
+export interface Book {
+  id: number;
+  level: LevelId;
+  titleEn: string;
+  titleZh: string;
+  eclTarget: string;
+  primaryTense: string;
+  themeSummaryZh: string;
+  navyNoteZh: string;
+  dialogueTitle: string;
+  dialogueSettingZh: string;
+  lessons: [Lesson, Lesson, Lesson, Lesson];
+  vocabulary: VocabItem[];
+  dialogue: DialogueTurn[];
+  quizzes: QuizQuestion[];
+}
+
+export interface TenseMatrixEntry {
+  id: string;
+  bookId: number;
+  level: LevelId;
+  lessonRef: string;
+  category: 'Present' | 'Past' | 'Future' | 'Modals & Patterns' | 'Clauses & Perfect';
+  tenseNameEn: string;
+  tenseNameZh: string;
+  formula: string;
+  signalWords: string[];
+  militaryExampleEn: string;
+  militaryExampleZh: string;
+  eclTipZh: string;
+}
+
+export interface TenseContrastPair {
+  id: string;
+  titleEn: string;
+  titleZh: string;
+  bookRefs: string;
+  leftLabel: string;
+  leftRuleZh: string;
+  leftExampleEn: string;
+  leftSignals: string;
+  rightLabel: string;
+  rightRuleZh: string;
+  rightExampleEn: string;
+  rightSignals: string;
+  trapZh: string;
+}
+
+export interface NavyRankEntry {
+  payGrade: string;
+  group: 'officer' | 'enlisted';
+  rocTitleZh: string;
+  usTitleEn: string;
+  usAbbrev: string;
+  pronunciationHint: string;
+  addressAs: string;
+  roleSummaryZh: string;
+}
+
+export interface MilitaryAcronym {
+  abbr: string;
+  fullEn: string;
+  meaningZh: string;
+  domain: 'DLIELC' | 'Navy' | 'Joint' | 'Base Life';
+  exampleEn: string;
+}
+
+export interface NavalCommandPhrase {
+  id: string;
+  phraseEn: string;
+  phraseZh: string;
+  contextZh: string;
+}
+
+export interface VocabProgress {
+  status: SrsStatus;
+  reviews: number;
+  lastReviewedAt: string;
+  nextReviewAt: string;
+}
+
+export interface ExamAttempt {
+  id: string;
+  mode: string;
+  timestamp: string;
+  totalQuestions: number;
+  correctCount: number;
+  eclEstimate: number;
+  durationSec: number;
+  skillBreakdown: Record<QuizSkill, { correct: number; total: number }>;
+}
+
+export interface AppProgressState {
+  completedLessons: string[];
+  vocabProgress: Record<string, VocabProgress>;
+  wrongQuestionIds: string[];
+  examHistory: ExamAttempt[];
+  lastBookId: number;
+  lastLessonNumber: 1 | 2 | 3 | 4;
+}

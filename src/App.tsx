@@ -1,0 +1,212 @@
+import { useEffect, useState } from 'react';
+import { CurriculumView } from './components/CurriculumView';
+import { DashboardView } from './components/DashboardView';
+import { ExamCenterView } from './components/ExamCenterView';
+import { ExportDialog } from './components/ExportDialog';
+import { Header } from './components/Header';
+import { NavyReferenceView } from './components/NavyReferenceView';
+import { SearchDialog } from './components/SearchDialog';
+import { TenseMatrixView } from './components/TenseMatrixView';
+import { VocabFlashcardsView } from './components/VocabFlashcardsView';
+import type {
+  AppProgressState,
+  AppView,
+  ExamAttempt,
+  SpeechRate,
+  SrsStatus,
+} from './types/curriculum';
+import { stopSpeaking } from './utils/speech';
+import {
+  DEFAULT_PROGRESS,
+  loadProgress,
+  recordExamResult,
+  saveProgress,
+  toggleLessonDone,
+  updateVocabSrs,
+} from './utils/storage';
+import { useColorScheme } from './utils/theme';
+
+const SPEECH_RATES: SpeechRate[] = [0.8, 1.0, 1.2];
+
+export function App() {
+  const [activeView, setActiveView] = useState<AppView>('dashboard');
+  const [progress, setProgress] = useState<AppProgressState>(() => loadProgress());
+  const [immersionMode, setImmersionMode] = useState(false);
+  const [speechRate, setSpeechRate] = useState<SpeechRate>(1.0);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [initialBookExamId, setInitialBookExamId] = useState<number | null>(null);
+  const { toggleScheme } = useColorScheme();
+
+  useEffect(() => {
+    saveProgress(progress);
+  }, [progress]);
+
+  // Global keyboard shortcut: Cmd/Ctrl + K for Search
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const handleSelectView = (view: AppView) => {
+    stopSpeaking();
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenBook = (bookId: number, lessonNumber: 1 | 2 | 3 | 4 = 1) => {
+    stopSpeaking();
+    setProgress((prev) => ({
+      ...prev,
+      lastBookId: bookId,
+      lastLessonNumber: lessonNumber,
+    }));
+    setActiveView('curriculum');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCycleSpeechRate = () => {
+    setSpeechRate((prev) => {
+      const idx = SPEECH_RATES.indexOf(prev);
+      return SPEECH_RATES[(idx + 1) % SPEECH_RATES.length];
+    });
+  };
+
+  const handleToggleLessonDone = (lessonId: string) => {
+    setProgress((prev) => toggleLessonDone(prev, lessonId));
+  };
+
+  const handleRateVocab = (vocabId: string, status: SrsStatus) => {
+    setProgress((prev) => updateVocabSrs(prev, vocabId, status));
+  };
+
+  const handleSubmitExam = (
+    attempt: ExamAttempt,
+    newWrongIds: string[],
+    correctedIds: string[]
+  ) => {
+    setProgress((prev) =>
+      recordExamResult(prev, attempt, newWrongIds, correctedIds)
+    );
+  };
+
+  const handleStartBookExam = (bookId: number) => {
+    stopSpeaking();
+    setInitialBookExamId(bookId);
+    setActiveView('exam');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header
+        activeView={activeView}
+        onSelectView={handleSelectView}
+        immersionMode={immersionMode}
+        onToggleImmersion={() => setImmersionMode((prev) => !prev)}
+        speechRate={speechRate}
+        onCycleSpeechRate={handleCycleSpeechRate}
+        onOpenSearch={() => setSearchOpen(true)}
+        onOpenExport={() => setExportOpen(true)}
+        onToggleTheme={toggleScheme}
+        wrongCount={progress.wrongQuestionIds.length}
+      />
+
+      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        {activeView === 'dashboard' && (
+          <DashboardView
+            progress={progress}
+            immersionMode={immersionMode}
+            onOpenBook={handleOpenBook}
+            onNavigate={handleSelectView}
+          />
+        )}
+
+        {activeView === 'curriculum' && (
+          <CurriculumView
+            bookId={progress.lastBookId}
+            lessonNumber={progress.lastLessonNumber}
+            progress={progress}
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            onSelectBookLesson={(bookId, lessonNumber) =>
+              setProgress((prev) => ({
+                ...prev,
+                lastBookId: bookId,
+                lastLessonNumber: lessonNumber,
+              }))
+            }
+            onToggleLessonDone={handleToggleLessonDone}
+            onStartBookExam={handleStartBookExam}
+          />
+        )}
+
+        {activeView === 'tenses' && (
+          <TenseMatrixView
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            onJumpToBook={(bookId) => handleOpenBook(bookId, 1)}
+          />
+        )}
+
+        {activeView === 'vocab' && (
+          <VocabFlashcardsView
+            progress={progress}
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            onRateVocab={handleRateVocab}
+          />
+        )}
+
+        {activeView === 'exam' && (
+          <ExamCenterView
+            progress={progress}
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+            initialBookExamId={initialBookExamId}
+            onClearInitialBookExam={() => setInitialBookExamId(null)}
+            onSubmitExam={handleSubmitExam}
+          />
+        )}
+
+        {activeView === 'navy' && (
+          <NavyReferenceView
+            immersionMode={immersionMode}
+            speechRate={speechRate}
+          />
+        )}
+      </main>
+
+      <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
+        <p className="font-semibold text-[var(--text-secondary)]">
+          中華民國海軍軍官學校（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–12)
+        </p>
+        <p className="mt-1">
+          本教材架構依 Lackland AFB DLIELC ALC 2nd Edition 課綱編纂，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
+        </p>
+      </footer>
+
+      <SearchDialog
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        speechRate={speechRate}
+        onJumpToBook={handleOpenBook}
+      />
+
+      <ExportDialog
+        isOpen={exportOpen}
+        onClose={() => setExportOpen(false)}
+        progress={progress}
+        onResetProgress={() => setProgress(DEFAULT_PROGRESS)}
+      />
+    </div>
+  );
+}
+
+export default App;

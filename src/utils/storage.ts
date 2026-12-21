@@ -1,0 +1,98 @@
+import type { AppProgressState, ExamAttempt, SrsStatus } from '../types/curriculum';
+
+const STORAGE_KEY = 'rocna-alc-progress-v1';
+
+export const DEFAULT_PROGRESS: AppProgressState = {
+  completedLessons: [],
+  vocabProgress: {},
+  wrongQuestionIds: [],
+  examHistory: [],
+  lastBookId: 1,
+  lastLessonNumber: 1,
+};
+
+export function loadProgress(): AppProgressState {
+  if (typeof window === 'undefined') return DEFAULT_PROGRESS;
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_PROGRESS;
+    const parsed = JSON.parse(raw) as Partial<AppProgressState>;
+    return {
+      completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+      vocabProgress: parsed.vocabProgress && typeof parsed.vocabProgress === 'object' ? parsed.vocabProgress : {},
+      wrongQuestionIds: Array.isArray(parsed.wrongQuestionIds) ? parsed.wrongQuestionIds : [],
+      examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
+      lastBookId: typeof parsed.lastBookId === 'number' ? parsed.lastBookId : 1,
+      lastLessonNumber:
+        parsed.lastLessonNumber === 1 ||
+        parsed.lastLessonNumber === 2 ||
+        parsed.lastLessonNumber === 3 ||
+        parsed.lastLessonNumber === 4
+          ? parsed.lastLessonNumber
+          : 1,
+    };
+  } catch {
+    return DEFAULT_PROGRESS;
+  }
+}
+
+export function saveProgress(state: AppProgressState): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage quota or privacy mode fallback
+  }
+}
+
+export function toggleLessonDone(state: AppProgressState, lessonId: string): AppProgressState {
+  const exists = state.completedLessons.includes(lessonId);
+  return {
+    ...state,
+    completedLessons: exists
+      ? state.completedLessons.filter((id) => id !== lessonId)
+      : [...state.completedLessons, lessonId],
+  };
+}
+
+export function updateVocabSrs(
+  state: AppProgressState,
+  vocabId: string,
+  status: SrsStatus
+): AppProgressState {
+  const prev = state.vocabProgress[vocabId];
+  const now = new Date();
+  const next = new Date(now);
+  const daysToAdd = status === 'mastered' ? 7 : status === 'learning' ? 1 : 0;
+  next.setDate(now.getDate() + daysToAdd);
+
+  return {
+    ...state,
+    vocabProgress: {
+      ...state.vocabProgress,
+      [vocabId]: {
+        status,
+        reviews: (prev?.reviews ?? 0) + 1,
+        lastReviewedAt: now.toISOString(),
+        nextReviewAt: next.toISOString(),
+      },
+    },
+  };
+}
+
+export function recordExamResult(
+  state: AppProgressState,
+  attempt: ExamAttempt,
+  newWrongIds: string[],
+  correctedIds: string[]
+): AppProgressState {
+  const wrongSet = new Set(state.wrongQuestionIds);
+  for (const id of correctedIds) wrongSet.delete(id);
+  for (const id of newWrongIds) wrongSet.add(id);
+
+  return {
+    ...state,
+    wrongQuestionIds: Array.from(wrongSet),
+    examHistory: [attempt, ...state.examHistory].slice(0, 30),
+  };
+}
