@@ -1,4 +1,4 @@
-import type { QuizSkill } from './curriculum';
+import type { QuizSkill, TrackTier } from './curriculum';
 
 export type CloudSyncStatus = 'unconfigured' | 'idle' | 'syncing' | 'synced' | 'error';
 
@@ -7,6 +7,8 @@ export type SkillStatsMap = Record<QuizSkill, { correct: number; total: number }
 export interface SchoolPublicConfig {
   schoolName: string;
   eclPassThreshold: number;
+  reserveCutoff: number;
+  advancedCutoff: number;
   cohorts: string[];
   updatedAt?: string;
 }
@@ -33,6 +35,8 @@ export interface StudentProfileRecord {
   totalExams: number;
   latestEclEstimate: number | null;
   bestEclEstimate: number | null;
+  placementScore: number | null;
+  assignedTrack: TrackTier | null;
   skillStats: SkillStatsMap;
   lastActiveAt: string;
   source?: 'cloud' | 'local' | 'demo';

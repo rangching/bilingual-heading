@@ -1,24 +1,24 @@
-# 海軍軍官學校 × DLIELC ALC Book 1–12 軍事英語研習平台
+# 海軍軍官學校 × DLIELC ALC Books 1–24 分級軍事英語研習平台
 
 [![Deploy to GitHub Pages](https://github.com/rangching/rocna-alc-academy/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/rangching/rocna-alc-academy/actions/workflows/deploy-pages.yml)
 
 🌐 **線上體驗網址**：[https://rangching.github.io/rocna-alc-academy/](https://rangching.github.io/rocna-alc-academy/)
 
-以**中華民國海軍軍官學校（R.O.C. Naval Academy）**視覺風格（深海軍藍、徽章金、原創 SVG 錨形校徽）打造的互動式軍事英語學習平台，忠實對齊美國德州拉克蘭空軍基地（Lackland AFB）DLIELC **American Language Course（ALC）2nd Edition** 官方課綱，專為赴美受訓與備戰 **ECL / ALCPT** 的學員與軍官設計。
+以**中華民國海軍軍官學校（R.O.C. Naval Academy）**視覺風格打造的分級互動式軍事英語學習平台，忠實對齊美國德州拉克蘭空軍基地（Lackland AFB）DLIELC **American Language Course（ALC）** Level I–IV 課綱，支援 **24 題跨級分級前測**並自動對應 **初級班（B1–12）／儲備班（B13–18）／精進班（B19–24）** 專屬題庫。
 
 ---
 
-## 課程與資料規模
+## 課程與三班題庫規模
 
 | 項目 | 數量 | 說明 |
 | :--- | :---: | :--- |
-| 冊數／課數 | **12 冊 × 48 課** | Level I（Books 1–6）與 Level II（Books 7–12）完整編纂 |
-| 核心句型結構 | **103 組** | 含公式列、肯／否／疑／簡答例句、繁中文法精解與中式英文陷阱提醒 |
-| 高頻軍用單字 | **312 詞** | 含 IPA 音標、詞性、分類、搭配詞與雙語軍事例句（含 **77 個海軍／艦港特化詞**） |
+| 總冊數 | **24 冊** | 初級班 B1–12（Level I–II）＋ 儲備班 B13–18（Level III）＋ 精進班 B19–24（Level IV） |
+| 核心句型結構 | **139 組** | 含公式列、肯／否／疑／簡答例句、繁中文法精解與中式英文陷阱提醒 |
+| 高頻軍用單字 | **456 詞** | 含 IPA 音標、詞性、搭配詞與雙語軍事例句（涵蓋海軍／艦港特化詞） |
 | 情境對話 | **12 段（96 輪）** | Lackland AFB 與艦艇／基地實戰場景，支援 `en-US` 整段連續語音朗讀 |
-| ALCPT / ECL 題庫 | **120 題** | 每冊 10 題，涵蓋 Grammar / Tense / Vocabulary / Context 四維度與雙語詳解 |
-| 時態矩陣／易混淆 | **12 列 / 6 組** | 跨冊時態演進總表與 6 組高頻易混淆時態實戰對照 |
-| 海官專區參考 | **19 階 / 24 縮寫 / 12 口令** | 國軍／美軍海軍軍階（O-1~O-10、E-1~E-9）、軍事縮寫詞典與艦艇禮儀口令 |
+| 三班 ALCPT / ECL 題庫 | **300 題** | **初級班 120 題** · **儲備班 90 題** · **精進班 90 題**（含高階慣用語與閱讀推論） |
+| 分級前測 | **24 題** | 初／儲／精各抽 8 題，預設 `<65` 初級、`65–79` 儲備、`≥80` 精進（支援向上跨級挑戰） |
+| 時態矩陣／海官專區 | **12 列 / 6 組 / 19 階** | 跨冊時態演進表、易混淆對照、國軍／美軍海軍軍階、24 縮寫與 12 艦艇口令 |
 
 ---
 

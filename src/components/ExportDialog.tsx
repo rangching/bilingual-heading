@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Download, FileJson, FileSpreadsheet, Layers, RotateCcw, X } from 'lucide-react';
-import { ALL_BOOKS, ALL_VOCAB, CURRICULUM_STATS } from '../data/books';
+import { ALL_ADVANCED_BOOKS, ALL_BOOKS, ALL_VOCAB, CURRICULUM_STATS } from '../data/books';
 import type { AppProgressState } from '../types/curriculum';
 import {
   exportAnkiTsv,
@@ -117,12 +117,21 @@ export function ExportDialog({
             aria-label="選擇匯出冊別"
             className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
           >
-            <option value="all">全部 Book 1–12（{ALL_VOCAB.length} 詞）</option>
-            {ALL_BOOKS.map((b) => (
-              <option key={b.id} value={b.id}>
-                Book {b.id}（{b.vocabulary.length} 詞）
-              </option>
-            ))}
+            <option value="all">全部 Books 1–24（{ALL_VOCAB.length} 詞）</option>
+            <optgroup label="初級班（Books 1–12）">
+              {ALL_BOOKS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Book {b.id}（{b.vocabulary.length} 詞）
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="儲備班／精進班（Books 13–24）">
+              {ALL_ADVANCED_BOOKS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Book {b.id} · {b.track === 'reserve' ? '儲備' : '精進'}（{b.vocabulary.length} 詞）
+                </option>
+              ))}
+            </optgroup>
           </select>
         </div>
 
@@ -140,8 +149,8 @@ export function ExportDialog({
               <span className="font-bold">完整課程 JSON</span>
             </div>
             <p className="text-xs text-[var(--text-secondary)]">
-              含 {CURRICULUM_STATS.totalBooks} 冊、{CURRICULUM_STATS.totalLessons} 課、
-              {CURRICULUM_STATS.totalVocab} 單字、對話與 {CURRICULUM_STATS.totalQuizzes} 題測驗。
+              含 {CURRICULUM_STATS.totalBooks} 冊、{CURRICULUM_STATS.totalPatterns} 句型、
+              {CURRICULUM_STATS.totalVocab} 單字與 {CURRICULUM_STATS.totalQuizzes} 題題庫。
             </p>
           </button>
 

@@ -19,7 +19,7 @@ import {
   Users,
 } from 'lucide-react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { ALL_QUIZZES } from '../data/books';
+import { ALL_QUIZZES, TRACK_META } from '../data/books';
 import { DEFAULT_SCHOOL_CONFIG } from '../data/demoAnalytics';
 import { auth, isFirebaseConfigured } from '../lib/firebase';
 import {
@@ -37,7 +37,7 @@ import type {
   StudentProfileRecord,
   WeakQuestionStat,
 } from '../types/analytics';
-import type { AppProgressState, QuizSkill } from '../types/curriculum';
+import type { AppProgressState, QuizSkill, TrackTier } from '../types/curriculum';
 import {
   exportExamSubmissionsCsv,
   exportSchoolRosterCsv,
@@ -92,6 +92,7 @@ export function InstructorConsoleView({
 
   // Roster filters
   const [cohortFilter, setCohortFilter] = useState<string>('ALL');
+  const [trackFilter, setTrackFilter] = useState<'ALL' | 'unassigned' | TrackTier>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [atRiskOnly, setAtRiskOnly] = useState(false);
   const [sortBy, setSortBy] = useState<'ecl-desc' | 'ecl-asc' | 'progress' | 'active'>('ecl-asc');
@@ -100,6 +101,8 @@ export function InstructorConsoleView({
   // Settings form
   const [cfgName, setCfgName] = useState(DEFAULT_SCHOOL_CONFIG.schoolName);
   const [cfgThreshold, setCfgThreshold] = useState(DEFAULT_SCHOOL_CONFIG.eclPassThreshold);
+  const [cfgReserveCutoff, setCfgReserveCutoff] = useState(DEFAULT_SCHOOL_CONFIG.reserveCutoff);
+  const [cfgAdvancedCutoff, setCfgAdvancedCutoff] = useState(DEFAULT_SCHOOL_CONFIG.advancedCutoff);
   const [cfgCohortsText, setCfgCohortsText] = useState(DEFAULT_SCHOOL_CONFIG.cohorts.join('\n'));
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
 
@@ -110,6 +113,8 @@ export function InstructorConsoleView({
     setSchoolConfig(merged.config);
     setCfgName(merged.config.schoolName);
     setCfgThreshold(merged.config.eclPassThreshold);
+    setCfgReserveCutoff(merged.config.reserveCutoff);
+    setCfgAdvancedCutoff(merged.config.advancedCutoff);
     setCfgCohortsText(merged.config.cohorts.join('\n'));
   };
 
@@ -123,6 +128,8 @@ export function InstructorConsoleView({
       setSchoolConfig(res.config);
       setCfgName(res.config.schoolName);
       setCfgThreshold(res.config.eclPassThreshold);
+      setCfgReserveCutoff(res.config.reserveCutoff);
+      setCfgAdvancedCutoff(res.config.advancedCutoff);
       setCfgCohortsText(res.config.cohorts.join('\n'));
     } catch (err) {
       setDataError(`讀取雲端資料失敗：${(err as Error).message || '請確認權限規則與網路連線'}`);
@@ -193,9 +200,13 @@ export function InstructorConsoleView({
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
+    const rCut = Math.max(0, Math.min(100, Number(cfgReserveCutoff) || 65));
+    const aCut = Math.max(rCut, Math.min(100, Number(cfgAdvancedCutoff) || 80));
     const updatedCfg: SchoolPublicConfig = {
       schoolName: cfgName.trim() || DEFAULT_SCHOOL_CONFIG.schoolName,
       eclPassThreshold: Math.max(0, Math.min(100, Number(cfgThreshold) || 70)),
+      reserveCutoff: rCut,
+      advancedCutoff: aCut,
       cohorts: cohorts.length ? cohorts : DEFAULT_SCHOOL_CONFIG.cohorts,
     };
     await updateSchoolConfig(updatedCfg);
@@ -329,6 +340,10 @@ export function InstructorConsoleView({
     const q = searchTerm.trim().toLowerCase();
     const list = profiles.filter((p) => {
       if (cohortFilter !== 'ALL' && p.classCohort !== cohortFilter) return false;
+      if (trackFilter === 'unassigned' && p.assignedTrack !== null) return false;
+      if (trackFilter !== 'ALL' && trackFilter !== 'unassigned' && p.assignedTrack !== trackFilter) {
+        return false;
+      }
       if (atRiskOnly && !isAtRisk(p)) return false;
       if (
         q &&
@@ -349,7 +364,35 @@ export function InstructorConsoleView({
     });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profiles, cohortFilter, searchTerm, atRiskOnly, sortBy, schoolConfig.eclPassThreshold]);
+  }, [profiles, cohortFilter, trackFilter, searchTerm, atRiskOnly, sortBy, schoolConfig.eclPassThreshold]);
+
+  const trackBreakdown = useMemo(() => {
+    const buckets: Array<{
+      id: 'basic' | 'reserve' | 'advanced' | 'unassigned';
+      label: string;
+      range: string;
+      badge: string;
+      count: number;
+      avgPlacement: number | null;
+      avgLatest: number | null;
+    }> = [
+      { id: 'basic', label: '初級班', range: `前測 < ${schoolConfig.reserveCutoff}`, badge: 'badge-teal', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'reserve', label: '儲備班', range: `前測 ${schoolConfig.reserveCutoff}–${schoolConfig.advancedCutoff - 1}`, badge: 'badge-gold', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'advanced', label: '精進班', range: `前測 ≥ ${schoolConfig.advancedCutoff}`, badge: 'bg-[#0a1e3d] text-gold-300', count: 0, avgPlacement: null, avgLatest: null },
+      { id: 'unassigned', label: '尚未分級', range: '未完成 24 題前測', badge: 'bg-[var(--bg-elevated)] text-[var(--text-muted)]', count: 0, avgPlacement: null, avgLatest: null },
+    ];
+    for (const bk of buckets) {
+      const members = profiles.filter((p) =>
+        bk.id === 'unassigned' ? p.assignedTrack === null : p.assignedTrack === bk.id
+      );
+      bk.count = members.length;
+      const pScores = members.map((m) => m.placementScore).filter((x): x is number => x !== null);
+      const lScores = members.map((m) => m.latestEclEstimate).filter((x): x is number => x !== null);
+      bk.avgPlacement = pScores.length ? Math.round(pScores.reduce((a, b) => a + b, 0) / pScores.length) : null;
+      bk.avgLatest = lScores.length ? Math.round(lScores.reduce((a, b) => a + b, 0) / lScores.length) : null;
+    }
+    return buckets;
+  }, [profiles, schoolConfig.reserveCutoff, schoolConfig.advancedCutoff]);
 
   // School-wide skill aggregates & Top 15 weak questions
   const weaknessData = useMemo(() => {
@@ -625,6 +668,28 @@ export function InstructorConsoleView({
             ))}
           </div>
 
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {trackBreakdown.map((tk) => (
+              <div key={tk.id} className="surface-card rounded-xl p-4 shadow-sm space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${tk.badge}`}>
+                    {tk.label}
+                  </span>
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {schoolStats.totalStudents ? Math.round((tk.count / schoolStats.totalStudents) * 100) : 0}%
+                  </span>
+                </div>
+                <p className="font-mono text-2xl font-extrabold text-[var(--text-primary)]">
+                  {tk.count} <span className="text-xs font-medium text-[var(--text-muted)]">人</span>
+                </p>
+                <p className="text-[11px] text-[var(--text-secondary)]">{tk.range}</p>
+                <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  前測均分 {tk.avgPlacement ?? '—'} → 最新均分 {tk.avgLatest ?? '—'}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             {/* Cohort Comparison Table */}
             <div
@@ -754,7 +819,7 @@ export function InstructorConsoleView({
       {/* TAB 2: Student Roster & At-Risk Alerts */}
       {tab === 'roster' && (
         <div className="space-y-4">
-          <section className="surface-card rounded-xl p-4 shadow-sm grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <section className="surface-card rounded-xl p-4 shadow-sm grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[var(--text-muted)]" />
               <input
@@ -770,15 +835,28 @@ export function InstructorConsoleView({
             <select
               value={cohortFilter}
               onChange={(e) => setCohortFilter(e.target.value)}
-              aria-label="篩選年班"
+              aria-label="篩選班隊"
               className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
             >
-              <option value="ALL">全部年班（{profiles.length} 人）</option>
+              <option value="ALL">全部班隊（{profiles.length} 人）</option>
               {allCohorts.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
+            </select>
+
+            <select
+              value={trackFilter}
+              onChange={(e) => setTrackFilter(e.target.value as typeof trackFilter)}
+              aria-label="篩選分級班別"
+              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+            >
+              <option value="ALL">全部分級（初／儲／精）</option>
+              <option value="basic">初級班（B1–12）</option>
+              <option value="reserve">儲備班（B13–18）</option>
+              <option value="advanced">精進班（B19–24）</option>
+              <option value="unassigned">尚未分級</option>
             </select>
 
             <select
@@ -801,7 +879,7 @@ export function InstructorConsoleView({
                 className="h-4 w-4"
               />
               <span className="text-rose-600 dark:text-rose-400">
-                僅顯示落後預警名單
+                僅顯示預警名單
               </span>
             </label>
           </section>
@@ -819,10 +897,11 @@ export function InstructorConsoleView({
               <thead>
                 <tr>
                   <th scope="col">姓名 / 學號</th>
-                  <th scope="col">年班／隊別</th>
+                  <th scope="col">班隊</th>
+                  <th scope="col">分級班別</th>
                   <th scope="col">修課進度</th>
                   <th scope="col">精通單字</th>
-                  <th scope="col">最新 / 最高 ECL</th>
+                  <th scope="col">前測 → 最新</th>
                   <th scope="col">最後活躍</th>
                   <th scope="col">狀態</th>
                 </tr>
@@ -861,8 +940,19 @@ export function InstructorConsoleView({
                             </div>
                           </button>
                         </th>
-                        <td data-label="年班" className="text-xs font-semibold">
+                        <td data-label="班隊" className="text-xs font-semibold">
                           {p.classCohort}
+                        </td>
+                        <td data-label="分級班別">
+                          {p.assignedTrack ? (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${TRACK_META[p.assignedTrack].badgeClass}`}
+                            >
+                              {TRACK_META[p.assignedTrack].labelZh}
+                            </span>
+                          ) : (
+                            <span className="text-[11px] text-[var(--text-muted)]">未分級</span>
+                          )}
                         </td>
                         <td data-label="修課進度" className="font-mono text-xs">
                           {p.completedLessonsCount}/48 ({Math.round((p.completedLessonsCount / 48) * 100)}%)
@@ -870,7 +960,11 @@ export function InstructorConsoleView({
                         <td data-label="精通單字" className="font-mono text-xs">
                           {p.masteredVocabCount}
                         </td>
-                        <td data-label="最新 / 最高 ECL" className="font-mono text-xs font-bold">
+                        <td data-label="前測 → 最新" className="font-mono text-xs font-bold whitespace-nowrap">
+                          <span className="text-[var(--text-muted)]">
+                            {p.placementScore ?? '—'}
+                          </span>
+                          <span className="mx-1 text-[var(--text-muted)]">→</span>
                           <span
                             className={
                               p.latestEclEstimate === null
@@ -881,10 +975,6 @@ export function InstructorConsoleView({
                             }
                           >
                             {p.latestEclEstimate ?? '—'}
-                          </span>
-                          <span className="mx-1 text-[var(--text-muted)]">/</span>
-                          <span className="text-[var(--text-secondary)]">
-                            {p.bestEclEstimate ?? '—'}
                           </span>
                         </td>
                         <td data-label="最後活躍" className="font-mono text-xs whitespace-nowrap">
@@ -915,7 +1005,7 @@ export function InstructorConsoleView({
                       </tr>
                       {isOpen && (
                         <tr key={`${p.ownerUid}-detail`}>
-                          <td colSpan={7} className="!bg-[var(--bg-elevated)] !p-4">
+                          <td colSpan={8} className="!bg-[var(--bg-elevated)] !p-4">
                             <div className="grid gap-4 md:grid-cols-2 text-xs">
                               <div className="space-y-2">
                                 <p className="font-bold text-[var(--accent-navy)]">
@@ -1167,20 +1257,52 @@ export function InstructorConsoleView({
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label htmlFor="cfg-threshold" className="text-xs font-bold">
-                ECL 達標及格線（分）
-              </label>
-              <input
-                id="cfg-threshold"
-                type="number"
-                min={0}
-                max={100}
-                required
-                value={cfgThreshold}
-                onChange={(e) => setCfgThreshold(Number(e.target.value))}
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
-              />
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label htmlFor="cfg-threshold" className="text-xs font-bold">
+                  ECL 達標及格線
+                </label>
+                <input
+                  id="cfg-threshold"
+                  type="number"
+                  min={0}
+                  max={100}
+                  required
+                  value={cfgThreshold}
+                  onChange={(e) => setCfgThreshold(Number(e.target.value))}
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="cfg-reserve" className="text-xs font-bold">
+                  儲備班前測門檻
+                </label>
+                <input
+                  id="cfg-reserve"
+                  type="number"
+                  min={0}
+                  max={100}
+                  required
+                  value={cfgReserveCutoff}
+                  onChange={(e) => setCfgReserveCutoff(Number(e.target.value))}
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="cfg-advanced" className="text-xs font-bold">
+                  精進班前測門檻
+                </label>
+                <input
+                  id="cfg-advanced"
+                  type="number"
+                  min={0}
+                  max={100}
+                  required
+                  value={cfgAdvancedCutoff}
+                  onChange={(e) => setCfgAdvancedCutoff(Number(e.target.value))}
+                  className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">

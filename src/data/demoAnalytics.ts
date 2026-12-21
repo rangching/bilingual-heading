@@ -5,10 +5,13 @@ import type {
   SkillStatsMap,
   StudentProfileRecord,
 } from '../types/analytics';
+import type { TrackTier } from '../types/curriculum';
 
 export const DEFAULT_SCHOOL_CONFIG: SchoolPublicConfig = {
   schoolName: '中華民國海軍軍官學校',
   eclPassThreshold: 70,
+  reserveCutoff: 65,
+  advancedCutoff: 80,
   cohorts: [
     '官校-115年班甲班',
     '官校-115年班乙班',
@@ -368,27 +371,40 @@ const DEMO_SEEDS: DemoSeed[] = [
   },
 ];
 
-export const DEMO_PROFILES: StudentProfileRecord[] = DEMO_SEEDS.map((s) => ({
-  ownerUid: s.uid,
-  classCohort: s.cohort,
-  studentId: s.studentId,
-  displayName: s.name,
-  completedLessons: ALL_LESSON_IDS.slice(0, s.lessons),
-  completedLessonsCount: s.lessons,
-  masteredVocabCount: s.mastered,
-  learningVocabCount: s.learning,
-  wrongQuestionIds: pickWrongIds(
-    s.exams.flatMap((e) => e.wrongs).length
-      ? s.exams.flatMap((e) => e.wrongs)
-      : COMMON_WEAK_POOL.slice(0, 6)
-  ),
-  totalExams: s.exams.length,
-  latestEclEstimate: s.latestEcl,
-  bestEclEstimate: s.bestEcl,
-  skillStats: s.skills,
-  lastActiveAt: daysAgoIso(s.daysAgo),
-  source: 'demo',
-}));
+function inferTrackFromScore(score: number | null): TrackTier | null {
+  if (score === null) return null;
+  if (score >= DEFAULT_SCHOOL_CONFIG.advancedCutoff) return 'advanced';
+  if (score >= DEFAULT_SCHOOL_CONFIG.reserveCutoff) return 'reserve';
+  return 'basic';
+}
+
+export const DEMO_PROFILES: StudentProfileRecord[] = DEMO_SEEDS.map((s) => {
+  const placementScore =
+    s.latestEcl !== null ? Math.max(25, Math.min(98, s.latestEcl - 4)) : null;
+  return {
+    ownerUid: s.uid,
+    classCohort: s.cohort,
+    studentId: s.studentId,
+    displayName: s.name,
+    completedLessons: ALL_LESSON_IDS.slice(0, s.lessons),
+    completedLessonsCount: s.lessons,
+    masteredVocabCount: s.mastered,
+    learningVocabCount: s.learning,
+    wrongQuestionIds: pickWrongIds(
+      s.exams.flatMap((e) => e.wrongs).length
+        ? s.exams.flatMap((e) => e.wrongs)
+        : COMMON_WEAK_POOL.slice(0, 6)
+    ),
+    totalExams: s.exams.length,
+    latestEclEstimate: s.latestEcl,
+    bestEclEstimate: s.bestEcl,
+    placementScore,
+    assignedTrack: inferTrackFromScore(placementScore),
+    skillStats: s.skills,
+    lastActiveAt: daysAgoIso(s.daysAgo),
+    source: 'demo',
+  };
+});
 
 export const DEMO_SUBMISSIONS: ExamSubmissionRecord[] = DEMO_SEEDS.flatMap((s) =>
   s.exams.map((ex, i) => {

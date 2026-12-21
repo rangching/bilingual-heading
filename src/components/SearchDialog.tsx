@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Anchor, BookOpen, Search, Volume2, X } from 'lucide-react';
-import { ALL_BOOKS, ALL_VOCAB } from '../data/books';
+import { ALL_ADVANCED_BOOKS, ALL_BOOKS, ALL_VOCAB } from '../data/books';
 import { MILITARY_ACRONYMS } from '../data/navyReference';
 import type { SpeechRate } from '../types/curriculum';
 import { speakText } from '../utils/speech';
@@ -74,7 +74,7 @@ export function SearchDialog({
         v.exampleEn.toLowerCase().includes(normalized)
     ).slice(0, 12);
 
-    const lessons = ALL_BOOKS.flatMap((book) =>
+    const basicLessons = ALL_BOOKS.flatMap((book) =>
       book.lessons
         .filter(
           (l) =>
@@ -87,8 +87,35 @@ export function SearchDialog({
                 p.tenseTag.toLowerCase().includes(normalized)
             )
         )
-        .map((lesson) => ({ book, lesson }))
-    ).slice(0, 8);
+        .map((lesson) => ({
+          id: lesson.id,
+          bookId: book.id,
+          lessonNumber: lesson.lessonNumber,
+          title: `Book ${book.id} · Lesson ${lesson.lessonNumber} — ${lesson.titleEn}`,
+          subtitle: lesson.titleZh,
+        }))
+    );
+
+    const advLessons = ALL_ADVANCED_BOOKS.filter(
+      (b) =>
+        b.titleEn.toLowerCase().includes(normalized) ||
+        b.titleZh.toLowerCase().includes(normalized) ||
+        b.primaryTense.toLowerCase().includes(normalized) ||
+        b.patterns.some(
+          (p) =>
+            p.titleEn.toLowerCase().includes(normalized) ||
+            p.formula.toLowerCase().includes(normalized) ||
+            p.tenseTag.toLowerCase().includes(normalized)
+        )
+    ).map((b) => ({
+      id: `adv-${b.id}`,
+      bookId: b.id,
+      lessonNumber: 1 as const,
+      title: `Book ${b.id}（${b.track === 'reserve' ? '儲備班' : '精進班'}）— ${b.titleEn}`,
+      subtitle: b.titleZh,
+    }));
+
+    const lessons = [...basicLessons, ...advLessons].slice(0, 8);
 
     const acronyms = MILITARY_ACRONYMS.filter(
       (a) =>
@@ -118,7 +145,7 @@ export function SearchDialog({
         <div className="flex items-center gap-2.5">
           <Search className="h-5 w-5 text-gold-300" />
           <h1 id="search-dialog-title" className="text-base font-bold">
-            全域搜尋（Book 1–12 教材 / 單字 / 縮寫）
+            全域搜尋（Books 1–24 教材 / 單字 / 縮寫）
           </h1>
         </div>
         <form method="dialog">
@@ -151,12 +178,12 @@ export function SearchDialog({
               符合的課次與句型 ({results.lessons.length})
             </p>
             <div className="space-y-2">
-              {results.lessons.map(({ book, lesson }) => (
+              {results.lessons.map((item) => (
                 <button
-                  key={lesson.id}
+                  key={item.id}
                   type="button"
                   onClick={() => {
-                    onJumpToBook(book.id, lesson.lessonNumber);
+                    onJumpToBook(item.bookId, item.lessonNumber);
                     dialogRef.current?.close();
                   }}
                   className="surface-elevated flex w-full items-center justify-between rounded-lg p-3 text-left transition hover:border-gold-500 cursor-pointer"
@@ -164,10 +191,8 @@ export function SearchDialog({
                   <div className="flex items-start gap-2.5">
                     <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-navy)]" />
                     <div>
-                      <p className="text-sm font-bold text-[var(--text-primary)]">
-                        Book {book.id} · Lesson {lesson.lessonNumber} — {lesson.titleEn}
-                      </p>
-                      <p className="text-xs text-[var(--text-secondary)]">{lesson.titleZh}</p>
+                      <p className="text-sm font-bold text-[var(--text-primary)]">{item.title}</p>
+                      <p className="text-xs text-[var(--text-secondary)]">{item.subtitle}</p>
                     </div>
                   </div>
                 </button>

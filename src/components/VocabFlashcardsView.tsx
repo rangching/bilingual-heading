@@ -7,7 +7,7 @@ import {
   Search,
   Volume2,
 } from 'lucide-react';
-import { ALL_BOOKS, ALL_VOCAB } from '../data/books';
+import { ALL_ADVANCED_BOOKS, ALL_BOOKS, ALL_VOCAB } from '../data/books';
 import type {
   AppProgressState,
   SpeechRate,
@@ -159,12 +159,21 @@ export function VocabFlashcardsView({
             aria-label="依冊別篩選"
             className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
           >
-            <option value="all">全部冊別 (Books 1–12)</option>
-            {ALL_BOOKS.map((b) => (
-              <option key={b.id} value={b.id}>
-                Book {b.id} ({b.vocabulary.length} 詞)
-              </option>
-            ))}
+            <option value="all">全部冊別 (Books 1–24)</option>
+            <optgroup label="初級班（Books 1–12）">
+              {ALL_BOOKS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Book {b.id} ({b.vocabulary.length} 詞)
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="儲備班／精進班（Books 13–24）">
+              {ALL_ADVANCED_BOOKS.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Book {b.id} · {b.track === 'reserve' ? '儲備' : '精進'} ({b.vocabulary.length} 詞)
+                </option>
+              ))}
+            </optgroup>
           </select>
 
           <select

@@ -13,9 +13,11 @@ rules_version = '2';
 //
 // Collection: schoolConfig
 //   Document ID: public
-//   Fields:
+//   Fields (strict schema - exact 4 base keys OR exact 6 extended keys):
 //     - schoolName: string (required, 1..80 chars)
 //     - eclPassThreshold: number (required, 0..100)
+//     - reserveCutoff: number (optional pair with advancedCutoff, 0..100, <= advancedCutoff)
+//     - advancedCutoff: number (optional pair with reserveCutoff, 0..100)
 //     - cohorts: list<string> (required, 1..30 items, each string 1..40 chars checked on ends)
 //     - updatedAt: timestamp (required)
 //   Access: Public read (non-sensitive UI metadata); admin-only create/update; no delete.
@@ -27,19 +29,21 @@ rules_version = '2';
 //
 // Collection: studentProfiles
 //   Document ID: {uid} (must equal request.auth.uid)
-//   Fields (strict schema - exact 15 keys):
+//   Fields (strict schema - exact 17 keys):
 //     - ownerUid: string (required, immutable, == request.auth.uid)
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
 //     - completedLessons: list<string> (required, 0..48 items)
 //     - completedLessonsCount: int (required, 0..48)
-//     - masteredVocabCount: int (required, 0..500)
-//     - learningVocabCount: int (required, 0..500)
-//     - wrongQuestionIds: list<string> (required, 0..120 items)
+//     - masteredVocabCount: int (required, 0..600)
+//     - learningVocabCount: int (required, 0..600)
+//     - wrongQuestionIds: list<string> (required, 0..300 items)
 //     - totalExams: int (required, 0..5000)
 //     - latestEclEstimate: number | null (required, 0..100 if non-null)
 //     - bestEclEstimate: number | null (required, 0..100 if non-null)
+//     - placementScore: number | null (required, 0..100 if non-null)
+//     - assignedTrack: string | null (required, 'basic' | 'reserve' | 'advanced' if non-null)
 //     - skillStats: map (required, exact keys: grammar, tense, vocabulary, context;
 //                        each has exact keys: correct, total as numbers >= 0,
 //                        total <= 600000, correct <= total)
@@ -56,14 +60,14 @@ rules_version = '2';
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
 //     - mode: string (required, 1..80 chars)
-//     - totalQuestions: int (required, 1..120)
+//     - totalQuestions: int (required, 1..300)
 //     - correctCount: int (required, 0..totalQuestions)
 //     - eclEstimate: number (required, 0..100)
 //     - durationSec: number (required, 0..7200)
 //     - skillBreakdown: map (required, exact keys: grammar, tense, vocabulary, context;
 //                            each has exact keys: correct, total as numbers >= 0,
 //                            total <= totalQuestions, correct <= total)
-//     - wrongQuestionIds: list<string> (required, 0..120 items)
+//     - wrongQuestionIds: list<string> (required, 0..300 items)
 //     - submittedAt: string (required, 10..40 chars)
 //     - createdAt: timestamp (required, == request.time)
 //   Access: Owner or admin get/list (supports student ownerUid query and admin
@@ -132,9 +136,22 @@ service cloud.firestore {
       return value is int && value >= minVal && value <= maxVal;
     }
 
-    // Validate a nullable ECL estimate score (null or number in 0..100)
+    // Validate a nullable ECL / placement score (null or number in 0..100)
     function isNullableEclScore(value) {
       return value == null || isValidNumberRange(value, 0, 100);
+    }
+
+    // Validate a nullable 3-track placement assignment
+    function isNullableTrack(value) {
+      return value == null ||
+             (value is string && value in ['basic', 'reserve', 'advanced']);
+    }
+
+    // Validate optional pair of track cutoff thresholds (0..100, reserve <= advanced)
+    function hasValidTrackCutoffs(data) {
+      return isValidNumberRange(data.reserveCutoff, 0, 100) &&
+             isValidNumberRange(data.advancedCutoff, 0, 100) &&
+             data.reserveCutoff <= data.advancedCutoff;
     }
 
     // Validate a bounded list of non-empty string identifiers (checks boundary items)
@@ -171,7 +188,12 @@ service cloud.firestore {
     // ===============================================================
 
     function isValidSchoolPublicConfig(data) {
-      return hasExactFields(data, ['schoolName', 'eclPassThreshold', 'cohorts', 'updatedAt']) &&
+      let baseFields = ['schoolName', 'eclPassThreshold', 'cohorts', 'updatedAt'];
+      let extendedFields = ['schoolName', 'eclPassThreshold', 'reserveCutoff', 'advancedCutoff', 'cohorts', 'updatedAt'];
+      return (
+               hasExactFields(data, baseFields) ||
+               (hasExactFields(data, extendedFields) && hasValidTrackCutoffs(data))
+             ) &&
              isValidString(data.schoolName, 1, 80) &&
              isValidNumberRange(data.eclPassThreshold, 0, 100) &&
              data.cohorts is list &&
@@ -196,6 +218,8 @@ service cloud.firestore {
         'totalExams',
         'latestEclEstimate',
         'bestEclEstimate',
+        'placementScore',
+        'assignedTrack',
         'skillStats',
         'lastActiveAt',
         'updatedAt'
@@ -208,12 +232,14 @@ service cloud.firestore {
              isValidString(data.displayName, 1, 40) &&
              isValidStringIdList(data.completedLessons, 48, 64) &&
              isValidIntRange(data.completedLessonsCount, 0, 48) &&
-             isValidIntRange(data.masteredVocabCount, 0, 500) &&
-             isValidIntRange(data.learningVocabCount, 0, 500) &&
-             isValidStringIdList(data.wrongQuestionIds, 120, 64) &&
+             isValidIntRange(data.masteredVocabCount, 0, 600) &&
+             isValidIntRange(data.learningVocabCount, 0, 600) &&
+             isValidStringIdList(data.wrongQuestionIds, 300, 64) &&
              isValidIntRange(data.totalExams, 0, 5000) &&
              isNullableEclScore(data.latestEclEstimate) &&
              isNullableEclScore(data.bestEclEstimate) &&
+             isNullableEclScore(data.placementScore) &&
+             isNullableTrack(data.assignedTrack) &&
              isValidSkillMap(data.skillStats, 600000) &&
              isValidString(data.lastActiveAt, 10, 40) &&
              data.updatedAt == request.time;
@@ -241,12 +267,12 @@ service cloud.firestore {
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
              isValidString(data.mode, 1, 80) &&
-             isValidIntRange(data.totalQuestions, 1, 120) &&
+             isValidIntRange(data.totalQuestions, 1, 300) &&
              isValidIntRange(data.correctCount, 0, data.totalQuestions) &&
              isValidNumberRange(data.eclEstimate, 0, 100) &&
              isValidNumberRange(data.durationSec, 0, 7200) &&
              isValidSkillMap(data.skillBreakdown, data.totalQuestions) &&
-             isValidStringIdList(data.wrongQuestionIds, 120, 64) &&
+             isValidStringIdList(data.wrongQuestionIds, 300, 64) &&
              isValidString(data.submittedAt, 10, 40) &&
              data.createdAt == request.time;
     }

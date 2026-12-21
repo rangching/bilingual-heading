@@ -1,4 +1,8 @@
-export type LevelId = 1 | 2;
+export type LevelId = 1 | 2 | 3 | 4;
+
+export type TrackTier = 'basic' | 'reserve' | 'advanced';
+
+export type PlacementBreakdown = Record<TrackTier, { correct: number; total: number }>;
 
 export type VocabCategory =
   | 'Classroom & Study'
@@ -87,7 +91,7 @@ export interface Lesson {
 
 export interface Book {
   id: number;
-  level: LevelId;
+  level: 1 | 2;
   titleEn: string;
   titleZh: string;
   eclTarget: string;
@@ -99,6 +103,21 @@ export interface Book {
   lessons: [Lesson, Lesson, Lesson, Lesson];
   vocabulary: VocabItem[];
   dialogue: DialogueTurn[];
+  quizzes: QuizQuestion[];
+}
+
+export interface AdvancedBook {
+  id: number;
+  level: 3 | 4;
+  track: 'reserve' | 'advanced';
+  titleEn: string;
+  titleZh: string;
+  eclTarget: string;
+  primaryTense: string;
+  themeSummaryZh: string;
+  navyNoteZh: string;
+  patterns: SentencePattern[];
+  vocabulary: VocabItem[];
   quizzes: QuizQuestion[];
 }
 
@@ -184,4 +203,8 @@ export interface AppProgressState {
   examHistory: ExamAttempt[];
   lastBookId: number;
   lastLessonNumber: 1 | 2 | 3 | 4;
+  placementScore: number | null;
+  assignedTrack: TrackTier | null;
+  placementDate: string | null;
+  placementBreakdown: PlacementBreakdown | null;
 }

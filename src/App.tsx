@@ -27,14 +27,17 @@ import type {
   AppProgressState,
   AppView,
   ExamAttempt,
+  PlacementBreakdown,
   SpeechRate,
   SrsStatus,
+  TrackTier,
 } from './types/curriculum';
 import { stopSpeaking } from './utils/speech';
 import {
   DEFAULT_PROGRESS,
   loadProgress,
   recordExamResult,
+  savePlacementResult,
   saveProgress,
   toggleLessonDone,
   updateVocabSrs,
@@ -52,6 +55,7 @@ export function App() {
   const [exportOpen, setExportOpen] = useState(false);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [initialBookExamId, setInitialBookExamId] = useState<number | null>(null);
+  const [autoStartPlacement, setAutoStartPlacement] = useState(false);
   const [studentIdentity, setStudentIdentity] = useState<StudentIdentity | null>(() =>
     loadStudentIdentity()
   );
@@ -140,9 +144,24 @@ export function App() {
     }
   };
 
+  const handleCompletePlacement = (
+    score: number,
+    track: TrackTier,
+    breakdown: PlacementBreakdown
+  ) => {
+    setProgress((prev) => savePlacementResult(prev, score, track, breakdown));
+  };
+
   const handleStartBookExam = (bookId: number) => {
     stopSpeaking();
     setInitialBookExamId(bookId);
+    setActiveView('exam');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartPlacement = () => {
+    stopSpeaking();
+    setAutoStartPlacement(true);
     setActiveView('exam');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -177,9 +196,11 @@ export function App() {
             progress={progress}
             immersionMode={immersionMode}
             studentIdentity={studentIdentity}
+            schoolConfig={schoolConfig}
             syncStatus={syncStatus}
             onOpenCheckIn={() => setCheckInOpen(true)}
             onOpenBook={handleOpenBook}
+            onStartPlacement={handleStartPlacement}
             onNavigate={handleSelectView}
           />
         )}
@@ -223,10 +244,14 @@ export function App() {
         {activeView === 'exam' && (
           <ExamCenterView
             progress={progress}
+            schoolConfig={schoolConfig}
             immersionMode={immersionMode}
             speechRate={speechRate}
             initialBookExamId={initialBookExamId}
+            autoStartPlacement={autoStartPlacement}
             onClearInitialBookExam={() => setInitialBookExamId(null)}
+            onClearAutoPlacement={() => setAutoStartPlacement(false)}
+            onCompletePlacement={handleCompletePlacement}
             onSubmitExam={handleSubmitExam}
           />
         )}
@@ -249,10 +274,10 @@ export function App() {
 
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
         <p className="font-semibold text-[var(--text-secondary)]">
-          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–12)
+          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–24)
         </p>
         <p className="mt-1">
-          本教材架構依 Lackland AFB DLIELC ALC 2nd Edition 課綱編纂，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
+          涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–24）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
         </p>
       </footer>
 

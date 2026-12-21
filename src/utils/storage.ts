@@ -1,4 +1,10 @@
-import type { AppProgressState, ExamAttempt, SrsStatus } from '../types/curriculum';
+import type {
+  AppProgressState,
+  ExamAttempt,
+  PlacementBreakdown,
+  SrsStatus,
+  TrackTier,
+} from '../types/curriculum';
 
 const STORAGE_KEY = 'rocna-alc-progress-v1';
 
@@ -9,7 +15,15 @@ export const DEFAULT_PROGRESS: AppProgressState = {
   examHistory: [],
   lastBookId: 1,
   lastLessonNumber: 1,
+  placementScore: null,
+  assignedTrack: null,
+  placementDate: null,
+  placementBreakdown: null,
 };
+
+function isTrackTier(val: unknown): val is TrackTier {
+  return val === 'basic' || val === 'reserve' || val === 'advanced';
+}
 
 export function loadProgress(): AppProgressState {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
@@ -19,7 +33,8 @@ export function loadProgress(): AppProgressState {
     const parsed = JSON.parse(raw) as Partial<AppProgressState>;
     return {
       completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
-      vocabProgress: parsed.vocabProgress && typeof parsed.vocabProgress === 'object' ? parsed.vocabProgress : {},
+      vocabProgress:
+        parsed.vocabProgress && typeof parsed.vocabProgress === 'object' ? parsed.vocabProgress : {},
       wrongQuestionIds: Array.isArray(parsed.wrongQuestionIds) ? parsed.wrongQuestionIds : [],
       examHistory: Array.isArray(parsed.examHistory) ? parsed.examHistory : [],
       lastBookId: typeof parsed.lastBookId === 'number' ? parsed.lastBookId : 1,
@@ -30,6 +45,14 @@ export function loadProgress(): AppProgressState {
         parsed.lastLessonNumber === 4
           ? parsed.lastLessonNumber
           : 1,
+      placementScore:
+        typeof parsed.placementScore === 'number' ? parsed.placementScore : null,
+      assignedTrack: isTrackTier(parsed.assignedTrack) ? parsed.assignedTrack : null,
+      placementDate: typeof parsed.placementDate === 'string' ? parsed.placementDate : null,
+      placementBreakdown:
+        parsed.placementBreakdown && typeof parsed.placementBreakdown === 'object'
+          ? parsed.placementBreakdown
+          : null,
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -94,5 +117,20 @@ export function recordExamResult(
     ...state,
     wrongQuestionIds: Array.from(wrongSet),
     examHistory: [attempt, ...state.examHistory].slice(0, 30),
+  };
+}
+
+export function savePlacementResult(
+  state: AppProgressState,
+  score: number,
+  track: TrackTier,
+  breakdown: PlacementBreakdown
+): AppProgressState {
+  return {
+    ...state,
+    placementScore: score,
+    assignedTrack: track,
+    placementDate: new Date().toISOString(),
+    placementBreakdown: breakdown,
   };
 }

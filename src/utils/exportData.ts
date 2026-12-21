@@ -128,10 +128,14 @@ export function exportSchoolRosterCsv(
   threshold: number,
   cohortLabel = 'all'
 ): void {
+  const trackLabel = (t: StudentProfileRecord['assignedTrack']) =>
+    t === 'advanced' ? '精進班' : t === 'reserve' ? '儲備班' : t === 'basic' ? '初級班' : '未分級';
   const header = [
-    '年班/隊別',
+    '班隊',
     '學號',
     '姓名',
+    '分級班別',
+    '前測分數',
     '已修課數(滿48)',
     '修課完成率(%)',
     '精通單字數',
@@ -152,6 +156,8 @@ export function exportSchoolRosterCsv(
       p.classCohort,
       p.studentId,
       p.displayName,
+      trackLabel(p.assignedTrack),
+      p.placementScore ?? '',
       p.completedLessonsCount,
       Math.round((p.completedLessonsCount / 48) * 100),
       p.masteredVocabCount,

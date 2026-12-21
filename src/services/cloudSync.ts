@@ -128,12 +128,14 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
     displayName: identity.displayName.trim().slice(0, 40),
     completedLessons: progress.completedLessons.slice(0, 48),
     completedLessonsCount: Math.min(48, progress.completedLessons.length),
-    masteredVocabCount: Math.min(500, masteredVocabCount),
-    learningVocabCount: Math.min(500, learningVocabCount),
-    wrongQuestionIds: progress.wrongQuestionIds.slice(0, 120),
+    masteredVocabCount: Math.min(600, masteredVocabCount),
+    learningVocabCount: Math.min(600, learningVocabCount),
+    wrongQuestionIds: progress.wrongQuestionIds.slice(0, 300),
     totalExams: Math.min(5000, progress.examHistory.length),
     latestEclEstimate,
     bestEclEstimate,
+    placementScore: progress.placementScore ?? null,
+    assignedTrack: progress.assignedTrack ?? null,
     skillStats: computeSkillStatsFromHistory(progress.examHistory),
     lastActiveAt: new Date().toISOString(),
   };
@@ -153,6 +155,14 @@ export async function fetchPublicSchoolConfig(): Promise<SchoolPublicConfig> {
           typeof data.eclPassThreshold === 'number'
             ? data.eclPassThreshold
             : DEFAULT_SCHOOL_CONFIG.eclPassThreshold,
+        reserveCutoff:
+          typeof data.reserveCutoff === 'number'
+            ? data.reserveCutoff
+            : DEFAULT_SCHOOL_CONFIG.reserveCutoff,
+        advancedCutoff:
+          typeof data.advancedCutoff === 'number'
+            ? data.advancedCutoff
+            : DEFAULT_SCHOOL_CONFIG.advancedCutoff,
         cohorts:
           Array.isArray(data.cohorts) && data.cohorts.length > 0
             ? data.cohorts
@@ -281,12 +291,12 @@ export async function submitExamToCloud(
       studentId: identity.studentId.trim().slice(0, 30),
       displayName: identity.displayName.trim().slice(0, 40),
       mode: attempt.mode.slice(0, 80),
-      totalQuestions: Math.max(1, Math.min(120, Math.round(attempt.totalQuestions))),
+      totalQuestions: Math.max(1, Math.min(300, Math.round(attempt.totalQuestions))),
       correctCount: Math.max(0, Math.min(attempt.totalQuestions, Math.round(attempt.correctCount))),
       eclEstimate: Math.max(0, Math.min(100, attempt.eclEstimate)),
       durationSec: Math.max(0, Math.min(7200, Math.round(attempt.durationSec))),
       skillBreakdown: attempt.skillBreakdown,
-      wrongQuestionIds: wrongQuestionIds.slice(0, 120),
+      wrongQuestionIds: wrongQuestionIds.slice(0, 300),
       submittedAt: attempt.timestamp,
       createdAt: serverTimestamp(),
     });
@@ -347,6 +357,8 @@ export function getDemoMergedAnalytics(
       totalExams: built.totalExams,
       latestEclEstimate: built.latestEclEstimate,
       bestEclEstimate: built.bestEclEstimate,
+      placementScore: built.placementScore,
+      assignedTrack: built.assignedTrack,
       skillStats: built.skillStats,
       lastActiveAt: built.lastActiveAt,
       source: 'local',
@@ -390,6 +402,14 @@ export async function fetchSchoolAnalyticsData(): Promise<{
         typeof data.latestEclEstimate === 'number' ? data.latestEclEstimate : null,
       bestEclEstimate:
         typeof data.bestEclEstimate === 'number' ? data.bestEclEstimate : null,
+      placementScore:
+        typeof data.placementScore === 'number' ? data.placementScore : null,
+      assignedTrack:
+        data.assignedTrack === 'basic' ||
+        data.assignedTrack === 'reserve' ||
+        data.assignedTrack === 'advanced'
+          ? data.assignedTrack
+          : null,
       skillStats: data.skillStats || emptySkillStats(),
       lastActiveAt: data.lastActiveAt || new Date(0).toISOString(),
       source: 'cloud',
@@ -436,9 +456,17 @@ export async function updateSchoolConfig(publicCfg: SchoolPublicConfig): Promise
     return;
   }
 
+  const reserveCutoff = Math.max(0, Math.min(100, Math.round(publicCfg.reserveCutoff)));
+  const advancedCutoff = Math.max(
+    reserveCutoff,
+    Math.min(100, Math.round(publicCfg.advancedCutoff))
+  );
+
   await setDoc(doc(db, 'schoolConfig', 'public'), {
     schoolName: publicCfg.schoolName.trim().slice(0, 80),
     eclPassThreshold: Math.max(0, Math.min(100, Math.round(publicCfg.eclPassThreshold))),
+    reserveCutoff,
+    advancedCutoff,
     cohorts: publicCfg.cohorts.map((c) => c.trim()).filter(Boolean).slice(0, 30),
     updatedAt: serverTimestamp(),
   });

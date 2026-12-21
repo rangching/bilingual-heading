@@ -5,27 +5,51 @@ import {
   Clock,
   GraduationCap,
   Play,
+  Rocket,
   RotateCcw,
+  Sparkles,
+  Star,
   Target,
   Volume2,
   XCircle,
 } from 'lucide-react';
-import { ALL_BOOKS, ALL_QUIZZES } from '../data/books';
+import {
+  ALL_ADVANCED_BOOKS,
+  ALL_BOOKS,
+  ALL_QUIZZES,
+  LEVEL_III_BOOKS,
+  LEVEL_IV_BOOKS,
+  TRACK_META,
+  TRACK_QUIZZES,
+  buildPlacementExam,
+  getQuestionTrack,
+} from '../data/books';
+import type { SchoolPublicConfig } from '../types/analytics';
 import type {
   AppProgressState,
   ExamAttempt,
+  PlacementBreakdown,
   QuizQuestion,
   QuizSkill,
   SpeechRate,
+  TrackTier,
 } from '../types/curriculum';
 import { speakText } from '../utils/speech';
 
 interface ExamCenterViewProps {
   progress: AppProgressState;
+  schoolConfig: SchoolPublicConfig;
   immersionMode: boolean;
   speechRate: SpeechRate;
   initialBookExamId?: number | null;
+  autoStartPlacement?: boolean;
   onClearInitialBookExam: () => void;
+  onClearAutoPlacement: () => void;
+  onCompletePlacement: (
+    score: number,
+    track: TrackTier,
+    breakdown: PlacementBreakdown
+  ) => void;
   onSubmitExam: (
     attempt: ExamAttempt,
     newWrongIds: string[],
@@ -51,49 +75,82 @@ function shuffle<T>(items: T[]): T[] {
 
 export function ExamCenterView({
   progress,
+  schoolConfig,
   immersionMode,
   speechRate,
   initialBookExamId,
+  autoStartPlacement,
   onClearInitialBookExam,
+  onClearAutoPlacement,
+  onCompletePlacement,
   onSubmitExam,
 }: ExamCenterViewProps) {
   const [stage, setStage] = useState<'lobby' | 'taking' | 'result'>('lobby');
   const [examTitle, setExamTitle] = useState('');
+  const [isPlacementRun, setIsPlacementRun] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [currentIdx, setCurrentIdx] = useState(0);
   const [secondsLeft, setSecondsLeft] = useState(600);
   const [totalSeconds, setTotalSeconds] = useState(600);
-  const [selectedBookId, setSelectedBookId] = useState<number>(1);
+  const [selectedBasicBook, setSelectedBasicBook] = useState<number>(1);
+  const [selectedReserveBook, setSelectedReserveBook] = useState<number>(13);
+  const [selectedAdvBook, setSelectedAdvBook] = useState<number>(19);
   const [lastAttempt, setLastAttempt] = useState<ExamAttempt | null>(null);
+  const [lastPlacement, setLastPlacement] = useState<{
+    score: number;
+    track: TrackTier;
+    breakdown: PlacementBreakdown;
+  } | null>(null);
   const [wrongOnly, setWrongOnly] = useState(false);
 
   const startExam = (
     title: string,
     pool: QuizQuestion[],
-    limitMinutes: number
+    limitMinutes: number,
+    placement = false
   ) => {
     if (!pool.length) return;
     setExamTitle(title);
+    setIsPlacementRun(placement);
     setQuestions(pool);
     setAnswers({});
     setCurrentIdx(0);
     setTotalSeconds(limitMinutes * 60);
     setSecondsLeft(limitMinutes * 60);
     setWrongOnly(false);
+    setLastPlacement(null);
     setStage('taking');
   };
 
+  const launchPlacementTest = () => {
+    startExam('ALCPT 24 題跨級分級前測', buildPlacementExam(), 18, true);
+  };
+
+  useEffect(() => {
+    if (autoStartPlacement) {
+      launchPlacementTest();
+      onClearAutoPlacement();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStartPlacement]);
+
   useEffect(() => {
     if (initialBookExamId) {
-      const book = ALL_BOOKS.find((b) => b.id === initialBookExamId);
-      if (book) {
-        setSelectedBookId(book.id);
-        startExam(`Book ${book.id} 單冊隨堂測驗`, book.quizzes, 8);
+      const basic = ALL_BOOKS.find((b) => b.id === initialBookExamId);
+      const adv = ALL_ADVANCED_BOOKS.find((b) => b.id === initialBookExamId);
+      if (basic) {
+        setSelectedBasicBook(basic.id);
+        startExam(`Book ${basic.id} 單冊測驗`, basic.quizzes, 8);
+      } else if (adv) {
+        if (adv.track === 'reserve') setSelectedReserveBook(adv.id);
+        else setSelectedAdvBook(adv.id);
+        startExam(`Book ${adv.id} 高階單冊測驗`, adv.quizzes, 12);
       }
       onClearInitialBookExam();
     }
-  }, [initialBookExamId, onClearInitialBookExam]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialBookExamId]);
 
   const finishExam = () => {
     const skillBreakdown: Record<QuizSkill, { correct: number; total: number }> = {
@@ -103,16 +160,26 @@ export function ExamCenterView({
       context: { correct: 0, total: 0 },
     };
 
+    const tierBreakdown: PlacementBreakdown = {
+      basic: { correct: 0, total: 0 },
+      reserve: { correct: 0, total: 0 },
+      advanced: { correct: 0, total: 0 },
+    };
+
     let correctCount = 0;
     const newWrongIds: string[] = [];
     const correctedIds: string[] = [];
 
     for (const q of questions) {
       skillBreakdown[q.skill].total += 1;
+      const tier = getQuestionTrack(q.bookId);
+      tierBreakdown[tier].total += 1;
+
       const picked = answers[q.id];
       if (picked === q.correctIndex) {
         correctCount += 1;
         skillBreakdown[q.skill].correct += 1;
+        tierBreakdown[tier].correct += 1;
         correctedIds.push(q.id);
       } else {
         newWrongIds.push(q.id);
@@ -132,6 +199,18 @@ export function ExamCenterView({
     };
 
     setLastAttempt(attempt);
+
+    if (isPlacementRun) {
+      const assigned: TrackTier =
+        eclEstimate >= schoolConfig.advancedCutoff
+          ? 'advanced'
+          : eclEstimate >= schoolConfig.reserveCutoff
+          ? 'reserve'
+          : 'basic';
+      setLastPlacement({ score: eclEstimate, track: assigned, breakdown: tierBreakdown });
+      onCompletePlacement(eclEstimate, assigned, tierBreakdown);
+    }
+
     onSubmitExam(attempt, newWrongIds, correctedIds);
     setStage('result');
   };
@@ -155,171 +234,318 @@ export function ExamCenterView({
     return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
   };
 
+  const renderTrackBadge = (track: TrackTier) => {
+    const assigned = progress.assignedTrack;
+    if (!assigned) return null;
+    if (assigned === track) {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-gold-400 px-2.5 py-0.5 text-[10px] font-extrabold text-navy-950">
+          <Star className="h-3 w-3 fill-current" />
+          你的推薦專屬題庫
+        </span>
+      );
+    }
+    if (TRACK_META[track].order > TRACK_META[assigned].order) {
+      return (
+        <span className="badge-gold inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+          <Rocket className="h-3 w-3" />
+          向上跨級挑戰
+        </span>
+      );
+    }
+    return (
+      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+        基礎複習區
+      </span>
+    );
+  };
+
   if (stage === 'lobby') {
     const wrongPool = ALL_QUIZZES.filter((q) =>
       progress.wrongQuestionIds.includes(q.id)
     );
+    const assignedMeta = progress.assignedTrack ? TRACK_META[progress.assignedTrack] : null;
 
     return (
       <div className="space-y-6">
-        <section className="rounded-2xl border border-gold-500/40 bg-gradient-to-br from-[#0a1e3d] to-[#163a6e] p-6 text-white shadow-lg">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-3 py-0.5 text-xs font-semibold text-gold-300">
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span>ALCPT / ECL Simulation Center</span>
+        {/* Placement Test Hero */}
+        <section className="rounded-2xl border border-gold-500/50 bg-gradient-to-br from-[#061327] via-[#0a1e3d] to-[#163a6e] p-6 text-white shadow-xl">
+          <div className="flex flex-wrap items-center justify-between gap-5">
+            <div className="max-w-2xl space-y-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-gold-400/20 px-3 py-0.5 text-xs font-semibold text-gold-300 ring-1 ring-gold-400/40">
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>ALCPT 三班分級前測 · 初級 / 儲備 / 精進</span>
               </div>
               <h1 className="text-2xl font-extrabold sm:text-3xl">
-                模擬測驗與弱項診斷中心
+                分級測驗與三班專屬題庫（{ALL_QUIZZES.length} 題）
               </h1>
               {!immersionMode && (
-                <p className="text-sm text-slate-200">
-                  題庫收錄 12 冊共 <strong>{ALL_QUIZZES.length} 題</strong>標準選擇題。支援題幹美式語音朗讀、自動收錄錯題本與四維度弱項分析。
+                <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">
+                  先完成 <strong>24 題跨級前測</strong>（初級 8 題＋儲備 8 題＋精進 8 題，限時 18 分鐘），系統即自動對應專屬班別題庫，並開放向上跨級挑戰。
+                  門檻：&lt;{schoolConfig.reserveCutoff} 初級班｜{schoolConfig.reserveCutoff}–{schoolConfig.advancedCutoff - 1} 儲備班｜≥{schoolConfig.advancedCutoff} 精進班
                 </p>
               )}
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={launchPlacementTest}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gold-400 px-5 py-2.5 text-sm font-extrabold text-navy-950 shadow-md hover:bg-gold-300 cursor-pointer"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>
+                    {assignedMeta ? '重新進行 24 題前測升級' : '開始 24 題跨級分級前測'}
+                  </span>
+                </button>
+                <span className="text-xs text-slate-300">
+                  錯題本待複習：<strong className="text-gold-300">{wrongPool.length}</strong> 題
+                </span>
+              </div>
             </div>
-            <div className="rounded-xl border border-gold-300/35 bg-black/25 px-5 py-3 text-center">
-              <p className="font-mono text-xs text-gold-300">錯題本待複習</p>
-              <p className="font-mono text-3xl font-extrabold">{wrongPool.length}</p>
-            </div>
+
+            {assignedMeta && progress.placementBreakdown ? (
+              <div className="min-w-[230px] rounded-2xl border border-gold-300/35 bg-black/30 p-4 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-gold-300">目前分級</span>
+                  <span className="rounded-md bg-gold-400 px-2 py-0.5 text-xs font-extrabold text-navy-950">
+                    {assignedMeta.labelZh}
+                  </span>
+                </div>
+                <p className="font-mono text-2xl font-extrabold">
+                  {progress.placementScore} <span className="text-xs font-normal text-slate-300">分</span>
+                </p>
+                <div className="space-y-1 text-[11px]">
+                  {(['basic', 'reserve', 'advanced'] as const).map((tier) => {
+                    const b = progress.placementBreakdown![tier];
+                    const p = b.total ? Math.round((b.correct / b.total) * 100) : 0;
+                    return (
+                      <div key={tier} className="space-y-0.5">
+                        <div className="flex justify-between text-slate-200">
+                          <span>{TRACK_META[tier].labelZh}</span>
+                          <span className="font-mono">
+                            {b.correct}/{b.total} ({p}%)
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                          <div className="h-full rounded-full bg-gold-400" style={{ width: `${p}%` }} />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-gold-300/35 bg-black/25 px-6 py-4 text-center">
+                <p className="font-mono text-xs text-gold-300">分級狀態</p>
+                <p className="mt-1 text-xl font-extrabold">尚未分級</p>
+                <p className="mt-0.5 text-[11px] text-slate-300">建議先測 24 題定位程度</p>
+              </div>
+            )}
           </div>
         </section>
 
-        {/* 5 Exam Modes */}
-        <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {/* Mode 1: Single Book */}
-          <div className="surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="space-y-2">
-              <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                10 題 · 限時 8 分鐘
-              </span>
-              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                指定單冊測驗
+        {/* Three Track Exclusive Question Banks */}
+        <section className="grid gap-4 lg:grid-cols-3">
+          {/* Basic Track */}
+          <article
+            className={`surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4 ${
+              progress.assignedTrack === 'basic' ? 'ring-2 ring-gold-400' : ''
+            }`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                  Books 1–12 · 120 題
+                </span>
+                {renderTrackBadge('basic')}
+              </div>
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                初級班專屬題庫
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                針對剛讀完的冊別快速檢核句型、時態與單字掌握度。
+                {TRACK_META.basic.descriptionZh}
               </p>
               <select
-                value={selectedBookId}
-                onChange={(e) => setSelectedBookId(Number(e.target.value))}
-                aria-label="選擇測驗冊別"
+                value={selectedBasicBook}
+                onChange={(e) => setSelectedBasicBook(Number(e.target.value))}
+                aria-label="選擇初級班冊別"
                 className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 {ALL_BOOKS.map((b) => (
                   <option key={b.id} value={b.id}>
-                    Book {b.id} — {b.titleZh}
+                    Book {b.id} — {b.titleZh} (10題)
                   </option>
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                const target = ALL_BOOKS.find((b) => b.id === selectedBookId) ?? ALL_BOOKS[0];
-                startExam(`Book ${target.id} 單冊測驗`, target.quizzes, 8);
-              }}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>開始測驗</span>
-            </button>
-          </div>
-
-          {/* Mode 2: Level I */}
-          <div className="surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="space-y-2">
-              <span className="badge-gold rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                20 題 · 限時 15 分鐘
-              </span>
-              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Level I 綜合模擬（Books 1–6）
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                隨機抽測前 6 冊基礎句型、現在／過去／未來時態與基礎軍語。
-              </p>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const t = ALL_BOOKS.find((b) => b.id === selectedBasicBook) ?? ALL_BOOKS[0];
+                  startExam(`初級班 Book ${t.id} 測驗`, t.quizzes, 8);
+                }}
+                className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              >
+                單冊 10 題
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  startExam('初級班綜合模擬 (B1–B12)', shuffle(TRACK_QUIZZES.basic).slice(0, 20), 15)
+                }
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>綜合 20 題</span>
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() =>
-                startExam(
-                  'Level I 綜合模擬 (B1–B6)',
-                  shuffle(ALL_QUIZZES.filter((q) => q.bookId <= 6)).slice(0, 20),
-                  15
-                )
-              }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>啟動 Level I 模擬考</span>
-            </button>
-          </div>
+          </article>
 
-          {/* Mode 3: Level II */}
-          <div className="surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="space-y-2">
-              <span className="badge-gold rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                20 題 · 限時 15 分鐘
-              </span>
-              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                Level II 綜合模擬（Books 7–12）
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                高強度涵蓋比較級、過去進行式、現在完成式、關係子句與條件句。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                startExam(
-                  'Level II 綜合模擬 (B7–B12)',
-                  shuffle(ALL_QUIZZES.filter((q) => q.bookId >= 7)).slice(0, 20),
-                  15
-                )
-              }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              <span>啟動 Level II 模擬考</span>
-            </button>
-          </div>
-
-          {/* Mode 4: Full Mock */}
-          <div className="surface-card flex flex-col justify-between rounded-2xl border-2 border-gold-500/50 p-5 shadow-sm space-y-4 md:col-span-2 lg:col-span-2">
-            <div className="space-y-2">
-              <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[10px] font-extrabold text-navy-950">
-                30 題 · 限時 22 分鐘 · 推薦實戰
-              </span>
+          {/* Reserve Track */}
+          <article
+            className={`surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4 ${
+              progress.assignedTrack === 'reserve' ? 'ring-2 ring-gold-400' : ''
+            }`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="badge-gold rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                  Books 13–18 · 90 題
+                </span>
+                {renderTrackBadge('reserve')}
+              </div>
               <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                ECL / ALCPT 全範圍計時衝刺考（Books 1–12）
+                儲備班專屬題庫（Level III）
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                模擬真實赴美受訓分班考節奏，跨 12 冊隨機抽樣 30 題，完賽即刻產生預估 ECL 成績與四維度弱項分析。
+                {TRACK_META.reserve.descriptionZh}
+              </p>
+              <select
+                value={selectedReserveBook}
+                onChange={(e) => setSelectedReserveBook(Number(e.target.value))}
+                aria-label="選擇儲備班冊別"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+              >
+                {LEVEL_III_BOOKS.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    Book {b.id} — {b.titleZh} (15題)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const t = LEVEL_III_BOOKS.find((b) => b.id === selectedReserveBook) ?? LEVEL_III_BOOKS[0];
+                  startExam(`儲備班 Book ${t.id} 測驗`, t.quizzes, 12);
+                }}
+                className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              >
+                單冊 15 題
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  startExam('儲備班綜合模擬 (B13–B18)', shuffle(TRACK_QUIZZES.reserve).slice(0, 20), 15)
+                }
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>綜合 20 題</span>
+              </button>
+            </div>
+          </article>
+
+          {/* Advanced Track */}
+          <article
+            className={`surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4 ${
+              progress.assignedTrack === 'advanced' ? 'ring-2 ring-gold-400' : ''
+            }`}
+          >
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-[10px] font-bold text-gold-300">
+                  Books 19–24 · 90 題
+                </span>
+                {renderTrackBadge('advanced')}
+              </div>
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                精進班專屬題庫（Level IV）
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                {TRACK_META.advanced.descriptionZh}
+              </p>
+              <select
+                value={selectedAdvBook}
+                onChange={(e) => setSelectedAdvBook(Number(e.target.value))}
+                aria-label="選擇精進班冊別"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+              >
+                {LEVEL_IV_BOOKS.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    Book {b.id} — {b.titleZh} (15題)
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const t = LEVEL_IV_BOOKS.find((b) => b.id === selectedAdvBook) ?? LEVEL_IV_BOOKS[0];
+                  startExam(`精進班 Book ${t.id} 測驗`, t.quizzes, 12);
+                }}
+                className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              >
+                單冊 15 題
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  startExam('精進班高階模擬 (B19–B24)', shuffle(TRACK_QUIZZES.advanced).slice(0, 20), 16)
+                }
+                className="inline-flex items-center justify-center gap-1 rounded-xl bg-gold-400 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" />
+                <span>高階 20 題</span>
+              </button>
+            </div>
+          </article>
+        </section>
+
+        {/* Cross-Level Sprint & Wrong Book */}
+        <section className="grid gap-4 md:grid-cols-3">
+          <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-gold-500/40 p-5 md:col-span-2">
+            <div className="space-y-1">
+              <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[10px] font-extrabold text-navy-950">
+                30 題 · 限時 22 分鐘 · Books 1–24 全跨級
+              </span>
+              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
+                全範圍跨級 ECL / ALCPT 衝刺模擬考
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                從 300 題全題庫中平均抽樣初級、儲備與精進題目，模擬正式赴美前高強度評量。
               </p>
             </div>
             <button
               type="button"
               onClick={() =>
-                startExam('Book 1–12 全範圍計時衝刺考', shuffle(ALL_QUIZZES).slice(0, 30), 22)
+                startExam('Books 1–24 全範圍衝刺模擬考', shuffle(ALL_QUIZZES).slice(0, 30), 22)
               }
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-400 py-2.5 text-sm font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer sm:w-auto sm:px-6"
+              className="inline-flex items-center gap-2 rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               <Award className="h-4 w-4" />
-              <span>開始 30 題全真模擬</span>
+              <span>啟動 30 題衝刺考</span>
             </button>
           </div>
 
-          {/* Mode 5: Wrong Book */}
-          <div className="surface-card flex flex-col justify-between rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="space-y-2">
+          <div className="surface-card flex flex-col justify-between rounded-2xl p-5 space-y-3">
+            <div className="space-y-1">
               <span className="badge-danger rounded px-2 py-0.5 font-mono text-[10px] font-bold">
-                錯題本專攻 · {wrongPool.length} 題
+                錯題消滅 · {wrongPool.length} 題
               </span>
-              <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-                錯題消滅複習
-              </h2>
-              <p className="text-xs text-[var(--text-secondary)]">
-                重測歷次答錯的題目，答對後系統將自動將該題移出錯題本。
-              </p>
+              <h2 className="text-base font-extrabold text-[var(--text-primary)]">錯題本專攻複習</h2>
             </div>
             <button
               type="button"
@@ -365,10 +591,10 @@ export function ExamCenterView({
 
   if (stage === 'taking' && questions[currentIdx]) {
     const q = questions[currentIdx];
+    const qTrack = getQuestionTrack(q.bookId);
     const answeredCount = Object.keys(answers).length;
     return (
       <div className="mx-auto max-w-3xl space-y-5">
-        {/* Top Bar */}
         <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
           <div>
             <p className="text-xs font-bold text-[var(--accent-gold)]">{examTitle}</p>
@@ -395,17 +621,19 @@ export function ExamCenterView({
           </div>
         </div>
 
-        {/* Question Card */}
         <article className="surface-card rounded-2xl p-6 shadow-md space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                   {q.skill}
                 </span>
+                <span className="badge-gold rounded px-2 py-0.5 text-[10px] font-bold">
+                  {TRACK_META[qTrack].labelZh}
+                </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">Book {q.bookId}</span>
               </div>
-              <h2 className="text-lg font-bold leading-relaxed text-[var(--text-primary)] sm:text-xl">
+              <h2 className="text-base font-bold leading-relaxed text-[var(--text-primary)] sm:text-lg">
                 {q.stemEn}
               </h2>
             </div>
@@ -472,13 +700,12 @@ export function ExamCenterView({
                 onClick={finishExam}
                 className="rounded-lg bg-gold-400 px-5 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
               >
-                完成並查看 ECL 報告
+                完成並查看結果
               </button>
             )}
           </div>
         </article>
 
-        {/* Jump Grid */}
         <div className="surface-card rounded-xl p-4">
           <p className="mb-2 text-[11px] font-bold text-[var(--text-muted)]">題號快速跳轉</p>
           <div className="flex flex-wrap gap-1.5">
@@ -538,6 +765,66 @@ export function ExamCenterView({
 
     return (
       <div className="space-y-6">
+        {lastPlacement && (
+          <section className="rounded-2xl border-2 border-gold-400 bg-gradient-to-r from-[#061327] via-[#0d2852] to-[#1a437d] p-6 text-white shadow-xl">
+            <div className="flex flex-wrap items-center justify-between gap-5">
+              <div className="space-y-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-400 px-3 py-0.5 text-xs font-extrabold text-navy-950">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  分級前測結果公布
+                </span>
+                <h2 className="text-2xl font-extrabold sm:text-3xl">
+                  建議分班：<span className="text-gold-300">{TRACK_META[lastPlacement.track].labelZh}</span>
+                </h2>
+                <p className="text-xs text-slate-200 sm:text-sm">
+                  對應題庫：{TRACK_META[lastPlacement.track].bookRange} — {TRACK_META[lastPlacement.track].descriptionZh}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startExam(
+                        `${TRACK_META[lastPlacement.track].labelZh}專屬練習`,
+                        shuffle(TRACK_QUIZZES[lastPlacement.track]).slice(0, 20),
+                        15
+                      )
+                    }
+                    className="rounded-xl bg-gold-400 px-4 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+                  >
+                    立即開始{TRACK_META[lastPlacement.track].labelZh}專屬題庫 →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setStage('lobby')}
+                    className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold hover:bg-white/20 cursor-pointer"
+                  >
+                    返回三班題庫大廳
+                  </button>
+                </div>
+              </div>
+              <div className="min-w-[230px] rounded-xl border border-gold-300/35 bg-black/30 p-4 space-y-2 text-xs">
+                {(['basic', 'reserve', 'advanced'] as const).map((tier) => {
+                  const b = lastPlacement.breakdown[tier];
+                  const p = b.total ? Math.round((b.correct / b.total) * 100) : 0;
+                  return (
+                    <div key={tier} className="space-y-0.5">
+                      <div className="flex justify-between">
+                        <span>{TRACK_META[tier].labelZh}題段</span>
+                        <span className="font-mono font-bold text-gold-300">
+                          {b.correct}/{b.total} ({p}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                        <div className="h-full rounded-full bg-gold-400" style={{ width: `${p}%` }} />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="rounded-2xl border border-gold-500/40 bg-gradient-to-br from-[#0a1e3d] to-[#163a6e] p-6 text-white shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="space-y-2">
@@ -570,7 +857,6 @@ export function ExamCenterView({
               </div>
             </div>
 
-            {/* 4-Dimension SVG Radar Chart */}
             <div className="flex flex-wrap items-center justify-center gap-5 rounded-2xl border border-gold-300/30 bg-black/25 p-4">
               <svg viewBox="0 0 270 210" className="h-44 w-56 shrink-0" role="img" aria-label="四維度弱項分析雷達圖">
                 {[0.25, 0.5, 0.75, 1].map((scale) => (
@@ -611,17 +897,17 @@ export function ExamCenterView({
               <div className="space-y-2 text-xs min-w-[140px]">
                 {skills.map((sk) => {
                   const b = lastAttempt.skillBreakdown[sk];
-                  const pct = b.total ? Math.round((b.correct / b.total) * 100) : 0;
+                  const p = b.total ? Math.round((b.correct / b.total) * 100) : 0;
                   return (
                     <div key={sk}>
                       <div className="flex justify-between">
                         <span className="text-slate-200">{SKILL_LABELS[sk].split(' ')[0]}</span>
                         <span className="font-mono font-bold text-gold-300">
-                          {b.correct}/{b.total} ({pct}%)
+                          {b.correct}/{b.total} ({p}%)
                         </span>
                       </div>
                       <div className="mt-0.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-                        <div className="h-full rounded-full bg-gold-400" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-gold-400" style={{ width: `${p}%` }} />
                       </div>
                     </div>
                   );
@@ -631,7 +917,6 @@ export function ExamCenterView({
           </div>
         </section>
 
-        {/* Detailed Question Review */}
         <section className="space-y-3">
           {reviewItems.length === 0 ? (
             <div className="surface-card rounded-xl p-10 text-center text-sm font-bold text-emerald-500">
@@ -651,7 +936,7 @@ export function ExamCenterView({
                         <XCircle className="h-5 w-5 shrink-0 text-rose-500" />
                       )}
                       <span className="font-mono text-xs text-[var(--text-muted)]">
-                        Book {q.bookId} · {q.skill}
+                        Book {q.bookId} · {TRACK_META[getQuestionTrack(q.bookId)].labelZh} · {q.skill}
                       </span>
                     </div>
                     <button

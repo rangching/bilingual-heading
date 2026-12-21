@@ -82,7 +82,7 @@ export function Header({
                 </span>
               </div>
               <p className="text-[11px] font-medium text-slate-300 sm:text-xs">
-                ALC Book 1–12 軍事英語研習平台
+                ALC Book 1–24 分級軍事英語平台
               </p>
             </div>
           </button>
