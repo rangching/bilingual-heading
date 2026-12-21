@@ -5,6 +5,7 @@ rules_version = '2';
 // ===============================================================
 //
 // Project: rocna-alc-academy
+// Scope: ALC Books 1–30 (120 lessons, 672 vocab, 390 MCQ, 480+ practice items)
 // Auth Model:
 //   - Students: Firebase Anonymous Auth (request.auth != null)
 //   - Instructors / Admins: Email/Password Auth, verified by document
@@ -34,17 +35,17 @@ rules_version = '2';
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
-//     - completedLessons: list<string> (required, 0..96 items)
-//     - completedLessonsCount: int (required, 0..96)
-//     - masteredVocabCount: int (required, 0..700)
-//     - learningVocabCount: int (required, 0..700)
-//     - wrongQuestionIds: list<string> (required, 0..300 items)
+//     - completedLessons: list<string> (required, 0..120 items)
+//     - completedLessonsCount: int (required, 0..120)
+//     - masteredVocabCount: int (required, 0..800)
+//     - learningVocabCount: int (required, 0..800)
+//     - wrongQuestionIds: list<string> (required, 0..450 items)
 //     - totalExams: int (required, 0..5000)
 //     - latestEclEstimate: number | null (required, 0..100 if non-null)
 //     - bestEclEstimate: number | null (required, 0..100 if non-null)
 //     - placementScore: number | null (required, 0..100 if non-null)
 //     - assignedTrack: string | null (required, 'basic' | 'reserve' | 'advanced' if non-null)
-//     - practiceCompletedCount: number (required, 0..500)
+//     - practiceCompletedCount: number (required, 0..650)
 //     - skillStats: map (required, exact keys: grammar, tense, vocabulary, context;
 //                        each has exact keys: correct, total as numbers >= 0,
 //                        total <= 600000, correct <= total)
@@ -61,14 +62,14 @@ rules_version = '2';
 //     - studentId: string (required, 1..30 chars)
 //     - displayName: string (required, 1..40 chars)
 //     - mode: string (required, 1..80 chars)
-//     - totalQuestions: int (required, 1..300)
+//     - totalQuestions: int (required, 1..450)
 //     - correctCount: int (required, 0..totalQuestions)
 //     - eclEstimate: number (required, 0..100)
 //     - durationSec: number (required, 0..7200)
 //     - skillBreakdown: map (required, exact keys: grammar, tense, vocabulary, context;
 //                            each has exact keys: correct, total as numbers >= 0,
 //                            total <= totalQuestions, correct <= total)
-//     - wrongQuestionIds: list<string> (required, 0..300 items)
+//     - wrongQuestionIds: list<string> (required, 0..450 items)
 //     - submittedAt: string (required, 10..40 chars)
 //     - createdAt: timestamp (required, == request.time)
 //   Access: Owner or admin get/list (supports student ownerUid query and admin
@@ -232,17 +233,17 @@ service cloud.firestore {
              isValidString(data.classCohort, 1, 40) &&
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
-             isValidStringIdList(data.completedLessons, 96, 64) &&
-             isValidIntRange(data.completedLessonsCount, 0, 96) &&
-             isValidIntRange(data.masteredVocabCount, 0, 700) &&
-             isValidIntRange(data.learningVocabCount, 0, 700) &&
-             isValidStringIdList(data.wrongQuestionIds, 300, 64) &&
+             isValidStringIdList(data.completedLessons, 120, 64) &&
+             isValidIntRange(data.completedLessonsCount, 0, 120) &&
+             isValidIntRange(data.masteredVocabCount, 0, 800) &&
+             isValidIntRange(data.learningVocabCount, 0, 800) &&
+             isValidStringIdList(data.wrongQuestionIds, 450, 64) &&
              isValidIntRange(data.totalExams, 0, 5000) &&
              isNullableEclScore(data.latestEclEstimate) &&
              isNullableEclScore(data.bestEclEstimate) &&
              isNullableEclScore(data.placementScore) &&
              isNullableTrack(data.assignedTrack) &&
-             isValidNumberRange(data.practiceCompletedCount, 0, 500) &&
+             isValidNumberRange(data.practiceCompletedCount, 0, 650) &&
              isValidSkillMap(data.skillStats, 600000) &&
              isValidString(data.lastActiveAt, 10, 40) &&
              data.updatedAt == request.time;
@@ -270,12 +271,12 @@ service cloud.firestore {
              isValidString(data.studentId, 1, 30) &&
              isValidString(data.displayName, 1, 40) &&
              isValidString(data.mode, 1, 80) &&
-             isValidIntRange(data.totalQuestions, 1, 300) &&
+             isValidIntRange(data.totalQuestions, 1, 450) &&
              isValidIntRange(data.correctCount, 0, data.totalQuestions) &&
              isValidNumberRange(data.eclEstimate, 0, 100) &&
              isValidNumberRange(data.durationSec, 0, 7200) &&
              isValidSkillMap(data.skillBreakdown, data.totalQuestions) &&
-             isValidStringIdList(data.wrongQuestionIds, 300, 64) &&
+             isValidStringIdList(data.wrongQuestionIds, 450, 64) &&
              isValidString(data.submittedAt, 10, 40) &&
              data.createdAt == request.time;
     }

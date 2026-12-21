@@ -1,4 +1,4 @@
-export type LevelId = 1 | 2 | 3 | 4;
+export type LevelId = 1 | 2 | 3 | 4 | 5;
 
 export type TrackTier = 'basic' | 'reserve' | 'advanced';
 
@@ -26,6 +26,7 @@ export type AppView =
   | 'tenses'
   | 'vocab'
   | 'exam'
+  | 'alcpt'
   | 'navy'
   | 'instructor';
 
@@ -108,7 +109,7 @@ export interface Book {
 
 export interface AdvancedBook {
   id: number;
-  level: 3 | 4;
+  level: 3 | 4 | 5;
   track: 'reserve' | 'advanced';
   titleEn: string;
   titleZh: string;

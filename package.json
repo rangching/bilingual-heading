@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "verify:data": "tsx scripts/verify-curriculum.ts",
-    "export:offline": "tsx scripts/export-offline-pack.ts"
+    "export:offline": "tsx scripts/export-offline-pack.ts",
+    "parse:alcpt": "python3 scripts/parse-alcpt.py"
   },
   "dependencies": {
     "firebase": "^13.5.1",

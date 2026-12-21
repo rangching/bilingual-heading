@@ -19,6 +19,7 @@ import {
   LEVEL_II_BOOKS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
+  LEVEL_V_BOOKS,
   TRACK_META,
 } from '../data/books';
 import type { CloudSyncStatus, SchoolPublicConfig, StudentIdentity } from '../types/analytics';
@@ -145,7 +146,7 @@ export function DashboardView({
             </span>
             <div>
               <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
-                ECL {book.eclTarget} · {isReserve ? '儲備班' : '精進班'}
+                ECL {book.eclTarget} · {isReserve ? '儲備班' : book.level === 5 ? '精進班 L5' : '精進班 L4'}
               </p>
               <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
                 {book.titleEn}
@@ -183,17 +184,17 @@ export function DashboardView({
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold-400/40 bg-gold-500/15 px-3 py-1 text-xs font-semibold text-gold-300">
               <Compass className="h-3.5 w-3.5" />
-              <span>DLIELC ALC Books 1–24 · 三班分級研習系統</span>
+              <span>DLIELC ALC Books 1–30 · 三班分級研習系統</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
               {schoolConfig.schoolName}
               <span className="mt-1 block text-gold-300">
-                ALC Book 1–24 分級軍事英語平台
+                ALC Book 1–30 分級軍事英語平台
               </span>
             </h1>
             {!immersionMode ? (
               <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-                完整涵蓋 <strong>初級班（B1–12）</strong>、<strong>儲備班（B13–18）</strong>、<strong>精進班（B19–24）</strong>共
+                完整涵蓋 <strong>初級班（B1–12）</strong>、<strong>儲備班（B13–18）</strong>、<strong>精進班（B19–30）</strong>共
                 <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalBooks} 冊 {CURRICULUM_STATS.totalLessons} 課</strong>、
                 <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalReadings} 篇閱讀</strong>、
                 <strong className="mx-1 text-gold-300">{CURRICULUM_STATS.totalListening} 題聽力</strong>、
@@ -203,7 +204,7 @@ export function DashboardView({
               </p>
             ) : (
               <p className="text-sm leading-relaxed text-slate-200 sm:text-base">
-                Immersion Mode active. Take the 24-question placement test to unlock your recommended ALC track across Books 1–24 ({CURRICULUM_STATS.totalVocab} vocab, {CURRICULUM_STATS.totalQuizzes} questions).
+                Immersion Mode active. Take the 24-question placement test to unlock your recommended ALC track across Books 1–30 ({CURRICULUM_STATS.totalVocab} vocab, {CURRICULUM_STATS.totalQuizzes} questions).
               </p>
             )}
             <div className="flex flex-wrap gap-3 pt-2">
@@ -233,7 +234,7 @@ export function DashboardView({
             <RocnaCrest className="h-16 w-16 sm:h-20 sm:w-20" />
             <div>
               <p className="font-mono text-xs font-semibold tracking-widest text-gold-300 uppercase">
-                {assignedMeta ? assignedMeta.labelEn : 'LEVEL I–IV'}
+                {assignedMeta ? assignedMeta.labelEn : 'LEVEL I–V'}
               </p>
               <p className="text-2xl font-extrabold text-white">
                 {assignedMeta ? assignedMeta.labelZh : `${overallPct}%`}
@@ -415,7 +416,32 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Track 3: Level IV Advanced (Books 19–24) */}
+      {/* Track 3B: Level V High-Target Sprint (Books 25–30) */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <Award className="h-5 w-5 text-amber-400" />
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                精進班 · Level V 高標衝刺與聯戰戰略（Books 25–30）
+              </h2>
+            </div>
+            {!immersionMode && (
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                目標 ECL 80–95+（精進班高標衝刺）：潛艦核能、航安技令、未來完成進行式、使役結構、水翼工程、完成不定詞／動名詞與主動詞一致
+              </p>
+            )}
+          </div>
+          <span className="rounded-full bg-gold-400 px-3 py-1 font-mono text-xs font-extrabold text-navy-950">
+            120 詞 · 90 題 Level V 題庫
+          </span>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {LEVEL_V_BOOKS.map(renderAdvancedBookCard)}
+        </div>
+      </section>
+
+      {/* Track 3A: Level IV Advanced (Books 19–24) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <div>
@@ -427,12 +453,12 @@ export function DashboardView({
             </div>
             {!immersionMode && (
               <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 65–79（含以上）：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論
+                目標 ECL 65–79（精進班核心）：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論
               </p>
             )}
           </div>
           <span className="rounded-full bg-[#0a1e3d] px-3 py-1 font-mono text-xs font-semibold text-gold-300">
-            72 詞 · 90 題高階題庫
+            120 詞 · 90 題 Level IV 題庫
           </span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -457,7 +483,7 @@ export function DashboardView({
             )}
           </div>
           <span className="badge-gold rounded-full px-3 py-1 font-mono text-xs font-semibold">
-            72 詞 · 90 題進階題庫
+            120 詞 · 90 題進階題庫
           </span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

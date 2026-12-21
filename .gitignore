@@ -21,3 +21,6 @@ pnpm-debug.log*
 .DS_Store
 .vscode/
 .idea/
+
+# ALCPT 官方試題僅限本機，不得進 Git
+src/private/

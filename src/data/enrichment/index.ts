@@ -9,21 +9,25 @@ import type {
 } from '../../types/curriculum';
 import { UPGRADE_B13_18 } from './adv13_18_full';
 import { UPGRADE_B19_24 } from './adv19_24_full';
+import { UPGRADE_B25_30 } from './adv25_30_full';
 import { ENRICHMENT_B01_06 } from './b01_06';
 import { ENRICHMENT_B07_12 } from './b07_12';
 import { ENRICHMENT_B13_18 } from './b13_18';
 import { ENRICHMENT_B19_24 } from './b19_24';
+import { ENRICHMENT_B25_30 } from './b25_30';
 
 export const ALL_ENRICHMENTS: BookEnrichment[] = [
   ...ENRICHMENT_B01_06,
   ...ENRICHMENT_B07_12,
   ...ENRICHMENT_B13_18,
   ...ENRICHMENT_B19_24,
+  ...ENRICHMENT_B25_30,
 ];
 
 export const ALL_ADVANCED_UPGRADES: AdvancedBookUpgrade[] = [
   ...UPGRADE_B13_18,
   ...UPGRADE_B19_24,
+  ...UPGRADE_B25_30,
 ];
 
 export const EXTRA_ADVANCED_VOCAB: VocabItem[] = ALL_ADVANCED_UPGRADES.flatMap(

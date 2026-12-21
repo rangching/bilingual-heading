@@ -263,7 +263,7 @@ export function InstructorConsoleView({
     const active7d = profiles.filter((p) => daysSince(p.lastActiveAt) < 7).length;
     const avgLessonPct = totalStudents
       ? Math.round(
-          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * 96)) * 100
+          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * 120)) * 100
         )
       : 0;
     const tested = profiles.filter((p) => p.latestEclEstimate !== null);
@@ -307,7 +307,7 @@ export function InstructorConsoleView({
           (p) => (p.latestEclEstimate ?? 0) >= schoolConfig.eclPassThreshold
         ).length;
         const avgProg = Math.round(
-          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * 96)) * 100
+          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * 120)) * 100
         );
         const avgVocab = Math.round(
           list.reduce((s, p) => s + p.masteredVocabCount, 0) / list.length
@@ -867,7 +867,7 @@ export function InstructorConsoleView({
               <option value="ALL">全部分級（初／儲／精）</option>
               <option value="basic">初級班（B1–12｜20–40）</option>
               <option value="reserve">儲備班（B13–18｜35–60）</option>
-              <option value="advanced">精進班（B19–24｜65–79+）</option>
+              <option value="advanced">精進班（B19–30｜65–79+）</option>
               <option value="unassigned">尚未分級</option>
             </select>
 
@@ -911,7 +911,7 @@ export function InstructorConsoleView({
                   <th scope="col">姓名 / 學號</th>
                   <th scope="col">班隊</th>
                   <th scope="col">分級班別</th>
-                  <th scope="col">修課 (96)</th>
+                  <th scope="col">修課 (120)</th>
                   <th scope="col">實作操練</th>
                   <th scope="col">精通單字</th>
                   <th scope="col">前測 → 最新</th>
@@ -968,7 +968,7 @@ export function InstructorConsoleView({
                           )}
                         </td>
                         <td data-label="修課進度" className="font-mono text-xs">
-                          {p.completedLessonsCount}/96 ({Math.round((p.completedLessonsCount / 96) * 100)}%)
+                          {p.completedLessonsCount}/120 ({Math.round((p.completedLessonsCount / 120) * 100)}%)
                         </td>
                         <td data-label="實作操練" className="font-mono text-xs font-semibold text-[var(--teal-accent)]">
                           {p.practiceCompletedCount} 項

@@ -22,6 +22,7 @@ import {
   LEVEL_II_BOOKS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
+  LEVEL_V_BOOKS,
   getAdvancedBookById,
   getAdvancedUpgrade,
   getBookById,
@@ -173,6 +174,14 @@ export function CurriculumView({
         done: countDoneLessons(b.id),
       })),
     },
+    {
+      label: '精進班 · Level V (B25–30)',
+      items: LEVEL_V_BOOKS.map((b) => ({
+        id: b.id,
+        title: b.titleZh.split('、')[0],
+        done: countDoneLessons(b.id),
+      })),
+    },
   ];
 
   const isLessonDone = currentLesson
@@ -262,7 +271,7 @@ export function CurriculumView({
             htmlFor="mobile-book-select"
             className="mb-1 block text-xs font-bold text-[var(--text-secondary)]"
           >
-            切換冊別（Books 1–24）
+            切換冊別（Books 1–30）
           </label>
           <select
             id="mobile-book-select"
@@ -280,10 +289,10 @@ export function CurriculumView({
                 </option>
               ))}
             </optgroup>
-            <optgroup label="儲備班／精進班（Books 13–24）">
+            <optgroup label="儲備班／精進班（Books 13–30）">
               {ALL_ADVANCED_BOOKS.map((b) => (
                 <option key={b.id} value={b.id}>
-                  Book {b.id}（{b.track === 'reserve' ? '儲備班' : '精進班'}）— {b.titleZh}
+                  Book {b.id}（{b.track === 'reserve' ? '儲備班' : b.level === 5 ? '精進班 L5' : '精進班 L4'}）— {b.titleZh}
                 </option>
               ))}
             </optgroup>
@@ -302,6 +311,8 @@ export function CurriculumView({
                   {advBook
                     ? advBook.track === 'reserve'
                       ? '儲備班 · Level III'
+                      : advBook.level === 5
+                      ? '精進班 · Level V'
                       : '精進班 · Level IV'
                     : `初級班 · Level ${activeBook.level}`}
                 </span>

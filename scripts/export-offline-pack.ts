@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -13,6 +13,7 @@ import {
   ALL_VOCAB,
   CURRICULUM_STATS,
   TRACK_META,
+  TRACK_QUIZZES,
   getAdvancedUpgrade,
   getBookEnrichment,
   getQuestionTrack,
@@ -24,6 +25,11 @@ const __dirname = path.dirname(__filename);
 const outDir = path.resolve(__dirname, '../../exports');
 
 mkdirSync(outDir, { recursive: true });
+for (const file of readdirSync(outDir)) {
+  if (file.startsWith('ROCNA_ALC_Books1-24_')) {
+    rmSync(path.join(outDir, file));
+  }
+}
 
 function escapeCsvCell(value: string): string {
   const cleaned = value.replace(/\r?\n/g, ' ').trim();
@@ -42,7 +48,7 @@ function trackLabelZh(bookId: number): string {
   return TRACK_META[tier].labelZh;
 }
 
-// 1. 552 詞 Excel UTF-8 BOM CSV
+// 1. 全部單字 Excel UTF-8 BOM CSV
 const vocabHeader = [
   'Track',
   'ID',
@@ -83,7 +89,7 @@ const vocabRows = sortedVocab.map((item) =>
 );
 
 const vocabCsv = `\uFEFF${[vocabHeader.join(','), ...vocabRows].join('\r\n')}`;
-const vocabCsvPath = path.join(outDir, 'ROCNA_ALC_Books1-24_單字表_552詞.csv');
+const vocabCsvPath = path.join(outDir, `ROCNA_ALC_Books1-30_單字表_${sortedVocab.length}詞.csv`);
 writeFileSync(vocabCsvPath, vocabCsv, 'utf-8');
 
 // 2. Anki 牌組 TSV
@@ -105,14 +111,14 @@ const ankiRows = sortedVocab.map((item) => {
 });
 
 const ankiTsv = `#separator:tab\n#html:false\n#tags column:5\n${ankiRows.join('\n')}\n`;
-const ankiPath = path.join(outDir, 'ROCNA_ALC_Books1-24_Anki牌組.tsv');
+const ankiPath = path.join(outDir, 'ROCNA_ALC_Books1-30_Anki牌組.tsv');
 writeFileSync(ankiPath, ankiTsv, 'utf-8');
 
-// 3. 全套 24 冊結構化 JSON
+// 3. 全套 30 冊結構化 JSON
 const fullJsonPayload = {
   meta: {
-    title: '中華民國海軍軍官學校 × DLIELC ALC Books 1–24 完整課程資產包',
-    edition: 'ALC 2nd Edition Aligned (Level I–IV)',
+    title: '中華民國海軍軍官學校 × DLIELC ALC Books 1–30 完整課程資產包',
+    edition: 'ALC 2nd Edition Aligned (Level I–V)',
     exportedAt: new Date().toISOString(),
     stats: CURRICULUM_STATS,
     placementConfig: {
@@ -140,12 +146,12 @@ const fullJsonPayload = {
   },
 };
 
-const jsonPath = path.join(outDir, 'ROCNA_ALC_Books1-24_全套教材資料.json');
+const jsonPath = path.join(outDir, 'ROCNA_ALC_Books1-30_全套教材資料.json');
 writeFileSync(jsonPath, JSON.stringify(fullJsonPayload, null, 2), 'utf-8');
 
 // 4. 課程與三班總覽 Markdown
 const mdLines: string[] = [
-  '# 中華民國海軍軍官學校 × DLIELC ALC Books 1–24 課程與三班總覽',
+  '# 中華民國海軍軍官學校 × DLIELC ALC Books 1–30 課程與三班總覽',
   '',
   `> 匯出時間：${new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}`,
   '> 線上平台：https://rangching.github.io/rocna-alc-academy/',
@@ -155,9 +161,9 @@ const mdLines: string[] = [
   '',
   '| 班別 | 對應冊別 | 目標分數帶 | 自動分級預設切點 | 題庫題數 |',
   '| :--- | :--- | :--- | :--- | :---: |',
-  `| **初級班（Basic）** | Books 1–12（Level I–II） | \`${TRACK_META.basic.eclRange}\` | 前測 \`< ${DEFAULT_SCHOOL_CONFIG.reserveCutoff}\` | 120 題 |`,
-  `| **儲備班（Reserve）** | Books 13–18（Level III） | \`${TRACK_META.reserve.eclRange}\` | 前測 \`${DEFAULT_SCHOOL_CONFIG.reserveCutoff}–${DEFAULT_SCHOOL_CONFIG.advancedCutoff - 1}\` | 90 題 |`,
-  `| **精進班（Advanced）** | Books 19–24（Level IV） | \`${TRACK_META.advanced.eclRange}\` | 前測 \`≥ ${DEFAULT_SCHOOL_CONFIG.advancedCutoff}\` | 90 題 |`,
+  `| **初級班（Basic）** | Books 1–12（Level I–II） | \`${TRACK_META.basic.eclRange}\` | 前測 \`< ${DEFAULT_SCHOOL_CONFIG.reserveCutoff}\` | ${TRACK_QUIZZES.basic.length} 題 |`,
+  `| **儲備班（Reserve）** | Books 13–18（Level III） | \`${TRACK_META.reserve.eclRange}\` | 前測 \`${DEFAULT_SCHOOL_CONFIG.reserveCutoff}–${DEFAULT_SCHOOL_CONFIG.advancedCutoff - 1}\` | ${TRACK_QUIZZES.reserve.length} 題 |`,
+  `| **精進班（Advanced）** | Books 19–30（Level IV–V） | \`${TRACK_META.advanced.eclRange}\` | 前測 \`≥ ${DEFAULT_SCHOOL_CONFIG.advancedCutoff}\` | ${TRACK_QUIZZES.advanced.length} 題 |`,
   '',
   `- 校方預設及格達標線：\`ECL ${DEFAULT_SCHOOL_CONFIG.eclPassThreshold}\` 分（可於「教官後台 → 校方設定與報表匯出」即時調整）。`,
   '- 銜接區說明：前測 `35–40` 分為初級班與儲備班銜接重疊區（系統預設推薦儲備班，亦可依基礎需求先修初級班）；`61–64` 分已逼近精進班門檻，建議精熟後向上跨級挑戰。',
@@ -174,7 +180,7 @@ const mdLines: string[] = [
   `- 片語詞族卡：**${CURRICULUM_STATS.totalIdioms} 組**`,
   `- 三班選擇題庫：**${CURRICULUM_STATS.totalQuizzes} 題**`,
   '',
-  '## 三、全 24 冊與 96 課目錄',
+  '## 三、全 30 冊與 120 課目錄',
   '',
 ];
 
@@ -198,7 +204,12 @@ for (const book of ALL_BOOKS) {
 for (const book of ALL_ADVANCED_BOOKS) {
   const up = getAdvancedUpgrade(book.id);
   const enr = getBookEnrichment(book.id);
-  const trackText = book.track === 'reserve' ? '儲備班（Level III）' : '精進班（Level IV）';
+  const trackText =
+    book.track === 'reserve'
+      ? '儲備班（Level III）'
+      : book.level === 5
+      ? '精進班（Level V 高標衝刺）'
+      : '精進班（Level IV）';
   mdLines.push(
     `### Book ${String(book.id).padStart(2, '0')}｜${book.titleEn}（${book.titleZh}）`
   );
@@ -216,7 +227,7 @@ for (const book of ALL_ADVANCED_BOOKS) {
   mdLines.push('');
 }
 
-const mdPath = path.join(outDir, 'ROCNA_ALC_Books1-24_課程與三班總覽.md');
+const mdPath = path.join(outDir, 'ROCNA_ALC_Books1-30_課程與三班總覽.md');
 writeFileSync(mdPath, mdLines.join('\n'), 'utf-8');
 
 console.log(`✅ 離線備課資產包已輸出至：${outDir}`);

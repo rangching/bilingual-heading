@@ -68,7 +68,7 @@ export function ExportDialog({
     selectedBook === 'all'
       ? ALL_VOCAB
       : ALL_VOCAB.filter((v) => v.bookId === selectedBook);
-  const exportLabel = selectedBook === 'all' ? 'books-1-12' : `book-${String(selectedBook).padStart(2, '0')}`;
+  const exportLabel = selectedBook === 'all' ? 'books-1-30' : `book-${String(selectedBook).padStart(2, '0')}`;
 
   const flashNotice = (msg: string) => {
     setNotice(msg);
@@ -117,7 +117,7 @@ export function ExportDialog({
             aria-label="選擇匯出冊別"
             className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
           >
-            <option value="all">全部 Books 1–24（{ALL_VOCAB.length} 詞）</option>
+            <option value="all">全部 Books 1–30（{ALL_VOCAB.length} 詞）</option>
             <optgroup label="初級班（Books 1–12）">
               {ALL_BOOKS.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -125,7 +125,7 @@ export function ExportDialog({
                 </option>
               ))}
             </optgroup>
-            <optgroup label="儲備班／精進班（Books 13–24）">
+            <optgroup label="儲備班／精進班（Books 13–30）">
               {ALL_ADVANCED_BOOKS.map((b) => (
                 <option key={b.id} value={b.id}>
                   Book {b.id} · {b.track === 'reserve' ? '儲備' : '精進'}（{b.vocabulary.length} 詞）
@@ -140,7 +140,7 @@ export function ExportDialog({
             type="button"
             onClick={() => {
               exportFullCurriculumJson(ALL_BOOKS);
-              flashNotice('已下載完整 12 冊課程 JSON');
+              flashNotice(`已下載完整 ${CURRICULUM_STATS.totalBooks} 冊課程 JSON`);
             }}
             className="surface-card flex flex-col gap-2 rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
           >

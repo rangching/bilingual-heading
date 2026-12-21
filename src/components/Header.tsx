@@ -7,6 +7,7 @@ import {
   EyeOff,
   Gauge,
   GraduationCap,
+  Archive,
   Layers,
   LayoutDashboard,
   Moon,
@@ -36,12 +37,15 @@ interface HeaderProps {
   syncStatus: CloudSyncStatus;
 }
 
+const HAS_ALCPT = Object.keys(import.meta.glob('../private/alcpt/index.json')).length > 0;
+
 const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'dashboard', label: '總覽儀表板', icon: LayoutDashboard },
   { id: 'curriculum', label: '課程教材', icon: BookOpen },
   { id: 'tenses', label: '時態矩陣', icon: Table2 },
   { id: 'vocab', label: '軍用單字卡', icon: Layers },
   { id: 'exam', label: '模擬測驗', icon: GraduationCap },
+  ...(HAS_ALCPT ? [{ id: 'alcpt' as AppView, label: 'ALCPT 歷屆', icon: Archive }] : []),
   { id: 'navy', label: '海官專區', icon: Anchor },
   { id: 'instructor', label: '教官後台', icon: BarChart3 },
 ];
@@ -82,7 +86,7 @@ export function Header({
                 </span>
               </div>
               <p className="text-[11px] font-medium text-slate-300 sm:text-xs">
-                ALC Book 1–24 分級軍事英語平台
+                ALC Book 1–30 分級軍事英語平台
               </p>
             </div>
           </button>

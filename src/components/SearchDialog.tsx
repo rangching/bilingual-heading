@@ -145,7 +145,7 @@ export function SearchDialog({
         <div className="flex items-center gap-2.5">
           <Search className="h-5 w-5 text-gold-300" />
           <h1 id="search-dialog-title" className="text-base font-bold">
-            全域搜尋（Books 1–24 教材 / 單字 / 縮寫）
+            全域搜尋（Books 1–30 教材 / 單字 / 縮寫）
           </h1>
         </div>
         <form method="dialog">

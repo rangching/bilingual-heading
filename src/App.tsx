@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CurriculumView } from './components/CurriculumView';
 import { DashboardView } from './components/DashboardView';
 import { ExamCenterView } from './components/ExamCenterView';
+import { AlcptFormsView } from './components/AlcptFormsView';
 import { ExportDialog } from './components/ExportDialog';
 import { Header } from './components/Header';
 import { InstructorConsoleView } from './components/InstructorConsoleView';
@@ -275,6 +276,8 @@ export function App() {
           />
         )}
 
+        {activeView === 'alcpt' && <AlcptFormsView speechRate={speechRate} />}
+
         {activeView === 'navy' && (
           <NavyReferenceView
             immersionMode={immersionMode}
@@ -293,10 +296,10 @@ export function App() {
 
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
         <p className="font-semibold text-[var(--text-secondary)]">
-          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–24)
+          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–30)
         </p>
         <p className="mt-1">
-          涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–24）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
+          涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–30）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
         </p>
       </footer>
 

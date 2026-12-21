@@ -122,7 +122,7 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
     : null;
 
   const practiceCompletedCount = Math.min(
-    500,
+    650,
     progress.completedReadings.length +
       progress.completedListeningIds.length +
       progress.completedDrillIds.length
@@ -133,11 +133,11 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
     classCohort: identity.classCohort.trim().slice(0, 40),
     studentId: identity.studentId.trim().slice(0, 30),
     displayName: identity.displayName.trim().slice(0, 40),
-    completedLessons: progress.completedLessons.slice(0, 96),
-    completedLessonsCount: Math.min(96, progress.completedLessons.length),
-    masteredVocabCount: Math.min(700, masteredVocabCount),
-    learningVocabCount: Math.min(700, learningVocabCount),
-    wrongQuestionIds: progress.wrongQuestionIds.slice(0, 300),
+    completedLessons: progress.completedLessons.slice(0, 120),
+    completedLessonsCount: Math.min(120, progress.completedLessons.length),
+    masteredVocabCount: Math.min(800, masteredVocabCount),
+    learningVocabCount: Math.min(800, learningVocabCount),
+    wrongQuestionIds: progress.wrongQuestionIds.slice(0, 450),
     totalExams: Math.min(5000, progress.examHistory.length),
     latestEclEstimate,
     bestEclEstimate,
@@ -299,12 +299,12 @@ export async function submitExamToCloud(
       studentId: identity.studentId.trim().slice(0, 30),
       displayName: identity.displayName.trim().slice(0, 40),
       mode: attempt.mode.slice(0, 80),
-      totalQuestions: Math.max(1, Math.min(300, Math.round(attempt.totalQuestions))),
+      totalQuestions: Math.max(1, Math.min(450, Math.round(attempt.totalQuestions))),
       correctCount: Math.max(0, Math.min(attempt.totalQuestions, Math.round(attempt.correctCount))),
       eclEstimate: Math.max(0, Math.min(100, attempt.eclEstimate)),
       durationSec: Math.max(0, Math.min(7200, Math.round(attempt.durationSec))),
       skillBreakdown: attempt.skillBreakdown,
-      wrongQuestionIds: wrongQuestionIds.slice(0, 300),
+      wrongQuestionIds: wrongQuestionIds.slice(0, 450),
       submittedAt: attempt.timestamp,
       createdAt: serverTimestamp(),
     });

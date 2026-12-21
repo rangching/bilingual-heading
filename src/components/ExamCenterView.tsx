@@ -3,6 +3,8 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  Eye,
+  EyeOff,
   GraduationCap,
   Play,
   Rocket,
@@ -11,6 +13,7 @@ import {
   Star,
   Target,
   Volume2,
+  VolumeX,
   XCircle,
 } from 'lucide-react';
 import {
@@ -20,6 +23,7 @@ import {
   ALL_QUIZZES,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
+  LEVEL_V_BOOKS,
   TRACK_META,
   TRACK_QUIZZES,
   buildPlacementExam,
@@ -36,7 +40,7 @@ import type {
   SpeechRate,
   TrackTier,
 } from '../types/curriculum';
-import { speakText } from '../utils/speech';
+import { speakText, stopSpeaking } from '../utils/speech';
 
 interface ExamCenterViewProps {
   progress: AppProgressState;
@@ -108,6 +112,9 @@ export function ExamCenterView({
     breakdown: PlacementBreakdown;
   } | null>(null);
   const [wrongOnly, setWrongOnly] = useState(false);
+  const [autoPlayAudio, setAutoPlayAudio] = useState(false);
+  const [hideStemTranscript, setHideStemTranscript] = useState(false);
+  const [stemRevealed, setStemRevealed] = useState(false);
 
   const startExam = (
     title: string,
@@ -124,6 +131,7 @@ export function ExamCenterView({
     setTotalSeconds(limitMinutes * 60);
     setSecondsLeft(limitMinutes * 60);
     setWrongOnly(false);
+    setStemRevealed(false);
     setLastPlacement(null);
     setStage('taking');
   };
@@ -232,6 +240,22 @@ export function ExamCenterView({
     return () => window.clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, secondsLeft]);
+
+  useEffect(() => {
+    setStemRevealed(false);
+    if (stage === 'taking' && autoPlayAudio && questions[currentIdx]) {
+      speakText(questions[currentIdx].stemEn, speechRate);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, currentIdx, autoPlayAudio]);
+
+  useEffect(() => {
+    if (stage !== 'taking') stopSpeaking();
+  }, [stage]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
 
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -471,12 +495,12 @@ export function ExamCenterView({
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-[10px] font-bold text-gold-300">
-                  Books 19–24 · ECL 65–79+ · 90 題
+                  Books 19–30 · ECL 65–95+ · {TRACK_QUIZZES.advanced.length} 題
                 </span>
                 {renderTrackBadge('advanced')}
               </div>
               <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                精進班專屬題庫（Level IV）
+                精進班專屬題庫（Level IV–V）
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
                 {TRACK_META.advanced.descriptionZh}
@@ -487,9 +511,9 @@ export function ExamCenterView({
                 aria-label="選擇精進班冊別"
                 className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
-                {LEVEL_IV_BOOKS.map((b) => (
+                {[...LEVEL_IV_BOOKS, ...LEVEL_V_BOOKS].map((b) => (
                   <option key={b.id} value={b.id}>
-                    Book {b.id} — {b.titleZh} (15題)
+                    Book {b.id} (L{b.level}) — {b.titleZh} (15題)
                   </option>
                 ))}
               </select>
@@ -498,7 +522,8 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() => {
-                  const t = LEVEL_IV_BOOKS.find((b) => b.id === selectedAdvBook) ?? LEVEL_IV_BOOKS[0];
+                  const allAdv = [...LEVEL_IV_BOOKS, ...LEVEL_V_BOOKS];
+                  const t = allAdv.find((b) => b.id === selectedAdvBook) ?? allAdv[0];
                   startExam(`精進班 Book ${t.id} 測驗`, t.quizzes, 12);
                 }}
                 className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
@@ -508,7 +533,7 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() =>
-                  startExam('精進班高階模擬 (B19–B24)', shuffle(TRACK_QUIZZES.advanced).slice(0, 20), 16)
+                  startExam('精進班高階模擬 (B19–B30)', shuffle(TRACK_QUIZZES.advanced).slice(0, 20), 16)
                 }
                 className="inline-flex items-center justify-center gap-1 rounded-xl bg-gold-400 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
               >
@@ -524,19 +549,19 @@ export function ExamCenterView({
           <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-2 border-gold-500/40 p-5">
             <div className="space-y-1">
               <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[10px] font-extrabold text-navy-950">
-                30 題 · 限時 22 分鐘 · B1–24
+                30 題 · 限時 22 分鐘 · B1–30
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
                 全範圍跨級衝刺模擬考
               </h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                從 300 題全題庫中隨機抽樣 30 題，模擬正式赴美前高強度評量。
+                從 {ALL_QUIZZES.length} 題全題庫中隨機抽樣 30 題，模擬正式赴美前高強度評量。
               </p>
             </div>
             <button
               type="button"
               onClick={() =>
-                startExam('Books 1–24 全範圍衝刺模擬考', shuffle(ALL_QUIZZES).slice(0, 30), 22)
+                startExam('Books 1–30 全範圍衝刺模擬考', shuffle(ALL_QUIZZES).slice(0, 30), 22)
               }
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gold-400 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
@@ -657,7 +682,33 @@ export function ExamCenterView({
               第 {currentIdx + 1} / {questions.length} 題（已答 {answeredCount} 題）
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAutoPlayAudio((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                autoPlayAudio
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
+              title="切換題目時自動朗讀題幹語音（仿 ALCPT 考場節奏）"
+            >
+              {autoPlayAudio ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              <span>自動朗讀：{autoPlayAudio ? '開' : '關'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setHideStemTranscript((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                hideStemTranscript
+                  ? 'border-gold-500/70 bg-[var(--gold-badge-bg)] text-[var(--text-primary)]'
+                  : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
+              }`}
+              title="隱藏題幹文字以進行純聽力盲聽，單題可隨時展開逐字稿"
+            >
+              {hideStemTranscript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+              <span>盲聽模式：{hideStemTranscript ? '開' : '關'}</span>
+            </button>
             <span
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-sm font-extrabold ${
                 secondsLeft < 60 ? 'badge-danger' : 'bg-[#0a1e3d] text-gold-300'
@@ -678,7 +729,7 @@ export function ExamCenterView({
 
         <article className="surface-card rounded-2xl p-6 shadow-md space-y-5">
           <div className="flex items-start justify-between gap-3">
-            <div className="space-y-2">
+            <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                   {q.skill}
@@ -687,10 +738,26 @@ export function ExamCenterView({
                   {TRACK_META[qTrack].labelZh}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">Book {q.bookId}</span>
+                {hideStemTranscript && (
+                  <button
+                    type="button"
+                    onClick={() => setStemRevealed((prev) => !prev)}
+                    className="inline-flex items-center gap-1 rounded border border-gold-500/50 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
+                  >
+                    {stemRevealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                    <span>{stemRevealed ? '隱藏逐字稿' : '顯示題幹逐字稿'}</span>
+                  </button>
+                )}
               </div>
-              <h2 className="text-base font-bold leading-relaxed text-[var(--text-primary)] sm:text-lg">
-                {q.stemEn}
-              </h2>
+              {hideStemTranscript && !stemRevealed ? (
+                <div className="surface-elevated rounded-xl border border-dashed border-gold-500/45 px-4 py-3 text-sm font-semibold text-[var(--text-secondary)]">
+                  盲聽作答中 — 請點擊右側喇叭聆聽題目，或按上方「顯示題幹逐字稿」查看原文。
+                </div>
+              ) : (
+                <h2 className="text-base font-bold leading-relaxed text-[var(--text-primary)] sm:text-lg">
+                  {q.stemEn}
+                </h2>
+              )}
             </div>
             <button
               type="button"

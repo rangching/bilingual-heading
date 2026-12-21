@@ -11,6 +11,7 @@ import {
   CURRICULUM_STATS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
+  LEVEL_V_BOOKS,
   TRACK_QUIZZES,
   buildPlacementExam,
   getAdvancedUpgrade,
@@ -26,12 +27,13 @@ function assert(condition: boolean, message: string): void {
   }
 }
 
-console.log('🔍 開始驗證 ROCNA × DLIELC ALC Books 1–24 實體課本級全套資料...');
+console.log('🔍 開始驗證 ROCNA × DLIELC ALC Books 1–30 實體課本級全套資料...');
 
 assert(ALL_BOOKS.length === 12, `預期初級班 12 冊，實際 ${ALL_BOOKS.length}`);
 assert(LEVEL_III_BOOKS.length === 6, `預期儲備班 6 冊 (B13–18)，實際 ${LEVEL_III_BOOKS.length}`);
-assert(LEVEL_IV_BOOKS.length === 6, `預期精進班 6 冊 (B19–24)，實際 ${LEVEL_IV_BOOKS.length}`);
-assert(ALL_ADVANCED_BOOKS.length === 12, `預期中高階 12 冊，實際 ${ALL_ADVANCED_BOOKS.length}`);
+assert(LEVEL_IV_BOOKS.length === 6, `預期精進班 L4 6 冊 (B19–24)，實際 ${LEVEL_IV_BOOKS.length}`);
+assert(LEVEL_V_BOOKS.length === 6, `預期精進班 L5 6 冊 (B25–30)，實際 ${LEVEL_V_BOOKS.length}`);
+assert(ALL_ADVANCED_BOOKS.length === 18, `預期中高階 18 冊，實際 ${ALL_ADVANCED_BOOKS.length}`);
 
 const seenBookIds = new Set<number>();
 const seenVocabIds = new Set<string>();
@@ -105,10 +107,12 @@ for (const adv of ALL_ADVANCED_BOOKS) {
     assert(!seenVocabIds.has(v.id), `重複的 vocabId: ${v.id}`);
     seenVocabIds.add(v.id);
   }
+  const advRaw = JSON.stringify(adv) + JSON.stringify(up);
+  assert(!advRaw.includes('**') && !advRaw.includes('`'), `Book ${adv.id} 進階教材含殘留 Markdown 標記`);
 }
 
-assert(ALL_ENRICHMENTS.length === 24, `預期 24 冊擴充模組，實際 ${ALL_ENRICHMENTS.length}`);
-for (let id = 1; id <= 24; id += 1) {
+assert(ALL_ENRICHMENTS.length === 30, `預期 30 冊擴充模組，實際 ${ALL_ENRICHMENTS.length}`);
+for (let id = 1; id <= 30; id += 1) {
   const enr = getBookEnrichment(id);
   assert(Boolean(enr), `缺少 Book ${id} 擴充模組`);
   const r = enr!.reading;
@@ -141,19 +145,19 @@ for (let id = 1; id <= 24; id += 1) {
   }
 }
 
-assert(CURRICULUM_STATS.totalLessons === 96, `總課數應為 96，實際 ${CURRICULUM_STATS.totalLessons}`);
-assert(ALL_READINGS.length === 24, `總閱讀課文應為 24，實際 ${ALL_READINGS.length}`);
-assert(ALL_LISTENING_ITEMS.length === 120, `總聽力題應為 120，實際 ${ALL_LISTENING_ITEMS.length}`);
-assert(ALL_DRILL_ITEMS.length === 144, `總操練題應為 144，實際 ${ALL_DRILL_ITEMS.length}`);
-assert(ALL_IDIOMS.length === 96, `總片語詞族應為 96，實際 ${ALL_IDIOMS.length}`);
-assert(ALL_VOCAB.length === 552, `總單字數應為 552，實際 ${ALL_VOCAB.length}`);
-assert(ALL_QUIZZES.length === 300, `總題數應為 300，實際 ${ALL_QUIZZES.length}`);
-assert(CURRICULUM_STATS.totalDialogues === 24, `總對話段數應為 24，實際 ${CURRICULUM_STATS.totalDialogues}`);
+assert(CURRICULUM_STATS.totalLessons === 120, `總課數應為 120，實際 ${CURRICULUM_STATS.totalLessons}`);
+assert(ALL_READINGS.length === 30, `總閱讀課文應為 30，實際 ${ALL_READINGS.length}`);
+assert(ALL_LISTENING_ITEMS.length === 150, `總聽力題應為 150，實際 ${ALL_LISTENING_ITEMS.length}`);
+assert(ALL_DRILL_ITEMS.length === 180, `總操練題應為 180，實際 ${ALL_DRILL_ITEMS.length}`);
+assert(ALL_IDIOMS.length === 120, `總片語詞族應為 120，實際 ${ALL_IDIOMS.length}`);
+assert(ALL_VOCAB.length === 672, `總單字數應為 672，實際 ${ALL_VOCAB.length}`);
+assert(ALL_QUIZZES.length === 390, `總題數應為 390，實際 ${ALL_QUIZZES.length}`);
+assert(CURRICULUM_STATS.totalDialogues === 30, `總對話段數應為 30，實際 ${CURRICULUM_STATS.totalDialogues}`);
 assert(buildPlacementExam().length === 24, '24 題分級前測題數不正確');
 assert(TENSE_MATRIX.length >= 12 && TENSE_CONTRASTS.length >= 6 && NAVY_RANKS.length === 19, '參考表數量異常');
 assert(MILITARY_ACRONYMS.length >= 24 && NAVAL_COMMAND_PHRASES.length >= 12, '縮寫與口令數量異常');
 
-console.log('✅ 所有 Books 1–24 實體課本級資料驗證全部通過！');
+console.log('✅ 所有 Books 1–30 實體課本級資料驗證全部通過！');
 console.table({
   總冊數: CURRICULUM_STATS.totalBooks,
   總課數: CURRICULUM_STATS.totalLessons,

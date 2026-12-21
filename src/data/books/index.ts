@@ -7,6 +7,8 @@ import {
   LEVEL_III_QUIZZES,
   LEVEL_IV_BOOKS,
   LEVEL_IV_QUIZZES,
+  LEVEL_V_BOOKS,
+  LEVEL_V_QUIZZES,
   TRACK_META,
   getAdvancedBookById,
 } from '../advanced';
@@ -43,6 +45,7 @@ export {
   ALL_READINGS,
   LEVEL_III_BOOKS,
   LEVEL_IV_BOOKS,
+  LEVEL_V_BOOKS,
   TRACK_META,
   getAdvancedBookById,
   getAdvancedUpgrade,
@@ -70,7 +73,7 @@ export const LEVEL_II_BOOKS: Book[] = ALL_BOOKS.filter((b) => b.level === 2);
 export const BASIC_VOCAB: VocabItem[] = ALL_BOOKS.flatMap((b) => b.vocabulary);
 export const BASIC_QUIZZES: QuizQuestion[] = ALL_BOOKS.flatMap((b) => b.quizzes);
 
-// Extended full bank across Books 1–24 (Level I–IV, 552 vocab, 300 MCQ quizzes)
+// Extended full bank across Books 1–30 (Level I–V, 672 vocab, 390 MCQ quizzes)
 export const ALL_VOCAB: VocabItem[] = [
   ...BASIC_VOCAB,
   ...ALL_ADVANCED_VOCAB,
@@ -81,7 +84,7 @@ export const ALL_QUIZZES: QuizQuestion[] = [...BASIC_QUIZZES, ...ALL_ADVANCED_QU
 export const TRACK_QUIZZES: Record<TrackTier, QuizQuestion[]> = {
   basic: BASIC_QUIZZES,
   reserve: LEVEL_III_QUIZZES,
-  advanced: LEVEL_IV_QUIZZES,
+  advanced: [...LEVEL_IV_QUIZZES, ...LEVEL_V_QUIZZES],
 };
 
 export function getBookById(bookId: number): Book {
@@ -105,12 +108,12 @@ function shuffleItems<T>(arr: T[]): T[] {
 
 /**
  * Builds a balanced 24-question cross-level ALCPT placement test:
- * 8 Basic (B1–12) + 8 Reserve (B13–18) + 8 Advanced (B19–24)
+ * 8 Basic (B1–12) + 8 Reserve (B13–18) + 8 Advanced (B19–30)
  */
 export function buildPlacementExam(): QuizQuestion[] {
   const b8 = shuffleItems(BASIC_QUIZZES).slice(0, 8);
   const r8 = shuffleItems(LEVEL_III_QUIZZES).slice(0, 8);
-  const a8 = shuffleItems(LEVEL_IV_QUIZZES).slice(0, 8);
+  const a8 = shuffleItems(TRACK_QUIZZES.advanced).slice(0, 8);
   return [...b8, ...r8, ...a8];
 }
 

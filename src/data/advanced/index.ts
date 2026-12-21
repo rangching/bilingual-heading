@@ -1,12 +1,14 @@
 import type { AdvancedBook, QuizQuestion, TrackTier, VocabItem } from '../../types/curriculum';
 import { LEVEL_III_BOOKS } from './level3';
 import { LEVEL_IV_BOOKS } from './level4';
+import { LEVEL_V_BOOKS } from './level5';
 
-export { LEVEL_III_BOOKS, LEVEL_IV_BOOKS };
+export { LEVEL_III_BOOKS, LEVEL_IV_BOOKS, LEVEL_V_BOOKS };
 
 export const ALL_ADVANCED_BOOKS: AdvancedBook[] = [
   ...LEVEL_III_BOOKS,
   ...LEVEL_IV_BOOKS,
+  ...LEVEL_V_BOOKS,
 ];
 
 export const ALL_ADVANCED_VOCAB: VocabItem[] = ALL_ADVANCED_BOOKS.flatMap(
@@ -22,6 +24,10 @@ export const LEVEL_III_QUIZZES: QuizQuestion[] = LEVEL_III_BOOKS.flatMap(
 );
 
 export const LEVEL_IV_QUIZZES: QuizQuestion[] = LEVEL_IV_BOOKS.flatMap(
+  (b) => b.quizzes
+);
+
+export const LEVEL_V_QUIZZES: QuizQuestion[] = LEVEL_V_BOOKS.flatMap(
   (b) => b.quizzes
 );
 
@@ -66,9 +72,10 @@ export const TRACK_META: Record<
     id: 'advanced',
     labelZh: '精進班',
     labelEn: 'Advanced Track',
-    bookRange: 'Books 19–24（Level IV）',
+    bookRange: 'Books 19–30（Level IV–V）',
     eclRange: 'ECL 65–79（含以上）',
-    descriptionZh: '第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論。',
+    descriptionZh:
+      '涵蓋 Level IV（第三類假設、倒裝、高階慣用語）與 Level V（未來完成進行式、使役結構、水翼工程、完成不定詞／動名詞與主動詞一致）高標衝刺。',
     badgeClass: 'bg-[#0a1e3d] text-gold-300 border border-gold-400/60',
     order: 2,
   },
