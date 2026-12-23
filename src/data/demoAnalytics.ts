@@ -1,26 +1,12 @@
+import { VIDEO_BOOKS } from './bookIndex';
 import { ALL_BOOKS, ALL_QUIZZES } from './books';
+import { DEFAULT_SCHOOL_CONFIG } from './schoolConfig';
 import type {
   ExamSubmissionRecord,
-  SchoolPublicConfig,
   SkillStatsMap,
   StudentProfileRecord,
 } from '../types/analytics';
 import type { TrackTier } from '../types/curriculum';
-
-export const DEFAULT_SCHOOL_CONFIG: SchoolPublicConfig = {
-  schoolName: '中華民國海軍軍官學校',
-  eclPassThreshold: 70,
-  reserveCutoff: 35,
-  advancedCutoff: 65,
-  cohorts: [
-    '官校-115年班甲班',
-    '官校-115年班乙班',
-    '官校-116年班甲班',
-    '技校-士官二專班',
-    '技校-常備士官班',
-    '赴美先修專班',
-  ],
-};
 
 const ALL_LESSON_IDS = ALL_BOOKS.flatMap((b) => b.lessons.map((l) => l.id));
 
@@ -84,8 +70,8 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 0,
     skills: makeSkillStats([23, 24], [21, 24], [24, 24], [19, 20]),
     exams: [
-      { mode: 'Book 1–24 全範圍計時衝刺考', total: 30, correct: 28, dur: 980, ago: 1, wrongs: [112, 102] },
-      { mode: '精進班高階模擬 (B19–B24)', total: 20, correct: 19, dur: 690, ago: 5, wrongs: [116] },
+      { mode: 'Books 1–30 全範圍衝刺模擬考', total: 30, correct: 28, dur: 980, ago: 1, wrongs: [112, 102] },
+      { mode: '精進班高階模擬 (B19–B30)', total: 20, correct: 19, dur: 690, ago: 5, wrongs: [116] },
     ],
   },
   {
@@ -101,8 +87,8 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 1,
     skills: makeSkillStats([21, 24], [18, 22], [22, 24], [18, 20]),
     exams: [
-      { mode: 'Book 1–24 全範圍計時衝刺考', total: 30, correct: 25, dur: 1120, ago: 1, wrongs: [112, 111, 84, 71, 61] },
-      { mode: '精進班高階模擬 (B19–B24)', total: 20, correct: 17, dur: 740, ago: 7, wrongs: [102, 91, 88] },
+      { mode: 'Books 1–30 全範圍衝刺模擬考', total: 30, correct: 25, dur: 1120, ago: 1, wrongs: [112, 111, 84, 71, 61] },
+      { mode: '精進班高階模擬 (B19–B30)', total: 20, correct: 17, dur: 740, ago: 7, wrongs: [102, 91, 88] },
     ],
   },
   {
@@ -118,7 +104,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 2,
     skills: makeSkillStats([18, 22], [15, 22], [19, 22], [16, 18]),
     exams: [
-      { mode: 'Book 1–24 全範圍計時衝刺考', total: 30, correct: 23, dur: 1210, ago: 2, wrongs: [112, 111, 102, 91, 61, 51, 41] },
+      { mode: 'Books 1–30 全範圍衝刺模擬考', total: 30, correct: 23, dur: 1210, ago: 2, wrongs: [112, 111, 102, 91, 61, 51, 41] },
       { mode: 'Book 21 單冊測驗', total: 10, correct: 8, dur: 410, ago: 6, wrongs: [102, 106] },
     ],
   },
@@ -135,7 +121,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 1,
     skills: makeSkillStats([17, 20], [15, 20], [18, 20], [15, 18]),
     exams: [
-      { mode: '精進班高階模擬 (B19–B24)', total: 20, correct: 15, dur: 810, ago: 1, wrongs: [112, 111, 91, 84, 71] },
+      { mode: '精進班高階模擬 (B19–B30)', total: 20, correct: 15, dur: 810, ago: 1, wrongs: [112, 111, 91, 84, 71] },
       { mode: '儲備班綜合模擬 (B13–B18)', total: 20, correct: 16, dur: 710, ago: 9, wrongs: [51, 41, 33, 61] },
     ],
   },
@@ -201,7 +187,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 2,
     skills: makeSkillStats([15, 20], [14, 20], [17, 20], [13, 18]),
     exams: [
-      { mode: '精進班高階模擬 (B19–B24)', total: 20, correct: 14, dur: 790, ago: 2, wrongs: [112, 102, 91, 84, 71, 61] },
+      { mode: '精進班高階模擬 (B19–B30)', total: 20, correct: 14, dur: 790, ago: 2, wrongs: [112, 102, 91, 84, 71, 61] },
       { mode: 'Book 19 單冊測驗', total: 10, correct: 8, dur: 380, ago: 8, wrongs: [91, 97] },
     ],
   },
@@ -365,7 +351,7 @@ const DEMO_SEEDS: DemoSeed[] = [
     daysAgo: 4,
     skills: makeSkillStats([14, 20], [12, 20], [16, 20], [14, 18]),
     exams: [
-      { mode: '精進班高階模擬 (B19–B24)', total: 20, correct: 14, dur: 790, ago: 4, wrongs: [112, 111, 102, 91, 84, 71] },
+      { mode: '精進班高階模擬 (B19–B30)', total: 20, correct: 14, dur: 790, ago: 4, wrongs: [112, 111, 102, 91, 84, 71] },
       { mode: 'Book 19 單冊測驗', total: 10, correct: 7, dur: 420, ago: 8, wrongs: [112, 116, 106] },
     ],
   },
@@ -401,6 +387,7 @@ export const DEMO_PROFILES: StudentProfileRecord[] = DEMO_SEEDS.map((s) => {
     placementScore,
     assignedTrack: inferTrackFromScore(placementScore),
     practiceCompletedCount: Math.round(s.lessons * 2.4),
+    completedVideos: VIDEO_BOOKS.filter((b) => s.lessons >= b.id * 4).map((b) => b.videoId),
     skillStats: s.skills,
     lastActiveAt: daysAgoIso(s.daysAgo),
     source: 'demo',

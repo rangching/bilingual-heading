@@ -18,18 +18,21 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import { onAuthStateChanged, type User } from 'firebase/auth';
-import { ALL_QUIZZES, TRACK_META } from '../data/books';
-import { DEFAULT_SCHOOL_CONFIG } from '../data/demoAnalytics';
-import { auth, isFirebaseConfigured } from '../lib/firebase';
+import type { User } from 'firebase/auth';
+import { VIDEO_BOOKS } from '../data/bookIndex';
+import { ALL_QUIZZES } from '../data/books';
+import { VIDEO_QUIZZES } from '../data/videos';
+import { DEFAULT_SCHOOL_CONFIG } from '../data/schoolConfig';
+import { TRACK_META } from '../data/trackMeta';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import {
   checkIsAdmin,
   fetchSchoolAnalyticsData,
-  getDemoMergedAnalytics,
   signInInstructor,
   signOutInstructor,
   updateSchoolConfig,
 } from '../services/cloudSync';
+import { getDemoMergedAnalytics } from '../services/demoMerge';
 import type {
   ExamSubmissionRecord,
   SchoolPublicConfig,
@@ -59,7 +62,7 @@ const SKILL_META: Array<{ key: QuizSkill; label: string }> = [
   { key: 'context', label: '實戰語境' },
 ];
 
-const QUIZ_LOOKUP = new Map(ALL_QUIZZES.map((q) => [q.id, q]));
+const QUIZ_LOOKUP = new Map([...ALL_QUIZZES, ...VIDEO_QUIZZES].map((q) => [q.id, q]));
 
 function daysSince(iso: string): number {
   const diff = Date.now() - new Date(iso).getTime();
@@ -140,22 +143,36 @@ export function InstructorConsoleView({
 
   // Auth listener when Firebase is configured
   useEffect(() => {
-    if (!isFirebaseConfigured || !auth) {
+    if (!isFirebaseConfigured) {
       loadDemoData();
       return;
     }
-    const unsub = onAuthStateChanged(auth, async (user) => {
-      setFbUser(user);
-      if (user && !user.isAnonymous) {
-        const ok = await checkIsAdmin(user.uid);
-        setIsAdmin(ok);
-        if (ok) await loadCloudData();
-      } else {
-        setIsAdmin(false);
-      }
-      setAuthChecked(true);
-    });
-    return () => unsub();
+    let cancelled = false;
+    let unsub: (() => void) | undefined;
+    import('../lib/firebase')
+      .then(({ auth, onAuthStateChanged }) => {
+        if (cancelled) return;
+        unsub = onAuthStateChanged(auth, async (user) => {
+          setFbUser(user);
+          if (user && !user.isAnonymous) {
+            const ok = await checkIsAdmin(user.uid);
+            setIsAdmin(ok);
+            if (ok) await loadCloudData();
+          } else {
+            setIsAdmin(false);
+          }
+          setAuthChecked(true);
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setAuthError('無法載入雲端登入模組，請確認網路後重新整理。');
+        setAuthChecked(true);
+      });
+    return () => {
+      cancelled = true;
+      unsub?.();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -592,7 +609,7 @@ export function InstructorConsoleView({
                   type="button"
                   onClick={loadCloudData}
                   disabled={dataLoading}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-bold hover:bg-white/20 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-3.5 min-h-9 py-2 text-xs font-bold hover:bg-white/20 cursor-pointer"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
                   <span>重新整理</span>
@@ -600,7 +617,7 @@ export function InstructorConsoleView({
                 <button
                   type="button"
                   onClick={() => signOutInstructor()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/50 bg-rose-500/20 px-3.5 py-2 text-xs font-bold text-rose-100 hover:bg-rose-500/30 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/50 bg-rose-500/20 px-3.5 min-h-9 py-2 text-xs font-bold text-rose-100 hover:bg-rose-500/30 cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>登出教官</span>
@@ -646,7 +663,7 @@ export function InstructorConsoleView({
             role="tab"
             aria-selected={tab === id}
             onClick={() => setTab(id)}
-            className={`inline-flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
+            className={`inline-flex flex-1 min-w-[140px] items-center justify-center gap-1.5 rounded-lg px-3 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
               tab === id
                 ? 'bg-[#0a1e3d] text-gold-300 shadow-sm'
                 : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
@@ -664,11 +681,11 @@ export function InstructorConsoleView({
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
             {[
               { label: '已登記學員', value: `${schoolStats.totalStudents}`, unit: '人', tone: 'text-[var(--accent-navy)]' },
-              { label: '7 日活躍人數', value: `${schoolStats.active7d}`, unit: '人', tone: 'text-emerald-600 dark:text-emerald-400' },
+              { label: '7 日活躍人數', value: `${schoolStats.active7d}`, unit: '人', tone: 'text-[var(--success-text)]' },
               { label: '平均修課完成率', value: `${schoolStats.avgLessonPct}`, unit: '%', tone: 'text-[var(--teal-accent)]' },
               { label: '全校平均 ECL', value: `${schoolStats.avgEcl}`, unit: '分', tone: 'text-[var(--accent-gold)]' },
-              { label: `達標率 (≥${schoolConfig.eclPassThreshold})`, value: `${schoolStats.passRate}`, unit: `%`, tone: 'text-sky-600 dark:text-sky-400' },
-              { label: '需關注預警', value: `${schoolStats.riskCount}`, unit: '人', tone: 'text-rose-600 dark:text-rose-400' },
+              { label: `達標率 (≥${schoolConfig.eclPassThreshold})`, value: `${schoolStats.passRate}`, unit: `%`, tone: 'text-[light-dark(#0369a1,#38bdf8)]' },
+              { label: '需關注預警', value: `${schoolStats.riskCount}`, unit: '人', tone: 'text-[var(--danger-text)]' },
             ].map((kpi) => (
               <div key={kpi.label} className="surface-card rounded-xl p-4 shadow-sm">
                 <p className="text-[11px] font-bold text-[var(--text-muted)]">{kpi.label}</p>
@@ -848,7 +865,7 @@ export function InstructorConsoleView({
               value={cohortFilter}
               onChange={(e) => setCohortFilter(e.target.value)}
               aria-label="篩選班隊"
-              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold"
             >
               <option value="ALL">全部班隊（{profiles.length} 人）</option>
               {allCohorts.map((c) => (
@@ -862,7 +879,7 @@ export function InstructorConsoleView({
               value={trackFilter}
               onChange={(e) => setTrackFilter(e.target.value as typeof trackFilter)}
               aria-label="篩選分級班別"
-              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold"
             >
               <option value="ALL">全部分級（初／儲／精）</option>
               <option value="basic">初級班（B1–12｜20–40）</option>
@@ -875,7 +892,7 @@ export function InstructorConsoleView({
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="排序方式"
-              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+              className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold"
             >
               <option value="ecl-asc">ECL 低 → 高（優先關懷）</option>
               <option value="ecl-desc">ECL 高 → 低（排行）</option>
@@ -883,14 +900,14 @@ export function InstructorConsoleView({
               <option value="active">最近活躍優先</option>
             </select>
 
-            <label className="surface-elevated flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold cursor-pointer">
+            <label className="surface-elevated flex items-center gap-2 rounded-lg px-3 min-h-9 py-2 text-xs font-bold cursor-pointer">
               <input
                 type="checkbox"
                 checked={atRiskOnly}
                 onChange={(e) => setAtRiskOnly(e.target.checked)}
                 className="h-4 w-4"
               />
-              <span className="text-rose-600 dark:text-rose-400">
+              <span className="text-[var(--danger-text)]">
                 僅顯示預警名單
               </span>
             </label>
@@ -913,6 +930,7 @@ export function InstructorConsoleView({
                   <th scope="col">分級班別</th>
                   <th scope="col">修課 (120)</th>
                   <th scope="col">實作操練</th>
+                  {VIDEO_BOOKS.length > 0 && <th scope="col">影片</th>}
                   <th scope="col">精通單字</th>
                   <th scope="col">前測 → 最新</th>
                   <th scope="col">最後活躍</th>
@@ -942,7 +960,7 @@ export function InstructorConsoleView({
                               <div className="flex items-center gap-1.5">
                                 <span className="font-bold">{p.displayName}</span>
                                 {p.source === 'local' && (
-                                  <span className="badge-gold rounded px-1.5 py-0.5 text-[9px] font-bold">
+                                  <span className="badge-gold rounded px-1.5 py-0.5 text-[11px] font-bold">
                                     本機實測
                                   </span>
                                 )}
@@ -959,7 +977,7 @@ export function InstructorConsoleView({
                         <td data-label="分級班別">
                           {p.assignedTrack ? (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${TRACK_META[p.assignedTrack].badgeClass}`}
+                              className={`rounded-full px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${TRACK_META[p.assignedTrack].badgeClass}`}
                             >
                               {TRACK_META[p.assignedTrack].labelZh}
                             </span>
@@ -973,6 +991,11 @@ export function InstructorConsoleView({
                         <td data-label="實作操練" className="font-mono text-xs font-semibold text-[var(--teal-accent)]">
                           {p.practiceCompletedCount} 項
                         </td>
+                        {VIDEO_BOOKS.length > 0 && (
+                          <td data-label="影片" className="font-mono text-xs">
+                            {p.completedVideos.length}/{VIDEO_BOOKS.length}
+                          </td>
+                        )}
                         <td data-label="精通單字" className="font-mono text-xs">
                           {p.masteredVocabCount}
                         </td>
@@ -986,8 +1009,8 @@ export function InstructorConsoleView({
                               p.latestEclEstimate === null
                                 ? 'text-[var(--text-muted)]'
                                 : p.latestEclEstimate >= schoolConfig.eclPassThreshold
-                                ? 'text-emerald-600 dark:text-emerald-400'
-                                : 'text-rose-600 dark:text-rose-400'
+                                ? 'text-[var(--success-text)]'
+                                : 'text-[var(--danger-text)]'
                             }
                           >
                             {p.latestEclEstimate ?? '—'}
@@ -1004,7 +1027,7 @@ export function InstructorConsoleView({
                               {reasons.map((r) => (
                                 <span
                                   key={r}
-                                  className="badge-danger inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold"
+                                  className="badge-danger inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-bold"
                                 >
                                   <AlertTriangle className="h-2.5 w-2.5" />
                                   {r}
@@ -1012,7 +1035,7 @@ export function InstructorConsoleView({
                               ))}
                             </div>
                           ) : (
-                            <span className="badge-success inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold">
+                            <span className="badge-success inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold">
                               <CheckCircle2 className="h-3 w-3" />
                               穩定達標
                             </span>
@@ -1021,7 +1044,7 @@ export function InstructorConsoleView({
                       </tr>
                       {isOpen && (
                         <tr key={`${p.ownerUid}-detail`}>
-                          <td colSpan={9} className="!bg-[var(--bg-elevated)] !p-4">
+                          <td colSpan={VIDEO_BOOKS.length > 0 ? 10 : 9} className="!bg-[var(--bg-elevated)] !p-4">
                             <div className="grid gap-4 md:grid-cols-2 text-xs">
                               <div className="space-y-2">
                                 <p className="font-bold text-[var(--accent-navy)]">
@@ -1035,7 +1058,7 @@ export function InstructorConsoleView({
                                         <p className="text-[11px] text-[var(--text-muted)]">{label}</p>
                                         <p className="font-mono text-sm font-extrabold">
                                           {pct(s.correct, s.total)}%{' '}
-                                          <span className="text-[10px] font-normal text-[var(--text-muted)]">
+                                          <span className="text-[11px] font-normal text-[var(--text-muted)]">
                                             ({s.correct}/{s.total})
                                           </span>
                                         </p>
@@ -1155,7 +1178,7 @@ export function InstructorConsoleView({
               <button
                 type="button"
                 onClick={() => exportWeakQuestionsCsv(weaknessData.topWeak)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/50 px-3 py-1.5 text-xs font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/50 px-3 min-h-9 py-1.5 text-xs font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>匯出錯題分析 CSV</span>
@@ -1170,7 +1193,7 @@ export function InstructorConsoleView({
                       <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-xs font-bold text-gold-300">
                         #{idx + 1}
                       </span>
-                      <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                      <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                         Book {w.bookId} · {w.skill}
                       </span>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">
@@ -1182,7 +1205,7 @@ export function InstructorConsoleView({
                     </span>
                   </div>
                   <p className="text-sm font-bold text-[var(--text-primary)]">{w.stemEn}</p>
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
+                  <p className="text-xs text-[var(--success-text)] font-semibold">
                     正解：{w.correctOptionText}
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">{w.explanationZh}</p>
@@ -1209,7 +1232,7 @@ export function InstructorConsoleView({
                 className="surface-elevated flex w-full items-center justify-between rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <FileSpreadsheet className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                  <FileSpreadsheet className="h-5 w-5 text-[var(--success-text)]" />
                   <div>
                     <p className="text-sm font-bold">匯出學員成效總表 CSV</p>
                     <p className="text-xs text-[var(--text-secondary)]">
@@ -1226,7 +1249,7 @@ export function InstructorConsoleView({
                 className="surface-elevated flex w-full items-center justify-between rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
               >
                 <div className="flex items-center gap-3">
-                  <FileSpreadsheet className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+                  <FileSpreadsheet className="h-5 w-5 text-[light-dark(#0369a1,#38bdf8)]" />
                   <div>
                     <p className="text-sm font-bold">匯出歷次測驗明細 CSV</p>
                     <p className="text-xs text-[var(--text-secondary)]">
@@ -1303,7 +1326,7 @@ export function InstructorConsoleView({
                   onChange={(e) => setCfgReserveCutoff(Number(e.target.value))}
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
                 />
-                <p className="text-[10px] text-[var(--text-muted)]">預設 35（對應 35–60）</p>
+                <p className="text-[11px] text-[var(--text-muted)]">預設 35（對應 35–60）</p>
               </div>
               <div className="space-y-1.5">
                 <label htmlFor="cfg-advanced" className="text-xs font-bold">
@@ -1319,7 +1342,7 @@ export function InstructorConsoleView({
                   onChange={(e) => setCfgAdvancedCutoff(Number(e.target.value))}
                   className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono text-sm"
                 />
-                <p className="text-[10px] text-[var(--text-muted)]">預設 65（對應 65–79 含以上）</p>
+                <p className="text-[11px] text-[var(--text-muted)]">預設 65（對應 65–79 含以上）</p>
               </div>
             </div>
 

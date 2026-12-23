@@ -4,6 +4,7 @@ import {
   Anchor,
   BookOpen,
   BookOpenText,
+  CirclePlay,
   CheckCircle2,
   Circle,
   Eye,
@@ -28,11 +29,13 @@ import {
   getBookById,
   getBookEnrichment,
 } from '../data/books';
+import { getPublishedVideo } from '../data/videos';
 import type { AppProgressState, SpeechRate } from '../types/curriculum';
-import { speakDialogue, speakText, stopSpeaking } from '../utils/speech';
+import { speakDialogue, speakText, stopSpeaking, vocabParts } from '../utils/speech';
 import { GrammarDrillsPanel } from './GrammarDrillsPanel';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import { ReadingPassagePanel } from './ReadingPassagePanel';
+import { VideoLessonPanel } from './VideoLessonPanel';
 
 interface CurriculumViewProps {
   bookId: number;
@@ -45,11 +48,14 @@ interface CurriculumViewProps {
   onCompleteReading: (readingId: string) => void;
   onCompleteListening: (listeningId: string) => void;
   onCompleteDrill: (drillId: string) => void;
+  onCompleteVideo: (videoId: string) => void;
+  onSubmitVideoQuiz: (wrongIds: string[], correctIds: string[]) => void;
   onStartBookExam: (bookId: number) => void;
 }
 
 type BookTab =
   | 'lessons'
+  | 'video'
   | 'reading'
   | 'listening'
   | 'drills'
@@ -68,6 +74,8 @@ export function CurriculumView({
   onCompleteReading,
   onCompleteListening,
   onCompleteDrill,
+  onCompleteVideo,
+  onSubmitVideoQuiz,
   onStartBookExam,
 }: CurriculumViewProps) {
   const [activeTab, setActiveTab] = useState<BookTab>('lessons');
@@ -79,6 +87,7 @@ export function CurriculumView({
   const advUpgrade = advBook ? getAdvancedUpgrade(bookId) : undefined;
   const basicBook = !advBook ? getBookById(bookId) : undefined;
   const enrichment = getBookEnrichment(bookId);
+  const videoUnit = getPublishedVideo(bookId);
 
   const lessons = basicBook ? basicBook.lessons : advUpgrade?.lessons ?? [];
   const currentLesson =
@@ -106,6 +115,8 @@ export function CurriculumView({
   useEffect(() => {
     setRevealedIds({});
     setQuickAnswers({});
+    // 換到沒有影片的冊別時，影片分頁會消失
+    if (!getPublishedVideo(bookId)) setActiveTab((tab) => (tab === 'video' ? 'lessons' : tab));
     stopSpeaking();
     setPlayingTurn(null);
   }, [bookId]);
@@ -190,6 +201,7 @@ export function CurriculumView({
 
   const tabs: Array<{ id: BookTab; label: string; icon: typeof BookOpen }> = [
     { id: 'lessons', label: `核心課程 (L1–L4)`, icon: BookOpen },
+    ...(videoUnit ? [{ id: 'video' as BookTab, label: '影片課', icon: CirclePlay }] : []),
     { id: 'reading', label: '閱讀課文', icon: BookOpenText },
     {
       id: 'listening',
@@ -208,12 +220,12 @@ export function CurriculumView({
 
   return (
     <div className="grid gap-6 lg:grid-cols-[265px_minmax(0,1fr)]">
-      {/* Desktop Book Sidebar (Books 1–24) */}
+      {/* Desktop Book Sidebar (Books 1–30) */}
       <aside className="hidden lg:block">
         <div className="surface-card sticky top-[124px] max-h-[calc(100vh-144px)] overflow-y-auto rounded-xl p-3 scroller space-y-4">
           {sidebarGroups.map((group) => (
             <div key={group.label}>
-              <p className="px-2 pb-1.5 font-mono text-[10px] font-bold tracking-wider text-[var(--accent-gold)] uppercase">
+              <p className="px-2 pb-1.5 font-mono text-[11px] font-bold tracking-wider text-[var(--accent-gold)] uppercase">
                 {group.label}
               </p>
               <div className="space-y-1">
@@ -227,7 +239,7 @@ export function CurriculumView({
                         onSelectBookLesson(item.id, 1);
                         setActiveTab('lessons');
                       }}
-                      className={`flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs transition cursor-pointer ${
+                      className={`flex w-full items-center justify-between rounded-lg px-2.5 min-h-9 py-2 text-left text-xs transition cursor-pointer ${
                         active
                           ? 'bg-[#0a1e3d] text-white font-bold ring-1 ring-gold-400/60'
                           : 'text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
@@ -244,7 +256,7 @@ export function CurriculumView({
                         {item.title}
                       </span>
                       <span
-                        className={`ml-1 shrink-0 font-mono text-[10px] ${
+                        className={`ml-1 shrink-0 font-mono text-[11px] ${
                           item.done === 4
                             ? 'text-emerald-400 font-bold'
                             : active
@@ -331,7 +343,7 @@ export function CurriculumView({
             <button
               type="button"
               onClick={() => onStartBookExam(activeBook.id)}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gold-400 px-4 py-2 text-xs font-bold text-navy-950 hover:bg-gold-300 cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gold-400 px-4 min-h-9 py-2 text-xs font-bold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               <GraduationCap className="h-4 w-4" />
               <span>本冊計時測驗 ({activeQuizzes.length}題)</span>
@@ -355,7 +367,7 @@ export function CurriculumView({
           )}
         </section>
 
-        {/* 7 Unified Sub-tabs inside every Book 1–24 */}
+        {/* 7 Unified Sub-tabs inside every Book 1–30 */}
         <div
           role="tablist"
           aria-label="分冊學習分頁"
@@ -372,7 +384,7 @@ export function CurriculumView({
                 setPlayingTurn(null);
                 setActiveTab(id);
               }}
-              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-3 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
                 activeTab === id
                   ? 'bg-[#0a1e3d] text-gold-300 shadow-sm'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]'
@@ -448,7 +460,7 @@ export function CurriculumView({
                     <button
                       type="button"
                       onClick={() => onToggleLessonDone(currentLesson.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
                         isLessonDone
                           ? 'badge-success'
                           : 'border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-gold-500'
@@ -498,7 +510,7 @@ export function CurriculumView({
                           <button
                             type="button"
                             onClick={() => toggleReveal(pattern.id)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-gold-500/50 px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-gold)] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-gold-500/50 px-2.5 min-h-9 py-1 text-[11px] font-semibold text-[var(--accent-gold)] cursor-pointer"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             <span>{zhVisible ? '隱藏中文' : '偷看解析'}</span>
@@ -533,7 +545,7 @@ export function CurriculumView({
                               type="button"
                               onClick={() => speakText(row.text, speechRate)}
                               aria-label={`朗讀例句：${row.text}`}
-                              className="shrink-0 rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                              className="shrink-0 rounded-md inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
                             >
                               <Volume2 className="h-4 w-4" />
                             </button>
@@ -564,6 +576,17 @@ export function CurriculumView({
               </div>
             </article>
           </div>
+        )}
+
+        {activeTab === 'video' && videoUnit && (
+          <VideoLessonPanel
+            key={videoUnit.id}
+            unit={videoUnit}
+            completed={progress.completedVideos.includes(videoUnit.id)}
+            immersionMode={immersionMode}
+            onComplete={onCompleteVideo}
+            onSubmitQuiz={onSubmitVideoQuiz}
+          />
         )}
 
         {/* TAB 2: Reading Passage */}
@@ -616,7 +639,7 @@ export function CurriculumView({
               <button
                 type="button"
                 onClick={handlePlayDialogue}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                className={`inline-flex items-center gap-2 rounded-xl px-4 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
                   playingTurn !== null
                     ? 'bg-rose-600 text-white hover:bg-rose-700'
                     : 'bg-[#0a1e3d] text-gold-300 hover:bg-[#143566]'
@@ -657,7 +680,7 @@ export function CurriculumView({
                             {turn.speaker}
                           </span>
                           {zhVisible && (
-                            <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                            <span className="rounded bg-[var(--bg-surface)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
                               {turn.roleZh}
                             </span>
                           )}
@@ -675,7 +698,7 @@ export function CurriculumView({
                             type="button"
                             onClick={() => toggleReveal(turnKey)}
                             aria-label="顯示或隱藏此句中文"
-                            className="rounded-md p-1.5 text-[var(--accent-gold)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                            className="rounded-md inline-flex h-9 w-9 items-center justify-center text-[var(--accent-gold)] hover:bg-[var(--bg-surface)] cursor-pointer"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -684,7 +707,7 @@ export function CurriculumView({
                           type="button"
                           onClick={() => speakText(turn.lineEn, speechRate)}
                           aria-label={`朗讀：${turn.lineEn}`}
-                          className="rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                          className="rounded-md inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
                         >
                           <Volume2 className="h-4 w-4" />
                         </button>
@@ -719,13 +742,13 @@ export function CurriculumView({
                             {item.pos}
                           </span>
                           {item.isNavySpecial && (
-                            <span className="badge-gold inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                            <span className="badge-gold inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-bold">
                               <Anchor className="h-2.5 w-2.5" />
                               海軍
                             </span>
                           )}
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
+                            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
                               srs === 'mastered'
                                 ? 'badge-success'
                                 : srs === 'learning'
@@ -740,14 +763,26 @@ export function CurriculumView({
                           {item.ipa} · L{item.lessonNumber}
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => speakText(`${item.word}. ${item.exampleEn}`, speechRate)}
-                        aria-label={`朗讀單字與例句 ${item.word}`}
-                        className="rounded-lg bg-[var(--bg-elevated)] p-2 text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
-                      >
-                        <Volume2 className="h-4 w-4" />
-                      </button>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {zhVisible && (
+                          <button
+                            type="button"
+                            onClick={() => speakText(vocabParts(item, true), speechRate)}
+                            aria-label={`中英對照朗讀 ${item.word}`}
+                            className="inline-flex h-9 items-center justify-center rounded-lg bg-[var(--bg-elevated)] px-2 text-[11px] font-bold text-[var(--accent-navy)] cursor-pointer"
+                          >
+                            中英
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => speakText(vocabParts(item), speechRate)}
+                          aria-label={`朗讀單字與例句 ${item.word}`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--accent-navy)] hover:border-gold-500 cursor-pointer"
+                        >
+                          <Volume2 className="h-4 w-4" />
+                        </button>
+                      </div>
                     </div>
 
                     {zhVisible ? (
@@ -771,7 +806,7 @@ export function CurriculumView({
                       {item.collocations.map((col) => (
                         <span
                           key={col}
-                          className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
+                          className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]"
                         >
                           {col}
                         </span>
@@ -814,9 +849,14 @@ export function CurriculumView({
                         </div>
                         <button
                           type="button"
-                          onClick={() => speakText(`${idCard.phrase}. ${idCard.exampleEn}`, speechRate)}
+                          onClick={() => 
+                            speakText(
+                              [{ text: idCard.phrase, gapMs: 450 }, { text: idCard.exampleEn }],
+                              speechRate
+                            )
+                          }
                           aria-label={`朗讀片語 ${idCard.phrase}`}
-                          className="rounded p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                          className="rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                         >
                           <Volume2 className="h-4 w-4" />
                         </button>
@@ -853,7 +893,7 @@ export function CurriculumView({
               <button
                 type="button"
                 onClick={() => onStartBookExam(activeBook.id)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0a1e3d] px-3.5 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0a1e3d] px-3.5 min-h-9 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
               >
                 <GraduationCap className="h-4 w-4" />
                 <span>正式計時模擬考</span>
@@ -868,7 +908,7 @@ export function CurriculumView({
                 <div key={q.id} className="surface-card rounded-xl p-4 sm:p-5 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="space-y-1">
-                      <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold uppercase">
+                      <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                         Q{idx + 1} · {q.skill}
                       </span>
                       <p className="text-sm font-bold leading-relaxed text-[var(--text-primary)] sm:text-base">

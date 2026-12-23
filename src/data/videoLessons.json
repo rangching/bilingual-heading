@@ -1,0 +1,842 @@
+{
+  "2": {
+    "id": "b02-video",
+    "bookId": 2,
+    "titleEn": "Evening Duty Call at the Barracks",
+    "titleZh": "營舍的晚間對話：選擇問句、所有格、現在進行式與問價格",
+    "summaryZh": "晚餐前的營舍裡，兩位軍官聊晚餐、找軍帽的主人、問望遠鏡的價錢。先聽一次全英文對話，再拆解 A or B 選擇問句、Let’s、Whose 與所有格、現在進行式和 How much，最後跟讀並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b02-vq1",
+        "bookId": 2,
+        "skill": "context",
+        "stemEn": "A: Is the meeting on Monday or Tuesday?  B: _____",
+        "options": [
+          "Yes, it is.",
+          "It’s on Tuesday.",
+          "No, it isn’t.",
+          "It’s Tuesday’s."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The question gives two choices, so pick one: “It’s on Tuesday.” Yes or no does not tell the day.",
+        "explanationZh": "or 前後是兩個選項，要直接挑一個，回答 It’s on Tuesday。只說是或不是，對方還是不知道是哪一天；Tuesday’s 是所有格，放在這裡意思不對。"
+      },
+      {
+        "id": "b02-vq2",
+        "bookId": 2,
+        "skill": "context",
+        "stemEn": "You want your classmates to wait here together with you. What do you say?",
+        "options": [
+          "Wait here.",
+          "He’s waiting here.",
+          "Don’t wait here.",
+          "Let’s wait here."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Let’s” includes both the speaker and the listeners. “Wait here” only tells the others to wait.",
+        "explanationZh": "Let’s 包含說話的人和聽的人，才是「我們一起等」；Wait here. 只是叫對方等。"
+      },
+      {
+        "id": "b02-vq3",
+        "bookId": 2,
+        "skill": "grammar",
+        "stemEn": "Two sailors own these sea bags. Which sentence is correct?",
+        "options": [
+          "These are the sailors’ sea bags.",
+          "These are the sailor’s sea bags.",
+          "These are the sailors sea bags.",
+          "These are the sailors’s sea bags."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Sailors” is plural and already ends in “s,” so add only an apostrophe.",
+        "explanationZh": "物主是兩位水兵，複數 sailors 已經有字尾 s，後面只補撇號：sailors’。sailor’s 是一位水兵的。"
+      },
+      {
+        "id": "b02-vq4",
+        "bookId": 2,
+        "skill": "grammar",
+        "stemEn": "A: Who is cleaning the deck?  B: _____",
+        "options": [
+          "Petty Officer Huang does.",
+          "Yes, he is.",
+          "Petty Officer Huang is.",
+          "It’s Petty Officer Huang’s."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Give the name and keep the same verb from the question: “Petty Officer Huang is.”",
+        "explanationZh": "問「誰正在做」時，簡答用名字加上和問句相同的 be 動詞：Petty Officer Huang is。用 does 就和問句的 is 對不上。"
+      },
+      {
+        "id": "b02-vq5",
+        "bookId": 2,
+        "skill": "vocabulary",
+        "stemEn": "You ask a price and hear only one number. The last part is stressed, and the word ends with an “n” sound. How much is it?",
+        "options": [
+          "$60",
+          "$16",
+          "$6",
+          "$80"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Said alone, “sixteen” is usually stressed on the last part and ends with an “n” sound. “Sixty” is stressed on the first part.",
+        "explanationZh": "單獨唸時，sixteen 的重音通常在後面，字尾有鼻音 n；sixty 的重音在前，字尾沒有 n。"
+      }
+    ]
+  },
+  "3": {
+    "id": "b03-video",
+    "bookId": 3,
+    "titleEn": "After Morning PT: Daily Routines and Yesterday",
+    "titleZh": "晨間體能後：每日作息、頻率副詞與 was／were",
+    "summaryZh": "先聽一次林少尉和中尉在晨間體能後的全英文對話，再拆解現在簡單式、頻率副詞的位置、時間介系詞 at／on／in 與 was／were，最後跟讀軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b03-vq1",
+        "bookId": 3,
+        "skill": "context",
+        "stemEn": "Think about the talk after morning PT. Which sentence about Ensign Lin is true?",
+        "options": [
+          "He was at the library yesterday evening.",
+          "He usually wakes up at 0600.",
+          "He runs three miles before breakfast.",
+          "He never shaves in the morning."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "He says, “I always wake up at 0500, shave, and run three miles before breakfast.”",
+        "explanationZh": "林少尉每天 0500 起床、刮鬍子，早餐前跑三英里。他昨天傍晚在基地診所，不在圖書館；0600 是第 7 小節的示範答案，不是他的起床時間。"
+      },
+      {
+        "id": "b03-vq2",
+        "bookId": 3,
+        "skill": "grammar",
+        "stemEn": "A: _____ your roommate _____ breakfast at the galley every day?  B: Yes, he does.",
+        "options": [
+          "Do / eat",
+          "Does / eats",
+          "Is / eat",
+          "Does / eat"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Your roommate” is third-person singular, so use “does” with the base verb “eat.”",
+        "explanationZh": "主詞 your roommate 是第三人稱單數，問句用 does 開頭；does 已經變化，後面的動詞維持原形 eat，不再加 -s。"
+      },
+      {
+        "id": "b03-vq3",
+        "bookId": 3,
+        "skill": "grammar",
+        "stemEn": "Which sentence is correct?",
+        "options": [
+          "The lieutenant checks always her gear first.",
+          "The lieutenant always checks her gear first.",
+          "The lieutenant is always check her gear first.",
+          "The lieutenant does always checks her gear first."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "A frequency adverb goes before an action verb: “always checks.”",
+        "explanationZh": "頻率副詞放在一般動詞前面，所以是 always checks；一般動詞的肯定句不用再加 is 或 does。"
+      },
+      {
+        "id": "b03-vq4",
+        "bookId": 3,
+        "skill": "grammar",
+        "stemEn": "The gym is open _____ night, and we play basketball _____ Saturday morning.",
+        "options": [
+          "at / on",
+          "in / on",
+          "at / in",
+          "on / at"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Say “at night,” but use “on” when you name the day: “on Saturday morning.”",
+        "explanationZh": "晚上固定說 at night；早上前面有了星期幾，就改用 on，所以是 on Saturday morning。"
+      },
+      {
+        "id": "b03-vq5",
+        "bookId": 3,
+        "skill": "grammar",
+        "stemEn": "A: _____ you in the language lab _____?  B: Yes, I was.",
+        "options": [
+          "Was / last night",
+          "Were / yesterday night",
+          "Were / last night",
+          "Are / last night"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Use “were” with “you,” and say “last night,” not “yesterday night.”",
+        "explanationZh": "主詞 you 搭配 were；「昨晚」固定說 last night，不說 yesterday night。回答的 was 也表示問的是過去。"
+      }
+    ]
+  },
+  "4": {
+    "id": "b04-video",
+    "bookId": 4,
+    "titleEn": "Uniform Inspection",
+    "titleZh": "制服檢查：過去簡單式、can／may／must 與 too",
+    "summaryZh": "跟著林少尉準備制服檢查，先聽一次全英文對話，再拆解規則與不規則過去式、-ed 尾音、can／may／must、which 與 too，最後跟讀並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b04-vq1",
+        "bookId": 4,
+        "skill": "context",
+        "stemEn": "Think about the uniform scene. Where can Ensign Lin have the white trousers altered today?",
+        "options": [
+          "At the uniform store on the pier",
+          "At the tailor shop inside the NEX",
+          "At the damage-control drill",
+          "In the barracks laundry room"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The chief suggests the tailor shop inside the NEX and says they can alter the trousers today.",
+        "explanationZh": "士官長建議去海軍福利社裡的裁縫部（the tailor shop inside the NEX），並說今天就能修改。"
+      },
+      {
+        "id": "b04-vq2",
+        "bookId": 4,
+        "skill": "tense",
+        "stemEn": "In which past-tense verb does -ed add an extra syllable?",
+        "options": [
+          "cleaned",
+          "practiced",
+          "wanted",
+          "polished"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Want” ends in a /t/ sound, so -ed is pronounced /ɪd/ and adds a syllable.",
+        "explanationZh": "want 以 /t/ 結尾，-ed 唸 /ɪd/，多一個音節；cleaned 唸 /d/，practiced 與 polished 唸 /t/，都不增加音節。"
+      },
+      {
+        "id": "b04-vq3",
+        "bookId": 4,
+        "skill": "tense",
+        "stemEn": "A: Did you take your jacket to the store?  B: Yes, I did. I _____ it there yesterday.",
+        "options": [
+          "take",
+          "taked",
+          "taken",
+          "took"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "There is no “did” in this sentence, so use the irregular past form “took.”",
+        "explanationZh": "這一句沒有助動詞 did，動詞要用過去式；take 是不規則動詞，過去式是 took。"
+      },
+      {
+        "id": "b04-vq4",
+        "bookId": 4,
+        "skill": "grammar",
+        "stemEn": "A sign says, “You must not use this door.” What does it mean?",
+        "options": [
+          "You may use the door if you want to.",
+          "You don’t have to use the door, but you can.",
+          "Do not use the door.",
+          "You must use the door today."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Must not” is a ban. “Don’t have to” means it is not necessary, but you can choose.",
+        "explanationZh": "must not 表示禁止，所以是「不要使用這扇門」；don’t have to 是「不必」，要不要做可以自己選。"
+      },
+      {
+        "id": "b04-vq5",
+        "bookId": 4,
+        "skill": "context",
+        "stemEn": "Ensign Lin tries on a jacket and says, “It’s too small for me.” What does he need?",
+        "options": [
+          "A larger jacket",
+          "A smaller jacket",
+          "The same size in another color",
+          "Nothing, because it fits very well"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Too small” means smaller than the right size, so he needs a larger one.",
+        "explanationZh": "too small 表示小到不合適，有問題要解決，所以他需要大一點的外套。"
+      }
+    ]
+  },
+  "5": {
+    "id": "b05-video",
+    "bookId": 5,
+    "titleEn": "Sick Call & Departure",
+    "titleZh": "看診與啟航：hurt／sore、will／won’t、There is／are 與量詞",
+    "summaryZh": "跟著陳中尉到醫務室看診，再到碼頭回報補給。先聽一次全英文對話，再拆解說哪裡痛、will 與 won’t、There is／are，以及可數與不可數的問法，最後跟讀並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b05-vq1",
+        "bookId": 5,
+        "skill": "context",
+        "stemEn": "Think about the sick call scene. What does the corpsman tell LTJG Chen to do?",
+        "options": [
+          "Run slowly early in the morning",
+          "Come back to sick call every evening",
+          "Drink less water before the ship leaves",
+          "Rest her ankle and drink plenty of water"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The corpsman says, “Rest your ankle for a few days and drink a lot of water.”",
+        "explanationZh": "醫護兵說 Rest your ankle for a few days and drink a lot of water.，plenty of 和 a lot of 意思相近。本題只考聽懂對話，不是醫療建議。"
+      },
+      {
+        "id": "b05-vq2",
+        "bookId": 5,
+        "skill": "grammar",
+        "stemEn": "Corpsman: “What’s wrong?”  Sailor: “My left wrist _____ right now.”",
+        "options": [
+          "hurt",
+          "is hurts",
+          "hurts",
+          "sore"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Wrist” is singular and the pain is happening now, so use “hurts.”",
+        "explanationZh": "wrist 是單數，又是現在正在痛，動詞用 hurts。sore 是形容詞，前面要有 be 動詞，例如 My wrist is sore."
+      },
+      {
+        "id": "b05-vq3",
+        "bookId": 5,
+        "skill": "tense",
+        "stemEn": "A: Will Ensign Lin join the drill on Friday?  B: Yes, _____.",
+        "options": [
+          "he’ll",
+          "he will",
+          "he wills",
+          "he will joins"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Do not contract “will” at the end of a short “yes” answer, and never add -s after “will.”",
+        "explanationZh": "肯定簡答停在 will，要唸完整，不能縮寫成 he’ll；will 本身不加 s，後面的動詞也用原形。"
+      },
+      {
+        "id": "b05-vq4",
+        "bookId": 5,
+        "skill": "grammar",
+        "stemEn": "The crew still needs _____ ropes and _____ paint.",
+        "options": [
+          "a few … a little",
+          "a little … a few",
+          "many … many",
+          "much … a few"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Ropes” can be counted, so use “a few.” “Paint” is uncountable here, so use “a little.”",
+        "explanationZh": "ropes 是可數複數，用 a few；paint（油漆）在這裡不可數，用 a little。"
+      },
+      {
+        "id": "b05-vq5",
+        "bookId": 5,
+        "skill": "vocabulary",
+        "stemEn": "The frigate has left the pier and is moving out to sea. The frigate is _____.",
+        "options": [
+          "at sick call",
+          "in the galley",
+          "underway",
+          "on the bunk"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "A ship is underway when it is no longer tied to the pier, at anchor, or aground.",
+        "explanationZh": "船解開纜繩、離開碼頭，就是 underway（航行中）；get underway 是「啟航」。"
+      }
+    ]
+  },
+  "6": {
+    "id": "b06-video",
+    "bookId": 6,
+    "titleEn": "Pre-Sail Weather Brief",
+    "titleZh": "啟航前天氣簡報：說天氣、說原因與 give it to him",
+    "summaryZh": "跟著航海官和林上尉做一次啟航前的天氣簡報，先聽全英文對話，再拆解 raining／rainy、I think so 與 because、give 和 buy 的語序、上下車船與 too／either，最後跟讀並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b06-vq1",
+        "bookId": 6,
+        "skill": "context",
+        "stemEn": "Think about the weather brief. What does LT Lin need to do for the navigator?",
+        "options": [
+          "Buy a new weather chart",
+          "Give the envelope to the captain",
+          "Mail a sealed envelope",
+          "Wait for the shuttle at the pier"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The navigator asks LT Lin to mail the envelope. LT Lin will drop it off before 1330.",
+        "explanationZh": "航海官請林上尉寄密封信封，林上尉說會在 1330 前寄出（drop it off before 1330）。"
+      },
+      {
+        "id": "b06-vq2",
+        "bookId": 6,
+        "skill": "grammar",
+        "stemEn": "Take your raincoat! Look out the window. It _____ now.",
+        "options": [
+          "is raining",
+          "is rain",
+          "is very rain",
+          "rainy"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "The rain is falling at this moment, so use “is” + “raining.”",
+        "explanationZh": "雨正在下，用現在進行式 is raining。rain 不是形容詞，不能說 is very rain；rainy 是形容詞，前面少了 be 動詞。"
+      },
+      {
+        "id": "b06-vq3",
+        "bookId": 6,
+        "skill": "grammar",
+        "stemEn": "Which sentence is correct?",
+        "options": [
+          "Because the bus was late, so we walked.",
+          "Because the bus was late, and so we walked.",
+          "Because so the bus was late, we walked.",
+          "Because the bus was late, we walked."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "Use “because” or “so,” not both. After a “because” clause, do not add “so.”",
+        "explanationZh": "because 和 so 只留一個。句首已經用 Because，後半句就不再加 so。"
+      },
+      {
+        "id": "b06-vq4",
+        "bookId": 6,
+        "skill": "grammar",
+        "stemEn": "A: Does the XO have the new schedule?  B: Yes. I _____ this morning.",
+        "options": [
+          "gave to him it",
+          "gave it to him",
+          "gave him to it",
+          "gave it for him"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Put the pronoun “it” right after the verb, then “to” and the person.",
+        "explanationZh": "東西是代名詞 it，緊跟在動詞後面，再接 to 和人：gave it to him。give 搭配 to，不搭配 for。"
+      },
+      {
+        "id": "b06-vq5",
+        "bookId": 6,
+        "skill": "vocabulary",
+        "stemEn": "A small taxi stops in front of you. What does the driver say?",
+        "options": [
+          "Please get on.",
+          "Please get off.",
+          "Please get in.",
+          "Please get up."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "You sit down inside a small taxi, so use “get in.” Use “get on” for a bus, a train or a ship.",
+        "explanationZh": "計程車要彎腰坐進去，上車用 get in；公車、火車、船能在裡面走動，才用 get on。"
+      }
+    ]
+  },
+  "7": {
+    "id": "b07-video",
+    "bookId": 7,
+    "titleEn": "Inspecting the BOQ Stateroom & Reviewing Frigate Specs",
+    "titleZh": "宿舍與巡防艦圖面：外形尺寸、比較級與工具用途",
+    "summaryZh": "跟著 LT Lin 和 LTJG Parker 聊新宿舍、看巡防艦圖面，先聽一次全英文對話，再練習描述外形與尺寸、比較大小、分清 both／the other／another，以及說明工具的用途，最後跟讀軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b07-vq1",
+        "bookId": 7,
+        "skill": "context",
+        "stemEn": "Think about the dialogue. Why does Parker need to submit a work ticket?",
+        "options": [
+          "The microwave is broken.",
+          "The faucet drips all night.",
+          "The bottom drawer is stuck.",
+          "The room is too small."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Parker says the sink faucet drips all night, so he has to submit a work ticket.",
+        "explanationZh": "Parker 說洗手台的水龍頭整晚滴水（the sink faucet drips all night），所以要送修繕單。"
+      },
+      {
+        "id": "b07-vq2",
+        "bookId": 7,
+        "skill": "grammar",
+        "stemEn": "A: How long is the metal box?  B: It is _____.",
+        "options": [
+          "long fifty centimeters",
+          "fifty centimeter long",
+          "fifty long centimeters",
+          "fifty centimeters long"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "Say the number, the unit, and then the adjective. The unit is plural after “fifty.”",
+        "explanationZh": "尺寸的順序是「數字＋單位＋形容詞」；fifty 大於一，單位 centimeters 要加 s。"
+      },
+      {
+        "id": "b07-vq3",
+        "bookId": 7,
+        "skill": "grammar",
+        "stemEn": "The new rug is _____ than the old one.",
+        "options": [
+          "much thicker",
+          "very thicker",
+          "more thicker",
+          "much thick"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Use “much” before a comparative. Do not use “very,” and do not use “more” with “-er.”",
+        "explanationZh": "比較級 thicker 前面用 much 表示差很多；不能用 very，也不能同時用 more 和 -er。"
+      },
+      {
+        "id": "b07-vq4",
+        "bookId": 7,
+        "skill": "context",
+        "stemEn": "There are only two keys on the desk. One opens the front door. _____ opens the drawer.",
+        "options": [
+          "Another key",
+          "Both keys",
+          "The other key",
+          "Other key"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "There are only two keys, so the one that is left is “the other key.”",
+        "explanationZh": "只有兩把鑰匙，剩下的那一把用 the other key；another 是「不限兩個，再多一個」。"
+      },
+      {
+        "id": "b07-vq5",
+        "bookId": 7,
+        "skill": "grammar",
+        "stemEn": "A: What is this flashlight for?  B: We use it _____ dark corners on the ship.",
+        "options": [
+          "for check",
+          "for checking",
+          "to checking",
+          "checking"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Use “for” with the -ing form, or “to” with the base verb: “for checking” or “to check.”",
+        "explanationZh": "說明用途時，for 後面接動詞加 -ing（for checking），to 後面接動詞原形（to check），不能混用。"
+      }
+    ]
+  },
+  "8": {
+    "id": "b08-video",
+    "bookId": 8,
+    "titleEn": "Morning PRT Briefing & Quarterdeck Radio Call",
+    "titleZh": "清晨無線電：說計畫、指方向與轉述命令",
+    "summaryZh": "聽一段艦橋與梯口值更台的晨間通話，練習用 be going to 說計畫、指路與分辨左右舷、用 may／might／could 做推測，再把長官的命令轉述給同學，最後跟讀並重聽通話。",
+    "quizzes": [
+      {
+        "id": "b08-vq1",
+        "bookId": 8,
+        "skill": "context",
+        "stemEn": "Think about the end of the radio call. What does ENS Wu say about the rain?",
+        "options": [
+          "It is going to rain all morning.",
+          "It has already stopped.",
+          "It might stop in about thirty minutes.",
+          "It is going to delay the run until tomorrow."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "He says it “may clear up in thirty minutes.” “May” means it is possible, not certain.",
+        "explanationZh": "他說 it may clear up in thirty minutes，大約三十分鐘後可能放晴。may 與 might 一樣表示有可能，但不確定。"
+      },
+      {
+        "id": "b08-vq2",
+        "bookId": 8,
+        "skill": "grammar",
+        "stemEn": "OOD: “Don’t leave the quarterdeck.”  You tell a classmate: “The OOD told me _____ the quarterdeck.”",
+        "options": [
+          "not to leave",
+          "to not leaving",
+          "don’t leave",
+          "not leave"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Report a negative order with “tell + person + not to + base verb.”",
+        "explanationZh": "轉述否定命令用 tell＋人＋not to＋原形動詞，所以是 told me not to leave。"
+      },
+      {
+        "id": "b08-vq3",
+        "bookId": 8,
+        "skill": "vocabulary",
+        "stemEn": "You are standing on deck and facing the stern (the back of the ship). Where is the starboard side?",
+        "options": [
+          "On your right",
+          "Ahead of you",
+          "Behind you",
+          "On your left"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "Starboard is the right side when you face the bow. It does not move when you turn around, so now it is on your left.",
+        "explanationZh": "右舷（starboard）以面向船艏時的右側為準，不會跟著人轉。面向船艉時，右舷就在你的左手邊。"
+      },
+      {
+        "id": "b08-vq4",
+        "bookId": 8,
+        "skill": "tense",
+        "stemEn": "The plan is set: our class _____ at the corner tomorrow morning.",
+        "options": [
+          "going to meet",
+          "is going to meet",
+          "is going to meeting",
+          "are go to meet"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Use “am/is/are + going to + base verb” for a plan that is already set.",
+        "explanationZh": "已經定好的計畫用 be going to＋原形動詞；主詞 our class 用 is，後面接 meet。"
+      },
+      {
+        "id": "b08-vq5",
+        "bookId": 8,
+        "skill": "grammar",
+        "stemEn": "You have a written report. Ask a senior officer in formal English: “_____ should I give this report?”",
+        "options": [
+          "To who",
+          "Who to",
+          "To whom",
+          "Whom to"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "In formal English, put the preposition first and use “whom” after it: “To whom should I give this report?”",
+        "explanationZh": "正式問句把介系詞放在句首，後面用受格 whom，所以是 To whom。日常對話則常說 Who should I give this report to?"
+      }
+    ]
+  },
+  "9": {
+    "id": "b09-video",
+    "bookId": 9,
+    "titleEn": "Shore Patrol Incident Debrief & Gear Accountability",
+    "titleZh": "美軍岸巡隊問話：說清楚事故經過、給建議、負起責任",
+    "summaryZh": "跟著許中尉與陳上尉接受美軍岸巡隊問話，先聽一次全英文對話，再拆解存提款用語、過去進行式加 when、建議的強度與道歉句型，最後跟讀軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b09-vq1",
+        "bookId": 9,
+        "skill": "context",
+        "stemEn": "Think about the debrief. What had the two officers just done at the credit union?",
+        "options": [
+          "Paid a speeding ticket",
+          "Picked up new life jackets",
+          "Set up an allotment and deposited cash",
+          "Reported a missing tool pouch"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "LTJG Hsu says they had just set up their monthly allotment and deposited cash into their checking accounts.",
+        "explanationZh": "許中尉說他們剛辦好每月薪資劃撥，並把現金存進支票帳戶，所以身上還有收據。"
+      },
+      {
+        "id": "b09-vq2",
+        "bookId": 9,
+        "skill": "tense",
+        "stemEn": "I ______ dinner in the galley when my phone rang.",
+        "options": [
+          "am eating",
+          "was eating",
+          "have eaten",
+          "eat"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Dinner was already in progress, so use “was + V-ing.” The phone call is the sudden event in the simple past.",
+        "explanationZh": "吃晚餐是早就在進行的動作，用 was eating；電話響是突然發生的事，用過去式 rang。"
+      },
+      {
+        "id": "b09-vq3",
+        "bookId": 9,
+        "skill": "grammar",
+        "stemEn": "This deck is wet. You ______ run here, or you could fall.",
+        "options": [
+          "had not better",
+          "had better to not",
+          "didn’t have better",
+          "had better not"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "Put “not” after the whole phrase “had better,” then use the base verb.",
+        "explanationZh": "had better 的否定字放在整組後面，再接原形動詞：had better not run。這句是帶有後果的警告。"
+      },
+      {
+        "id": "b09-vq4",
+        "bookId": 9,
+        "skill": "vocabulary",
+        "stemEn": "I need cash for the weekend trip, so I will ______ sixty dollars ______ my savings.",
+        "options": [
+          "withdraw / from",
+          "deposit / into",
+          "withdraw / into",
+          "deposit / from"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Money comes out of the account, so use “withdraw … from.”",
+        "explanationZh": "需要現金就要把錢從帳戶領出來，用 withdraw … from；存進帳戶才是 deposit … into。"
+      },
+      {
+        "id": "b09-vq5",
+        "bookId": 9,
+        "skill": "grammar",
+        "stemEn": "You arrived late to class. Which apology is correct?",
+        "options": [
+          "I apologize you for being late, Chief.",
+          "I apologize to you for be late, Chief.",
+          "I apologize to you for being late, Chief.",
+          "I apologize for you to be late, Chief."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Use “apologize to + person + for + V-ing.”",
+        "explanationZh": "道歉的對象用 to，原因用 for；原因是動作時改用動名詞：apologize to you for being late。"
+      }
+    ]
+  },
+  "10": {
+    "id": "b10-video",
+    "bookId": 10,
+    "titleEn": "SOP Check, Gear Request & Motor Pool Dispatch",
+    "titleZh": "車輛保養場：規定、客氣請求與工時",
+    "summaryZh": "跟著陳中尉到車輛保養場交檢查表，先聽一次全英文對話，再拆解 be supposed to、Would you mind、It takes 與時間子句，最後跟讀軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b10-vq1",
+        "bookId": 10,
+        "skill": "grammar",
+        "stemEn": "A sign on the engine room door says NO VISITORS. Choose the sentence with the same meaning.",
+        "options": [
+          "Visitors don’t have to go in.",
+          "Visitors are supposed to go in.",
+          "Visitors not suppose to go in.",
+          "Visitors are not supposed to go in."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Not supposed to” means the rules do not allow it. Keep the verb “be” and the final “-d.”",
+        "explanationZh": "門上寫禁止訪客進入，用 are not supposed to 表示規定不准；don’t have to 是「不必」，意思不同。寫的時候 be 動詞和 supposed 的 -d 都不能漏。"
+      },
+      {
+        "id": "b10-vq2",
+        "bookId": 10,
+        "skill": "context",
+        "stemEn": "Your teammate says, “Would you mind carrying this box to the pier?” You are happy to do it. What is the best reply?",
+        "options": [
+          "Yes, I do.",
+          "Not at all.",
+          "Yes, I mind.",
+          "About ten minutes."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Would you mind…?” asks whether you object. “Not at all” means you do not, so you agree to help.",
+        "explanationZh": "Would you mind…？ 問的是「你介不介意」。願意幫忙要回答不介意，也就是 Not at all.；用 Yes 開頭會像是很介意。"
+      },
+      {
+        "id": "b10-vq3",
+        "bookId": 10,
+        "skill": "grammar",
+        "stemEn": "You need to know the time for a job. Which question is correct?",
+        "options": [
+          "How long does it take to paint the boat?",
+          "How long does it takes to paint the boat?",
+          "How long it takes to paint the boat?",
+          "How long does it take paint the boat?"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "After “does,” use the base verb “take,” and then “to” plus the base verb.",
+        "explanationZh": "前面已有助動詞 does，後面用原形 take，再接 to 加原形動詞：How long does it take to paint the boat?"
+      },
+      {
+        "id": "b10-vq4",
+        "bookId": 10,
+        "skill": "tense",
+        "stemEn": "Leave the gate open until the supply truck ______ in.",
+        "options": [
+          "will come",
+          "coming",
+          "comes",
+          "is come"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Use the simple present in a time clause about the future.",
+        "explanationZh": "until 帶出的時間子句雖然說的是以後的事，動詞仍用現在簡單式；主詞是單數，所以用 comes。"
+      },
+      {
+        "id": "b10-vq5",
+        "bookId": 10,
+        "skill": "context",
+        "stemEn": "Think about the dialogue. What does Lieutenant Chen need to do before picking up the liberty pass?",
+        "options": [
+          "Fix the vending machine",
+          "Return the clipboard",
+          "Inflate the spare tire",
+          "Drive Truck 4 to the pier"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "PO1 Miller asks Lieutenant Chen to return the clipboard to the supervisor desk before picking up the liberty pass.",
+        "explanationZh": "上士請陳中尉今晚領外出假條（liberty pass）之前，先把寫字夾板放回督導桌。"
+      }
+    ]
+  },
+  "13": {
+    "id": "b13-video",
+    "bookId": 13,
+    "titleEn": "Mid-Deployment UNREP Coordination & Base Athletics",
+    "titleZh": "整補協調與基地比賽：could／be able to、片語動詞與附和句",
+    "summaryZh": "先聽一次碼頭補給協調的全英文對話，再拆解 could 與 be able to 的差別、片語動詞的代名詞位置，以及 so／too、neither／either 附和句，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b13-vq1",
+        "bookId": 13,
+        "skill": "context",
+        "stemEn": "Think about the supply talk. Why can’t the spare set go out right away?",
+        "options": [
+          "The forklift broke down again this morning",
+          "Nobody turned in the cargo list",
+          "Two parts have not come in yet",
+          "The crew is busy with the tournament"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Senior Chief Miller says two shackles are still on backorder, so the spare set has to wait.",
+        "explanationZh": "Miller 士官長說還有兩個卸扣欠撥待補（on backorder），所以備用組件還不能派發。對話裡的堆高機是裝貨時壞過兩次，但貨已經裝完了；載貨清單已經交出去了。"
+      },
+      {
+        "id": "b13-vq2",
+        "bookId": 13,
+        "skill": "grammar",
+        "stemEn": "The log for yesterday says: “All boxes indoors by 1600. Job done.” Which sentence matches the log?",
+        "options": [
+          "The team will be able to move all the boxes.",
+          "The team was able to move all the boxes.",
+          "The team wasn’t able to move all the boxes.",
+          "The team could move all the boxes if it had a truck."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The job was finished on one past occasion, so use “was able to.”",
+        "explanationZh": "紀錄說的是昨天那一次，而且做完了，所以用 was able to。will be able to 說未來；wasn’t able to 表示沒做到；could … if it had a truck 是假設，不是已經完成的事。"
+      },
+      {
+        "id": "b13-vq3",
+        "bookId": 13,
+        "skill": "grammar",
+        "stemEn": "This is the night watch log. Please _____ to the chief before you leave.",
+        "options": [
+          "hand over it",
+          "it hand over",
+          "hand over to it",
+          "hand it over"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Hand over” is separable, so the pronoun goes between the verb and the particle.",
+        "explanationZh": "hand over（移交）是可以拆開的片語動詞，受詞是代名詞 it 時，一定夾在中間：hand it over。"
+      },
+      {
+        "id": "b13-vq4",
+        "bookId": 13,
+        "skill": "grammar",
+        "stemEn": "LT Reyes: “I have finished the safety course.” ENS Kuo finished it, too. What can ENS Kuo say?",
+        "options": [
+          "So have I.",
+          "So am I.",
+          "So do I.",
+          "Neither have I."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "The first sentence is positive and uses “have,” so answer “So have I.”",
+        "explanationZh": "前一句是肯定句，助動詞是 have，所以附和時用 So have I。am、do 和前一句的助動詞不合；Neither 用來附和否定句。"
+      },
+      {
+        "id": "b13-vq5",
+        "bookId": 13,
+        "skill": "grammar",
+        "stemEn": "My roommate has never been on a submarine, and _____ I.",
+        "options": [
+          "so have",
+          "neither haven’t",
+          "neither have",
+          "either haven’t"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Never” makes the first part negative. Use “neither + positive helping verb + subject.”",
+        "explanationZh": "never 也算否定，所以用 neither 附和；neither 本身已經是否定，後面接肯定的 have。so 用來附和肯定句；either 要放在否定句的句尾：I haven’t either。"
+      }
+    ]
+  }
+}

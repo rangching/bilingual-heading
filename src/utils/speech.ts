@@ -1,15 +1,59 @@
-import type { DialogueTurn, ListeningItem, SpeechRate } from '../types/curriculum';
+import type { DialogueTurn, ListeningItem, SpeechRate, VocabItem } from '../types/curriculum';
+import { audioId, cleanSpeechText, speakerRoles, type VoiceRole } from './audioKey';
 
-let sequenceCancelFlag = false;
+/** 要唸的一段文字。沒指定角色就用英文主聲音；gapMs 是唸完後的停頓。 */
+export interface SpeechPart {
+  text: string;
+  role?: VoiceRole;
+  gapMs?: number;
+}
 
-export function isSpeechSupported(): boolean {
+const AUDIO_BASE = `${import.meta.env.BASE_URL}audio/`;
+const MANIFEST_WAIT_MS = 1500;
+const START_TIMEOUT_MS = 6000;
+
+// 每次播放一個編號；編號變了，先前排定的下一段與回呼就全部作廢，不會疊音
+let session = 0;
+let finishCurrent: (() => void) | null = null;
+
+// 全站共用一個播放器：iOS 只要使用者點過一次，後續接續播放就不會被擋
+let player: HTMLAudioElement | null = null;
+
+let audioIds: Set<string> | null = null;
+let manifestRequest: Promise<void> | null = null;
+
+/** 載入音檔對照表。失敗時先用瀏覽器語音，下次播放再重試。 */
+export function preloadAudioManifest(): Promise<void> {
+  manifestRequest ??= fetch(`${AUDIO_BASE}manifest.json`)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<Partial<Record<VoiceRole, string[]>>>;
+    })
+    .then((data) => {
+      audioIds = new Set(
+        Object.entries(data).flatMap(([role, hashes]) => hashes.map((h) => `${role}-${h}`))
+      );
+    })
+    .catch(() => {
+      manifestRequest = null;
+    });
+  return manifestRequest;
+}
+
+function findAudioUrl({ text, role = 'heart' }: SpeechPart): string | null {
+  // 對話單句重播時不知道原本是哪個角色，所以英文兩個聲音都找
+  const roles: VoiceRole[] = role === 'zh' ? ['zh'] : [role, role === 'heart' ? 'bella' : 'heart'];
+  const id = roles.map((r) => audioId(text, r)).find((x) => audioIds?.has(x));
+  return id ? `${AUDIO_BASE}${id}.mp3` : null;
+}
+
+function isSpeechSupported(): boolean {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-function getPreferredUsVoice(): SpeechSynthesisVoice | null {
-  if (!isSpeechSupported()) return null;
+function getPreferredVoice(zh: boolean): SpeechSynthesisVoice | null {
   const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
+  if (zh) return voices.find((v) => /^zh[-_]TW/i.test(v.lang)) ?? null;
 
   const exactPreferred = [
     'Samantha',
@@ -33,43 +77,133 @@ function getPreferredUsVoice(): SpeechSynthesisVoice | null {
   );
 }
 
-export function stopSpeaking(): void {
-  sequenceCancelFlag = true;
-  if (!isSpeechSupported()) return;
-  try {
-    window.speechSynthesis.cancel();
-  } catch {
-    // ignore synthesis cancellation errors
-  }
-}
-
-export function speakText(
-  text: string,
-  rate: SpeechRate = 1.0,
-  onEnd?: () => void
-): void {
+function speakWithBrowser(part: SpeechPart, rate: SpeechRate, done: () => void): void {
   if (!isSpeechSupported()) {
-    onEnd?.();
+    done();
     return;
   }
-  stopSpeaking();
-  sequenceCancelFlag = false;
-
-  const cleanText = text.replace(/[_]{2,}/g, ' blank ');
-  const utterance = new SpeechSynthesisUtterance(cleanText);
-  utterance.lang = 'en-US';
+  const zh = part.role === 'zh';
+  const utterance = new SpeechSynthesisUtterance(cleanSpeechText(part.text));
+  utterance.lang = zh ? 'zh-TW' : 'en-US';
   utterance.rate = rate;
-  const voice = getPreferredUsVoice();
+  // 瀏覽器只有一個英文聲音，用音高區分對話的第二人
+  utterance.pitch = part.role === 'bella' ? 1.08 : 1.0;
+  const voice = getPreferredVoice(zh);
   if (voice) utterance.voice = voice;
-
-  utterance.onend = () => onEnd?.();
-  utterance.onerror = () => onEnd?.();
-
+  utterance.onend = done;
+  utterance.onerror = done;
   try {
     window.speechSynthesis.speak(utterance);
   } catch {
-    onEnd?.();
+    done();
   }
+}
+
+function playPart(part: SpeechPart, rate: SpeechRate, mine: number, done: () => void): void {
+  const url = findAudioUrl(part);
+  if (!url) {
+    speakWithBrowser(part, rate, done);
+    return;
+  }
+
+  const audio = (player ??= new Audio());
+  let settled = false;
+  const settle = (next: () => void) => {
+    if (settled || mine !== session) return;
+    settled = true;
+    window.clearTimeout(timer);
+    next();
+  };
+  // 音檔載入失敗或太久沒開始播，就改用瀏覽器語音
+  const fallback = () =>
+    settle(() => {
+      audio.onended = audio.onerror = audio.onplaying = null;
+      audio.pause();
+      speakWithBrowser(part, rate, done);
+    });
+  const timer = window.setTimeout(fallback, START_TIMEOUT_MS);
+
+  audio.onplaying = () => window.clearTimeout(timer);
+  audio.onended = () => settle(done);
+  audio.onerror = fallback;
+  audio.src = url;
+  audio.preservesPitch = true;
+  audio.defaultPlaybackRate = rate;
+  audio.playbackRate = rate;
+  audio.play().catch(fallback);
+}
+
+function playParts(
+  parts: SpeechPart[],
+  rate: SpeechRate,
+  onPart?: (index: number) => void,
+  onEnd?: () => void
+): void {
+  stopSpeaking();
+  const mine = session;
+  finishCurrent = onEnd ?? null;
+
+  const playAt = (index: number) => {
+    if (mine !== session) return;
+    if (index >= parts.length) {
+      finishCurrent = null;
+      onEnd?.();
+      return;
+    }
+    onPart?.(index);
+    playPart(parts[index], rate, mine, () => {
+      if (mine !== session) return;
+      const isLast = index + 1 >= parts.length;
+      window.setTimeout(() => playAt(index + 1), isLast ? 0 : (parts[index].gapMs ?? 300));
+    });
+  };
+
+  if (audioIds) {
+    playAt(0);
+    return;
+  }
+  // 對照表通常在閒置時就載好了；還沒好就等一下，逾時改用瀏覽器語音
+  const wait = new Promise<void>((resolve) => window.setTimeout(resolve, MANIFEST_WAIT_MS));
+  void Promise.race([preloadAudioManifest(), wait]).then(() => playAt(0));
+}
+
+/** 停止播放，並通知正在播放的畫面還原狀態。 */
+export function stopSpeaking(): void {
+  session += 1;
+  const finish = finishCurrent;
+  finishCurrent = null;
+  if (player) {
+    player.onended = player.onerror = player.onplaying = null;
+    player.pause();
+  }
+  if (isSpeechSupported()) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore synthesis cancellation errors
+    }
+  }
+  finish?.();
+}
+
+/** 朗讀一段文字，或依序朗讀多段。有配音檔就播音檔，沒有就用瀏覽器語音。 */
+export function speakText(
+  text: string | SpeechPart[],
+  rate: SpeechRate = 1.0,
+  onEnd?: () => void
+): void {
+  playParts(typeof text === 'string' ? [{ text }] : text, rate, undefined, onEnd);
+}
+
+/** 單字＋例句；bilingual 時各接一段中文。 */
+export function vocabParts(v: VocabItem, bilingual = false): SpeechPart[] {
+  if (!bilingual) return [{ text: v.word, gapMs: 450 }, { text: v.exampleEn }];
+  return [
+    { text: v.word, gapMs: 350 },
+    { text: v.meaningZh, role: 'zh', gapMs: 550 },
+    { text: v.exampleEn, gapMs: 350 },
+    { text: v.exampleZh, role: 'zh' },
+  ];
 }
 
 export function speakDialogue(
@@ -77,40 +211,13 @@ export function speakDialogue(
   rate: SpeechRate,
   onTurnChange: (index: number | null) => void
 ): void {
-  if (!isSpeechSupported() || !turns.length) {
-    onTurnChange(null);
-    return;
-  }
-
-  stopSpeaking();
-  sequenceCancelFlag = false;
-
-  const playAt = (index: number) => {
-    if (sequenceCancelFlag || index >= turns.length) {
-      onTurnChange(null);
-      return;
-    }
-    onTurnChange(index);
-    const utterance = new SpeechSynthesisUtterance(turns[index].lineEn);
-    utterance.lang = 'en-US';
-    utterance.rate = rate;
-    // Slight pitch differentiation between alternating speakers
-    utterance.pitch = index % 2 === 0 ? 1.0 : 1.08;
-    const voice = getPreferredUsVoice();
-    if (voice) utterance.voice = voice;
-
-    utterance.onend = () => {
-      if (sequenceCancelFlag) {
-        onTurnChange(null);
-        return;
-      }
-      window.setTimeout(() => playAt(index + 1), 240);
-    };
-    utterance.onerror = () => onTurnChange(null);
-    window.speechSynthesis.speak(utterance);
-  };
-
-  playAt(0);
+  const roles = speakerRoles(turns.map((t) => t.speaker));
+  playParts(
+    turns.map((t, i) => ({ text: t.lineEn, role: roles[i], gapMs: 240 })),
+    rate,
+    onTurnChange,
+    () => onTurnChange(null)
+  );
 }
 
 export function speakListeningItem(
@@ -118,56 +225,21 @@ export function speakListeningItem(
   rate: SpeechRate,
   onStatusChange?: (playing: boolean) => void
 ): void {
-  if (!isSpeechSupported()) {
-    onStatusChange?.(false);
-    return;
-  }
-
-  stopSpeaking();
-  sequenceCancelFlag = false;
-  onStatusChange?.(true);
-
-  const segments: Array<{ text: string; pitch: number; pauseMs: number }> =
-    item.scriptTurns.map((t, idx) => ({
-      text: t.textEn,
-      pitch: idx % 2 === 0 ? 0.98 : 1.09,
-      pauseMs: 320,
-    }));
-
-  segments.push({
-    text: item.questionEn,
-    pitch: 1.0,
-    pauseMs: 0,
-  });
-
-  const playSegment = (index: number) => {
-    if (sequenceCancelFlag || index >= segments.length) {
-      onStatusChange?.(false);
-      return;
-    }
-    const seg = segments[index];
-    const utterance = new SpeechSynthesisUtterance(seg.text);
-    utterance.lang = 'en-US';
-    utterance.rate = rate;
-    utterance.pitch = seg.pitch;
-    const voice = getPreferredUsVoice();
-    if (voice) utterance.voice = voice;
-
-    utterance.onend = () => {
-      if (sequenceCancelFlag) {
-        onStatusChange?.(false);
-        return;
-      }
-      if (index + 1 >= segments.length) {
-        onStatusChange?.(false);
-        return;
-      }
-      const gap = index === item.scriptTurns.length - 1 ? 520 : seg.pauseMs;
-      window.setTimeout(() => playSegment(index + 1), gap);
-    };
-    utterance.onerror = () => onStatusChange?.(false);
-    window.speechSynthesis.speak(utterance);
-  };
-
-  playSegment(0);
+  const roles = speakerRoles(item.scriptTurns.map((t) => t.speaker));
+  const lastTurn = item.scriptTurns.length - 1;
+  playParts(
+    [
+      ...item.scriptTurns.map((t, i) => ({
+        text: t.textEn,
+        role: roles[i],
+        gapMs: i === lastTurn ? 520 : 320,
+      })),
+      { text: item.questionEn },
+    ],
+    rate,
+    (index) => {
+      if (index === 0) onStatusChange?.(true);
+    },
+    () => onStatusChange?.(false)
+  );
 }

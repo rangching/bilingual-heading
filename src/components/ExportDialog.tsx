@@ -97,7 +97,7 @@ export function ExportDialog({
           <button
             type="submit"
             aria-label="關閉匯出視窗"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -139,7 +139,7 @@ export function ExportDialog({
           <button
             type="button"
             onClick={() => {
-              exportFullCurriculumJson(ALL_BOOKS);
+              exportFullCurriculumJson();
               flashNotice(`已下載完整 ${CURRICULUM_STATS.totalBooks} 冊課程 JSON`);
             }}
             className="surface-card flex flex-col gap-2 rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
@@ -162,7 +162,7 @@ export function ExportDialog({
             }}
             className="surface-card flex flex-col gap-2 rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
           >
-            <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-2 text-[var(--success-text)]">
               <FileSpreadsheet className="h-5 w-5" />
               <span className="font-bold">軍用單字表 CSV（Excel）</span>
             </div>
@@ -224,7 +224,7 @@ export function ExportDialog({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 min-h-9 py-1.5 text-xs font-semibold text-[var(--danger-text)] hover:bg-rose-500/10 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>重置所有學習進度</span>
@@ -234,7 +234,7 @@ export function ExportDialog({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                className="rounded-lg border border-[var(--border-strong)] px-3 min-h-9 py-1.5 text-xs font-semibold cursor-pointer"
               >
                 取消
               </button>
@@ -245,7 +245,7 @@ export function ExportDialog({
                   setConfirmReset(false);
                   flashNotice('已重置所有本機學習進度');
                 }}
-                className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
+                className="rounded-lg bg-rose-600 px-3 min-h-9 py-1.5 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
               >
                 確認重置
               </button>

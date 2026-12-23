@@ -38,6 +38,7 @@ export interface StudentProfileRecord {
   placementScore: number | null;
   assignedTrack: TrackTier | null;
   practiceCompletedCount: number;
+  completedVideos: string[];
   skillStats: SkillStatsMap;
   lastActiveAt: string;
   source?: 'cloud' | 'local' | 'demo';

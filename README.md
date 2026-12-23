@@ -52,7 +52,7 @@
 ## 技術架構
 
 - **Frontend**：Vite 8 + React 19 + TypeScript + Tailwind CSS v4 + Lucide Icons
-- **Audio**：Web Speech API（`en-US` 美式語音朗讀與對話連續播放）
+- **Audio**：全站教材朗讀為預先錄製的 AI 合成語音（`public/audio/`，按下播放時才下載）；沒有音檔或載入失敗時退回瀏覽器的 Web Speech API
 - **Persistence**：`localStorage` 自動保存進度、SRS 分級、錯題本與測驗紀錄
 - **CI/CD**：GitHub Actions 自動執行資料驗證、型別檢查、建置並部署至 GitHub Pages
 
@@ -67,7 +67,19 @@ npm install
 # 啟動本機開發伺服器
 npm run dev
 
-# 驗證 12 冊課程資料完整性
+# 修改教材後，重新產生首頁用的書目索引（沒更新時 verify:data 會失敗）
+npm run build:index
+
+# 補錄配音（需 Voicebox）。只錄新增或讀法有變的段落；第 0 冊＝軍階、縮寫例句、口令與時態對照
+~/.manim-env/bin/python scripts/build-audio.py --book $(seq 0 30)
+
+# 用 Whisper 轉回文字比對，列出可能唸錯的段落（錄好的檔案不會更動）
+~/.manim-env/bin/python scripts/build-audio.py --book $(seq 0 30) --verify
+
+# 指定段落換一個 seed 重錄（編號取自比對結果）
+~/.manim-env/bin/python scripts/build-audio.py --book $(seq 0 30) --redo <編號>
+
+# 驗證 30 冊 × 120 課課程資料完整性
 npm run verify:data
 
 # TypeScript 型別檢查
@@ -76,6 +88,23 @@ npm run typecheck
 # 建置正式版（輸出至 dist/）
 npm run build
 ```
+
+**配音讀法**：縮寫、軍中時刻、人名地名與破音字的唸法都寫在 `scripts/pronunciation.json`，只影響聲音，不影響畫面文字；改完重跑補錄指令，受影響的段落會自動重錄。英文為 Kokoro 的 Heart（主聲音）與 Bella（對話第二人），中文為 Voicebox 的「好女聲」。ALCPT 官方題本不產生音檔。
+
+### 影片課上線（每冊一支）
+
+影片課的入口在該冊影片上線後才會出現。影片先上傳 YouTube 並設為「不公開」或「公開」（私人影片無法嵌入），再執行：
+
+```bash
+# 從影片單元資料夾的 *_chapters.json 與 *_bilingual.srt 產生小節與逐字稿，並登記 YouTube 編號
+python3 scripts/build-video-unit.py --book 1 --unit <影片單元資料夾> --youtube <影片編號> --duration <片長秒數>
+npm run build:index && npm run verify:data
+
+# 下架某一冊影片
+python3 scripts/build-video-unit.py --book 1 --unpublish && npm run build:index
+```
+
+Book 2 起的影片標題、摘要與 5 題小測驗，由上面的指令從影片單元的 `web/lesson.json` 寫入 `src/data/videoLessons.json`；Book 1 寫在 `src/data/videos.ts`。
 
 ---
 

@@ -22,6 +22,7 @@ export const DEFAULT_PROGRESS: AppProgressState = {
   completedReadings: [],
   completedListeningIds: [],
   completedDrillIds: [],
+  completedVideos: [],
 };
 
 function isTrackTier(val: unknown): val is TrackTier {
@@ -61,6 +62,7 @@ export function loadProgress(): AppProgressState {
         ? parsed.completedListeningIds
         : [],
       completedDrillIds: Array.isArray(parsed.completedDrillIds) ? parsed.completedDrillIds : [],
+      completedVideos: Array.isArray(parsed.completedVideos) ? parsed.completedVideos : [],
     };
   } catch {
     return DEFAULT_PROGRESS;
@@ -111,19 +113,26 @@ export function updateVocabSrs(
   };
 }
 
-export function recordExamResult(
+/** 只更新錯題本，不留測驗紀錄（影片小測驗題數少，不列入 ECL 預估）。 */
+export function updateWrongQuestions(
   state: AppProgressState,
-  attempt: ExamAttempt,
   newWrongIds: string[],
   correctedIds: string[]
 ): AppProgressState {
   const wrongSet = new Set(state.wrongQuestionIds);
   for (const id of correctedIds) wrongSet.delete(id);
   for (const id of newWrongIds) wrongSet.add(id);
+  return { ...state, wrongQuestionIds: Array.from(wrongSet) };
+}
 
+export function recordExamResult(
+  state: AppProgressState,
+  attempt: ExamAttempt,
+  newWrongIds: string[],
+  correctedIds: string[]
+): AppProgressState {
   return {
-    ...state,
-    wrongQuestionIds: Array.from(wrongSet),
+    ...updateWrongQuestions(state, newWrongIds, correctedIds),
     examHistory: [attempt, ...state.examHistory].slice(0, 30),
   };
 }
@@ -164,5 +173,13 @@ export function markDrillDone(state: AppProgressState, drillId: string): AppProg
   return {
     ...state,
     completedDrillIds: [...state.completedDrillIds, drillId],
+  };
+}
+
+export function markVideoDone(state: AppProgressState, videoId: string): AppProgressState {
+  if (state.completedVideos.includes(videoId)) return state;
+  return {
+    ...state,
+    completedVideos: [...state.completedVideos, videoId],
   };
 }

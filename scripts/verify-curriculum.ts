@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import {
   ALL_ADVANCED_BOOKS,
   ALL_BOOKS,
@@ -19,6 +20,9 @@ import {
 } from '../src/data/books/index.ts';
 import { TENSE_CONTRASTS, TENSE_MATRIX } from '../src/data/tenseMatrix.ts';
 import { MILITARY_ACRONYMS, NAVAL_COMMAND_PHRASES, NAVY_RANKS } from '../src/data/navyReference.ts';
+import { VIDEO_UNITS } from '../src/data/videos.ts';
+import type { VideoTranscript } from '../src/types/curriculum.ts';
+import { computeBookIndex } from './book-index.ts';
 
 function assert(condition: boolean, message: string): void {
   if (!condition) {
@@ -156,6 +160,42 @@ assert(CURRICULUM_STATS.totalDialogues === 30, `總對話段數應為 30，實�
 assert(buildPlacementExam().length === 24, '24 題分級前測題數不正確');
 assert(TENSE_MATRIX.length >= 12 && TENSE_CONTRASTS.length >= 6 && NAVY_RANKS.length === 19, '參考表數量異常');
 assert(MILITARY_ACRONYMS.length >= 24 && NAVAL_COMMAND_PHRASES.length >= 12, '縮寫與口令數量異常');
+
+const quizIds = new Set(ALL_QUIZZES.map((q) => q.id));
+const videoBookIds = new Set<number>();
+for (const v of VIDEO_UNITS) {
+  assert(v.bookId >= 1 && v.bookId <= 30 && !videoBookIds.has(v.bookId), `${v.id} 冊別無效或重複`);
+  videoBookIds.add(v.bookId);
+  assert(v.quizzes.length === 5, `${v.id} 小測驗應為 5 題，實際 ${v.quizzes.length}`);
+  for (const q of v.quizzes) {
+    assert(!quizIds.has(q.id), `重複的 quizId: ${q.id}`);
+    quizIds.add(q.id);
+    assert(q.bookId === v.bookId && new Set(q.options).size === 4, `${q.id} 冊別不符或選項重複`);
+  }
+
+  const file = new URL(`../public/video/b${String(v.bookId).padStart(2, '0')}.json`, import.meta.url);
+  if (!v.youtubeId) continue;
+  assert(/^[\w-]{11}$/.test(v.youtubeId), `${v.id} YouTube 編號格式錯誤：${v.youtubeId}`);
+  assert(v.durationSec > 0, `${v.id} 缺少片長`);
+  assert(existsSync(file), `${v.id} 已上線但缺少逐字稿檔，請執行 scripts/build-video-unit.py`);
+  const { segments, lines } = JSON.parse(readFileSync(file, 'utf-8')) as VideoTranscript;
+  assert(segments.length >= 2 && lines.length >= 1, `${v.id} 小節或逐字稿是空的`);
+  for (const [name, items] of [['小節', segments], ['逐字稿', lines]] as const) {
+    items.forEach((item, i) => {
+      assert(i === 0 || item.t > items[i - 1].t, `${v.id} ${name}第 ${i + 1} 項時間沒有遞增`);
+      assert(item.t >= 0 && item.t < v.durationSec, `${v.id} ${name}第 ${i + 1} 項超出片長`);
+    });
+  }
+  lines.forEach((l, i) => {
+    assert(l.end > l.t, `${v.id} 逐字稿第 ${i + 1} 句結束時間早於開始`);
+    assert(Boolean(l.zh || l.en), `${v.id} 逐字稿第 ${i + 1} 句沒有文字`);
+  });
+}
+
+assert(
+  readFileSync(new URL('../src/data/bookIndex.json', import.meta.url), 'utf-8') === computeBookIndex(),
+  '首頁書目索引與教材不一致，請執行 npm run build:index'
+);
 
 console.log('✅ 所有 Books 1–30 實體課本級資料驗證全部通過！');
 console.table({

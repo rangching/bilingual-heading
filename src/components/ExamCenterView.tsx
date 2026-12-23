@@ -29,6 +29,7 @@ import {
   buildPlacementExam,
   getQuestionTrack,
 } from '../data/books';
+import { VIDEO_QUIZZES } from '../data/videos';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import type { SchoolPublicConfig } from '../types/analytics';
 import type {
@@ -62,6 +63,8 @@ interface ExamCenterViewProps {
     newWrongIds: string[],
     correctedIds: string[]
   ) => void;
+  /** 作答中為 true；離開頁面前用來詢問使用者。 */
+  onActiveChange: (active: boolean) => void;
 }
 
 const SKILL_LABELS: Record<QuizSkill, string> = {
@@ -92,6 +95,7 @@ export function ExamCenterView({
   onCompletePlacement,
   onCompleteListening,
   onSubmitExam,
+  onActiveChange,
 }: ExamCenterViewProps) {
   const [stage, setStage] = useState<'lobby' | 'taking' | 'listening' | 'result'>('lobby');
   const [listeningPool, setListeningPool] = useState(ALL_LISTENING_ITEMS.slice(0, 10));
@@ -257,6 +261,19 @@ export function ExamCenterView({
     return () => stopSpeaking();
   }, []);
 
+  // 作答中切換頁面由 App 詢問；關閉或重新整理分頁由瀏覽器詢問
+  useEffect(() => {
+    if (stage !== 'taking') return;
+    onActiveChange(true);
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => {
+      onActiveChange(false);
+      window.removeEventListener('beforeunload', warn);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
   const formatTimer = (sec: number) => {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -268,7 +285,7 @@ export function ExamCenterView({
     if (!assigned) return null;
     if (assigned === track) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-gold-400 px-2.5 py-0.5 text-[10px] font-extrabold text-navy-950">
+        <span className="inline-flex items-center gap-1 rounded-full bg-gold-400 px-2.5 py-0.5 text-[11px] font-extrabold text-navy-950">
           <Star className="h-3 w-3 fill-current" />
           你的推薦專屬題庫
         </span>
@@ -276,21 +293,21 @@ export function ExamCenterView({
     }
     if (TRACK_META[track].order > TRACK_META[assigned].order) {
       return (
-        <span className="badge-gold inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold">
+        <span className="badge-gold inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold">
           <Rocket className="h-3 w-3" />
           向上跨級挑戰
         </span>
       );
     }
     return (
-      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+      <span className="rounded-full bg-[var(--bg-elevated)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
         基礎複習區
       </span>
     );
   };
 
   if (stage === 'lobby') {
-    const wrongPool = ALL_QUIZZES.filter((q) =>
+    const wrongPool = [...ALL_QUIZZES, ...VIDEO_QUIZZES].filter((q) =>
       progress.wrongQuestionIds.includes(q.id)
     );
     const assignedMeta = progress.assignedTrack ? TRACK_META[progress.assignedTrack] : null;
@@ -382,7 +399,7 @@ export function ExamCenterView({
           >
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                   Books 1–12 · ECL 20–40 · 120 題
                 </span>
                 {renderTrackBadge('basic')}
@@ -397,7 +414,7 @@ export function ExamCenterView({
                 value={selectedBasicBook}
                 onChange={(e) => setSelectedBasicBook(Number(e.target.value))}
                 aria-label="選擇初級班冊別"
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 {ALL_BOOKS.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -438,7 +455,7 @@ export function ExamCenterView({
           >
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="badge-gold rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                <span className="badge-gold rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                   Books 13–18 · ECL 35–60 · 90 題
                 </span>
                 {renderTrackBadge('reserve')}
@@ -453,7 +470,7 @@ export function ExamCenterView({
                 value={selectedReserveBook}
                 onChange={(e) => setSelectedReserveBook(Number(e.target.value))}
                 aria-label="選擇儲備班冊別"
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 {LEVEL_III_BOOKS.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -494,7 +511,7 @@ export function ExamCenterView({
           >
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-[10px] font-bold text-gold-300">
+                <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-[11px] font-bold text-gold-300">
                   Books 19–30 · ECL 65–95+ · {TRACK_QUIZZES.advanced.length} 題
                 </span>
                 {renderTrackBadge('advanced')}
@@ -509,7 +526,7 @@ export function ExamCenterView({
                 value={selectedAdvBook}
                 onChange={(e) => setSelectedAdvBook(Number(e.target.value))}
                 aria-label="選擇精進班冊別"
-                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 {[...LEVEL_IV_BOOKS, ...LEVEL_V_BOOKS].map((b) => (
                   <option key={b.id} value={b.id}>
@@ -548,7 +565,7 @@ export function ExamCenterView({
         <section className="grid gap-4 md:grid-cols-3">
           <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-2 border-gold-500/40 p-5">
             <div className="space-y-1">
-              <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[10px] font-extrabold text-navy-950">
+              <span className="rounded bg-gold-400 px-2 py-0.5 font-mono text-[11px] font-extrabold text-navy-950">
                 30 題 · 限時 22 分鐘 · B1–30
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
@@ -572,7 +589,7 @@ export function ExamCenterView({
 
           <div className="surface-card flex flex-col justify-between gap-3 rounded-2xl border-2 border-sky-500/35 p-5">
             <div className="space-y-1">
-              <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+              <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                 10 題 · 純聽力專訓
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">
@@ -597,7 +614,7 @@ export function ExamCenterView({
 
           <div className="surface-card flex flex-col justify-between rounded-2xl p-5 space-y-3">
             <div className="space-y-1">
-              <span className="badge-danger rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+              <span className="badge-danger rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                 錯題消滅 · {wrongPool.length} 題
               </span>
               <h2 className="text-base font-extrabold text-[var(--text-primary)]">錯題本專攻複習</h2>
@@ -635,7 +652,7 @@ export function ExamCenterView({
                   <p className="text-[var(--text-secondary)]">
                     答對 {h.correctCount}/{h.totalQuestions} · 用時 {formatTimer(h.durationSec)}
                   </p>
-                  <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
                     {new Date(h.timestamp).toLocaleString('zh-TW')}
                   </p>
                 </div>
@@ -653,7 +670,7 @@ export function ExamCenterView({
         <button
           type="button"
           onClick={() => setStage('lobby')}
-          className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold hover:border-gold-500 cursor-pointer"
+          className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 min-h-9 py-2 text-xs font-bold hover:border-gold-500 cursor-pointer"
         >
           ← 返回分級題庫大廳
         </button>
@@ -686,9 +703,9 @@ export function ExamCenterView({
             <button
               type="button"
               onClick={() => setAutoPlayAudio((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                 autoPlayAudio
-                  ? 'border-emerald-500/60 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  ? 'border-emerald-500/60 bg-emerald-500/15 text-[var(--success-text)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
               }`}
               title="切換題目時自動朗讀題幹語音（仿 ALCPT 考場節奏）"
@@ -699,7 +716,7 @@ export function ExamCenterView({
             <button
               type="button"
               onClick={() => setHideStemTranscript((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                 hideStemTranscript
                   ? 'border-gold-500/70 bg-[var(--gold-badge-bg)] text-[var(--text-primary)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
@@ -720,7 +737,7 @@ export function ExamCenterView({
             <button
               type="button"
               onClick={finishExam}
-              className="rounded-lg bg-gold-400 px-3.5 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+              className="rounded-lg bg-gold-400 px-3.5 min-h-9 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               立即交卷
             </button>
@@ -734,7 +751,7 @@ export function ExamCenterView({
                 <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                   {q.skill}
                 </span>
-                <span className="badge-gold rounded px-2 py-0.5 text-[10px] font-bold">
+                <span className="badge-gold rounded px-2 py-0.5 text-[11px] font-bold">
                   {TRACK_META[qTrack].labelZh}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">Book {q.bookId}</span>
@@ -742,7 +759,7 @@ export function ExamCenterView({
                   <button
                     type="button"
                     onClick={() => setStemRevealed((prev) => !prev)}
-                    className="inline-flex items-center gap-1 rounded border border-gold-500/50 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded border border-gold-500/50 px-2 min-h-9 py-0.5 text-[11px] font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
                   >
                     {stemRevealed ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                     <span>{stemRevealed ? '隱藏逐字稿' : '顯示題幹逐字稿'}</span>
@@ -804,7 +821,7 @@ export function ExamCenterView({
               type="button"
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
-              className="rounded-lg border border-[var(--border-strong)] px-4 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer"
+              className="rounded-lg border border-[var(--border-strong)] px-4 min-h-9 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer"
             >
               上一題
             </button>
@@ -812,7 +829,7 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() => setCurrentIdx((prev) => prev + 1)}
-                className="rounded-lg bg-[#0a1e3d] px-4 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+                className="rounded-lg bg-[#0a1e3d] px-4 min-h-9 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
               >
                 下一題 →
               </button>
@@ -820,7 +837,7 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={finishExam}
-                className="rounded-lg bg-gold-400 px-5 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+                className="rounded-lg bg-gold-400 px-5 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
               >
                 完成並查看結果
               </button>
@@ -839,7 +856,7 @@ export function ExamCenterView({
                   key={item.id}
                   type="button"
                   onClick={() => setCurrentIdx(idx)}
-                  className={`h-8 w-8 rounded-lg font-mono text-xs font-bold transition cursor-pointer ${
+                  className={`h-9 w-9 rounded-lg font-mono text-xs font-bold transition cursor-pointer ${
                     isCurrent
                       ? 'bg-gold-400 text-navy-950 ring-2 ring-[#0a1e3d]'
                       : isDone
@@ -921,14 +938,14 @@ export function ExamCenterView({
                         15
                       )
                     }
-                    className="rounded-xl bg-gold-400 px-4 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+                    className="rounded-xl bg-gold-400 px-4 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
                   >
                     立即開始{TRACK_META[lastPlacement.track].labelZh}專屬題庫 →
                   </button>
                   <button
                     type="button"
                     onClick={() => setStage('lobby')}
-                    className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold hover:bg-white/20 cursor-pointer"
+                    className="rounded-xl border border-white/25 bg-white/10 px-4 min-h-9 py-2 text-xs font-semibold hover:bg-white/20 cursor-pointer"
                   >
                     返回三班題庫大廳
                   </button>
@@ -974,7 +991,7 @@ export function ExamCenterView({
                 <button
                   type="button"
                   onClick={() => setStage('lobby')}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-4 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-4 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>返回測驗大廳</span>
@@ -982,7 +999,7 @@ export function ExamCenterView({
                 <button
                   type="button"
                   onClick={() => setWrongOnly((p) => !p)}
-                  className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold hover:bg-white/20 cursor-pointer"
+                  className="rounded-xl border border-white/25 bg-white/10 px-4 min-h-9 py-2 text-xs font-semibold hover:bg-white/20 cursor-pointer"
                 >
                   {wrongOnly ? '顯示全部題目解析' : '僅檢視答錯題目'}
                 </button>
@@ -1075,7 +1092,7 @@ export function ExamCenterView({
                       type="button"
                       onClick={() => speakText(q.stemEn, speechRate)}
                       aria-label="朗讀題幹"
-                      className="rounded p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                      className="rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                     >
                       <Volume2 className="h-4 w-4" />
                     </button>
@@ -1083,14 +1100,14 @@ export function ExamCenterView({
                   <p className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>
                   <p className="text-xs text-[var(--text-secondary)]">
                     你的答案：
-                    <strong className={ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
+                    <strong className={ok ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'}>
                       {picked !== undefined
                         ? `${String.fromCharCode(65 + picked)}. ${q.options[picked]}`
                         : '未作答'}
                     </strong>
                     {' · '}
                     正確答案：
-                    <strong className="text-emerald-600 dark:text-emerald-400">
+                    <strong className="text-[var(--success-text)]">
                       {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
                     </strong>
                   </p>

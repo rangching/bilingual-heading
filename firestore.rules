@@ -30,7 +30,7 @@ rules_version = '2';
 //
 // Collection: studentProfiles
 //   Document ID: {uid} (must equal request.auth.uid)
-//   Fields (strict schema - exact 18 keys):
+//   Fields (strict schema - exact 18 keys, or 19 with the optional completedVideos):
 //     - ownerUid: string (required, immutable, == request.auth.uid)
 //     - classCohort: string (required, 1..40 chars)
 //     - studentId: string (required, 1..30 chars)
@@ -46,6 +46,8 @@ rules_version = '2';
 //     - placementScore: number | null (required, 0..100 if non-null)
 //     - assignedTrack: string | null (required, 'basic' | 'reserve' | 'advanced' if non-null)
 //     - practiceCompletedCount: number (required, 0..650)
+//     - completedVideos: list<string> (optional, 0..30 items; absent in clients
+//                        released before the video lessons)
 //     - skillStats: map (required, exact keys: grammar, tense, vocabulary, context;
 //                        each has exact keys: correct, total as numbers >= 0,
 //                        total <= 600000, correct <= total)
@@ -227,7 +229,11 @@ service cloud.firestore {
         'lastActiveAt',
         'updatedAt'
       ];
-      return hasExactFields(data, allowedFields) &&
+      return (
+               hasExactFields(data, allowedFields) ||
+               (hasExactFields(data, allowedFields.concat(['completedVideos'])) &&
+                isValidStringIdList(data.completedVideos, 30, 64))
+             ) &&
              data.ownerUid == uid &&
              data.ownerUid == request.auth.uid &&
              isValidString(data.classCohort, 1, 40) &&

@@ -59,11 +59,11 @@ export function GrammarDrillsPanel({
                 <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-xs font-bold text-gold-300">
                   D{idx + 1}
                 </span>
-                <span className={`${meta.cls} rounded px-2 py-0.5 text-[10px] font-bold`}>
+                <span className={`${meta.cls} rounded px-2 py-0.5 text-[11px] font-bold`}>
                   {meta.label}
                 </span>
                 {isDone && (
-                  <span className="badge-success inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                  <span className="badge-success inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-bold">
                     <CheckCircle2 className="h-3 w-3" />
                     通過
                   </span>

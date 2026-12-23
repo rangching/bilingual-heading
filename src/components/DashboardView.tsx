@@ -4,6 +4,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Compass,
   GraduationCap,
   Layers,
@@ -13,18 +14,70 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react';
-import {
-  CURRICULUM_STATS,
-  LEVEL_I_BOOKS,
-  LEVEL_II_BOOKS,
-  LEVEL_III_BOOKS,
-  LEVEL_IV_BOOKS,
-  LEVEL_V_BOOKS,
-  TRACK_META,
-} from '../data/books';
+import { BOOK_SUMMARIES, CURRICULUM_STATS, VIDEO_BOOKS, type BookSummary } from '../data/bookIndex';
+import { TRACK_META } from '../data/trackMeta';
 import type { CloudSyncStatus, SchoolPublicConfig, StudentIdentity } from '../types/analytics';
-import type { AdvancedBook, AppProgressState, AppView, Book } from '../types/curriculum';
+import type { AppProgressState, AppView, LevelId, TrackTier } from '../types/curriculum';
 import { RocnaCrest } from './RocnaCrest';
+
+interface BookSection {
+  key: string;
+  track: TrackTier;
+  levels: LevelId[];
+  icon: typeof Award;
+  iconClass: string;
+  title: string;
+  summary: string;
+  badge: string;
+  badgeClass: string;
+}
+
+const BOOK_SECTIONS: BookSection[] = [
+  {
+    key: 'basic',
+    track: 'basic',
+    levels: [1, 2],
+    icon: ShieldCheck,
+    iconClass: 'text-[var(--accent-navy)]',
+    title: '初級班 · Level I–II 基礎軍語與核心時態（Books 1–12）',
+    summary: '目標 ECL 20–40：完整 48 課精編教材、三大基礎時態、完成式與 12 段 Lackland AFB 情境對話',
+    badge: '312 詞 · 120 題基礎題庫',
+    badgeClass: 'badge-teal',
+  },
+  {
+    key: 'reserve',
+    track: 'reserve',
+    levels: [3],
+    icon: Anchor,
+    iconClass: 'text-[var(--accent-gold)]',
+    title: '儲備班 · Level III 進階文法與實戰（Books 13–18）',
+    summary: '目標 ECL 35–60：被動語態、第二類假設、過去情態動詞、附加問句、使役動詞與動名詞／不定詞',
+    badge: '120 詞 · 90 題進階題庫',
+    badgeClass: 'badge-gold',
+  },
+  {
+    key: 'advanced-4',
+    track: 'advanced',
+    levels: [4],
+    icon: Sparkles,
+    iconClass: 'text-amber-500',
+    title: '精進班 · Level IV 高階句型與閱讀推論（Books 19–24）',
+    summary: '目標 ECL 65–79（精進班核心）：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論',
+    badge: '120 詞 · 90 題 Level IV 題庫',
+    badgeClass: 'bg-[#0a1e3d] text-gold-300',
+  },
+  {
+    key: 'advanced-5',
+    track: 'advanced',
+    levels: [5],
+    icon: Award,
+    iconClass: 'text-amber-400',
+    title: '精進班 · Level V 高標衝刺與聯戰戰略（Books 25–30）',
+    summary: '目標 ECL 80–95+（精進班高標衝刺）：潛艦核能、航安技令、未來完成進行式、使役結構、水翼工程、完成不定詞／動名詞與主動詞一致',
+    badge: '120 詞 · 90 題 Level V 題庫',
+    badgeClass: 'bg-gold-400 text-navy-950',
+  },
+];
 
 interface DashboardViewProps {
   progress: AppProgressState;
@@ -57,12 +110,19 @@ export function DashboardView({
   const overallPct = Math.round((completedCount / CURRICULUM_STATS.totalLessons) * 100);
   const assignedMeta = progress.assignedTrack ? TRACK_META[progress.assignedTrack] : null;
 
-  const renderBasicBookCard = (book: Book) => {
-    const doneInBook = book.lessons.filter((l) =>
-      progress.completedLessons.includes(l.id)
-    ).length;
-    const masteredInBook = book.vocabulary.filter(
-      (v) => progress.vocabProgress[v.id]?.status === 'mastered'
+  const focusTrack: TrackTier = progress.assignedTrack ?? 'basic';
+  const sections = [
+    ...BOOK_SECTIONS.filter((sec) => sec.track === focusTrack),
+    ...BOOK_SECTIONS.filter((sec) => sec.track !== focusTrack),
+  ];
+
+  const countDoneLessons = (book: BookSummary) =>
+    book.lessonIds.filter((id) => progress.completedLessons.includes(id)).length;
+
+  const renderBasicBookCard = (book: BookSummary) => {
+    const doneInBook = countDoneLessons(book);
+    const masteredInBook = book.vocabIds.filter(
+      (id) => progress.vocabProgress[id]?.status === 'mastered'
     ).length;
     const pct = Math.round((doneInBook / 4) * 100);
 
@@ -79,7 +139,7 @@ export function DashboardView({
               B{String(book.id).padStart(2, '0')}
             </span>
             <div>
-              <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
+              <p className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
                 ECL {book.eclTarget}
               </p>
               <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
@@ -107,7 +167,7 @@ export function DashboardView({
         <div className="mt-auto pt-4">
           <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
             <span>課次 {doneInBook}/4</span>
-            <span>單字 {masteredInBook}/{book.vocabulary.length}</span>
+            <span>單字 {masteredInBook}/{book.vocabIds.length}</span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
             <div
@@ -120,9 +180,9 @@ export function DashboardView({
     );
   };
 
-  const renderAdvancedBookCard = (book: AdvancedBook) => {
-    const masteredInBook = book.vocabulary.filter(
-      (v) => progress.vocabProgress[v.id]?.status === 'mastered'
+  const renderAdvancedBookCard = (book: BookSummary) => {
+    const masteredInBook = book.vocabIds.filter(
+      (id) => progress.vocabProgress[id]?.status === 'mastered'
     ).length;
     const isReserve = book.track === 'reserve';
 
@@ -145,7 +205,7 @@ export function DashboardView({
               B{String(book.id).padStart(2, '0')}
             </span>
             <div>
-              <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
+              <p className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
                 ECL {book.eclTarget} · {isReserve ? '儲備班' : book.level === 5 ? '精進班 L5' : '精進班 L4'}
               </p>
               <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
@@ -168,8 +228,8 @@ export function DashboardView({
         </div>
 
         <div className="mt-auto pt-4 flex items-center justify-between text-[11px] font-medium text-[var(--text-muted)]">
-          <span>{book.patterns.length} 句型 · {book.quizzes.length} 題</span>
-          <span>單字 {masteredInBook}/{book.vocabulary.length}</span>
+          <span>{book.patternCount} 句型 · {book.quizCount} 題</span>
+          <span>單字 {masteredInBook}/{book.vocabIds.length}</span>
         </div>
       </button>
     );
@@ -292,7 +352,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={onOpenCheckIn}
-            className={`rounded-lg px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+            className={`rounded-lg px-3.5 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
               studentIdentity
                 ? 'border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:border-gold-500'
                 : 'bg-gold-400 text-navy-950 hover:bg-gold-300'
@@ -336,7 +396,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => (assignedMeta ? onNavigate('exam') : onStartPlacement())}
-            className="rounded-lg bg-[#0a1e3d] px-3.5 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+            className="rounded-lg bg-[#0a1e3d] px-3.5 min-h-9 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
           >
             {assignedMeta ? '前往專屬題庫' : '立即測驗分班'}
           </button>
@@ -361,6 +421,16 @@ export function DashboardView({
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             閱讀 {progress.completedReadings.length}/{CURRICULUM_STATS.totalReadings} · 聽力 {progress.completedListeningIds.length}/{CURRICULUM_STATS.totalListening} · 操練 {progress.completedDrillIds.length}/{CURRICULUM_STATS.totalDrills}
           </p>
+          {VIDEO_BOOKS.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onNavigate('videos')}
+              className="inline-flex min-h-9 items-center text-xs font-semibold text-[var(--accent-navy)] hover:underline cursor-pointer"
+            >
+              影片課 {VIDEO_BOOKS.filter((b) => progress.completedVideos.includes(b.videoId)).length}/
+              {VIDEO_BOOKS.length} →
+            </button>
+          )}
         </div>
 
         <div className="surface-card rounded-xl p-5 shadow-sm">
@@ -391,7 +461,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('exam')}
-            className="mt-1 text-xs font-semibold text-[var(--accent-navy)] hover:underline cursor-pointer"
+            className="inline-flex min-h-9 items-center text-xs font-semibold text-[var(--accent-navy)] hover:underline cursor-pointer"
           >
             前往錯題專攻 →
           </button>
@@ -416,105 +486,38 @@ export function DashboardView({
         </div>
       </section>
 
-      {/* Track 3B: Level V High-Target Sprint (Books 25–30) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Award className="h-5 w-5 text-amber-400" />
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                精進班 · Level V 高標衝刺與聯戰戰略（Books 25–30）
-              </h2>
+      {/* 30 冊依班別分區：學員自己的班別排最前並展開；未前測則從初級班開始 */}
+      {sections.map(({ key, track, levels, icon: Icon, iconClass, title, summary, badge, badgeClass }) => {
+        const books = BOOK_SUMMARIES.filter((b) => levels.includes(b.level));
+        const doneLessons = books.reduce((sum, b) => sum + countDoneLessons(b), 0);
+        const totalLessons = books.reduce((sum, b) => sum + b.lessonIds.length, 0);
+        return (
+          <details key={key} open={track === focusTrack} className="book-section group/section">
+            <summary className="flex cursor-pointer items-start gap-3 border-b border-[var(--border-subtle)] pb-3">
+              <Icon className={`mt-1 h-5 w-5 shrink-0 ${iconClass}`} />
+              <div className="min-w-0 flex-1">
+                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">{title}</h2>
+                {!immersionMode && (
+                  <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{summary}</p>
+                )}
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span className={`rounded-full px-3 py-1 font-mono ${badgeClass}`}>{badge}</span>
+                  <span className="text-[var(--text-secondary)]">
+                    已完成 {doneLessons}/{totalLessons} 課
+                  </span>
+                </div>
+              </div>
+              <ChevronDown
+                aria-hidden="true"
+                className="mt-1 h-5 w-5 shrink-0 text-[var(--text-secondary)] transition-transform group-open/section:rotate-180"
+              />
+            </summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {books.map(track === 'basic' ? renderBasicBookCard : renderAdvancedBookCard)}
             </div>
-            {!immersionMode && (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 80–95+（精進班高標衝刺）：潛艦核能、航安技令、未來完成進行式、使役結構、水翼工程、完成不定詞／動名詞與主動詞一致
-              </p>
-            )}
-          </div>
-          <span className="rounded-full bg-gold-400 px-3 py-1 font-mono text-xs font-extrabold text-navy-950">
-            120 詞 · 90 題 Level V 題庫
-          </span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEVEL_V_BOOKS.map(renderAdvancedBookCard)}
-        </div>
-      </section>
-
-      {/* Track 3A: Level IV Advanced (Books 19–24) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-amber-500" />
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                精進班 · Level IV 高階句型與閱讀推論（Books 19–24）
-              </h2>
-            </div>
-            {!immersionMode && (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 65–79（精進班核心）：第三類假設、假設法、倒裝條件句、否定倒裝、高階慣用語與軍事閱讀推論
-              </p>
-            )}
-          </div>
-          <span className="rounded-full bg-[#0a1e3d] px-3 py-1 font-mono text-xs font-semibold text-gold-300">
-            120 詞 · 90 題 Level IV 題庫
-          </span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEVEL_IV_BOOKS.map(renderAdvancedBookCard)}
-        </div>
-      </section>
-
-      {/* Track 2: Level III Reserve (Books 13–18) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <Anchor className="h-5 w-5 text-[var(--accent-gold)]" />
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                儲備班 · Level III 進階文法與實戰（Books 13–18）
-              </h2>
-            </div>
-            {!immersionMode && (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 35–60：被動語態、第二類假設、過去情態動詞、附加問句、使役動詞與動名詞／不定詞
-              </p>
-            )}
-          </div>
-          <span className="badge-gold rounded-full px-3 py-1 font-mono text-xs font-semibold">
-            120 詞 · 90 題進階題庫
-          </span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {LEVEL_III_BOOKS.map(renderAdvancedBookCard)}
-        </div>
-      </section>
-
-      {/* Track 1: Basic Level I & II (Books 1–12) */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[var(--accent-navy)]" />
-              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                初級班 · Level I–II 基礎軍語與核心時態（Books 1–12）
-              </h2>
-            </div>
-            {!immersionMode && (
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                目標 ECL 20–40：完整 48 課精編教材、三大基礎時態、完成式與 12 段 Lackland AFB 情境對話
-              </p>
-            )}
-          </div>
-          <span className="badge-teal rounded-full px-3 py-1 font-mono text-xs font-semibold">
-            312 詞 · 120 題基礎題庫
-          </span>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[...LEVEL_I_BOOKS, ...LEVEL_II_BOOKS].map(renderBasicBookCard)}
-        </div>
-      </section>
+          </details>
+        );
+      })}
     </div>
   );
 }

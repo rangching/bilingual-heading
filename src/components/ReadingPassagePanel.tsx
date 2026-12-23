@@ -54,9 +54,12 @@ export function ReadingPassagePanel({
       setIsReadingAloud(false);
       return;
     }
+    speakText(
+      reading.paragraphs.map((p) => ({ text: p.en, gapMs: 500 })),
+      speechRate,
+      () => setIsReadingAloud(false)
+    );
     setIsReadingAloud(true);
-    const fullText = reading.paragraphs.map((p) => p.en).join(' ');
-    speakText(fullText, speechRate, () => setIsReadingAloud(false));
   };
 
   const renderHighlightedText = (text: string): ReactNode => {
@@ -115,7 +118,7 @@ export function ReadingPassagePanel({
                 約 {wordCount} 字
               </span>
               {isCompleted && (
-                <span className="badge-success inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-bold">
+                <span className="badge-success inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold">
                   <CheckCircle2 className="h-3 w-3" />
                   已完成閱讀
                 </span>
@@ -136,7 +139,7 @@ export function ReadingPassagePanel({
               <button
                 type="button"
                 onClick={() => setShowParagraphZh((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold hover:border-gold-500 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-bold hover:border-gold-500 cursor-pointer"
               >
                 <Languages className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
                 <span>{showParagraphZh ? '隱藏逐段中譯' : '顯示逐段中譯'}</span>
@@ -145,7 +148,7 @@ export function ReadingPassagePanel({
             <button
               type="button"
               onClick={handleTogglePlayAll}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 min-h-9 py-2 text-xs font-bold transition cursor-pointer ${
                 isReadingAloud
                   ? 'bg-rose-600 text-white hover:bg-rose-700'
                   : 'bg-[#0a1e3d] text-gold-300 hover:bg-[#143566]'
@@ -176,7 +179,7 @@ export function ReadingPassagePanel({
                     {selectedTerm.term}
                   </span>
                   <span className="font-mono text-xs text-slate-300">{selectedTerm.ipa}</span>
-                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-gold-200">
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-gold-200">
                     {selectedTerm.pos}
                   </span>
                 </div>
@@ -188,7 +191,7 @@ export function ReadingPassagePanel({
                   type="button"
                   onClick={() => speakText(selectedTerm.term, speechRate)}
                   aria-label={`朗讀 ${selectedTerm.term}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-gold-400 text-navy-950 hover:bg-gold-300 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-gold-400 text-navy-950 hover:bg-gold-300 cursor-pointer"
                 >
                   <Volume2 className="h-4 w-4" />
                 </button>
@@ -196,7 +199,7 @@ export function ReadingPassagePanel({
                   type="button"
                   onClick={() => setSelectedTerm(null)}
                   aria-label="關閉查詞卡"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -232,7 +235,7 @@ export function ReadingPassagePanel({
                 key={g.term}
                 type="button"
                 onClick={() => setSelectedTerm(g)}
-                className="badge-gold rounded-full px-2.5 py-1 text-xs font-semibold hover:opacity-90 cursor-pointer"
+                className="badge-gold rounded-full px-2.5 min-h-9 py-1 text-xs font-semibold hover:opacity-90 cursor-pointer"
               >
                 {g.term}
               </button>
@@ -259,7 +262,7 @@ export function ReadingPassagePanel({
           return (
             <div key={q.id} className="surface-card rounded-xl p-4 sm:p-5 space-y-3">
               <div className="space-y-1">
-                <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px] font-bold">
+                <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                   Q{idx + 1} · {QUESTION_TYPE_LABELS[q.type] ?? q.type}
                 </span>
                 <p className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>

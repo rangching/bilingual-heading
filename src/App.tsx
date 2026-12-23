@@ -1,17 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { CurriculumView } from './components/CurriculumView';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { DashboardView } from './components/DashboardView';
-import { ExamCenterView } from './components/ExamCenterView';
-import { AlcptFormsView } from './components/AlcptFormsView';
-import { ExportDialog } from './components/ExportDialog';
 import { Header } from './components/Header';
-import { InstructorConsoleView } from './components/InstructorConsoleView';
-import { NavyReferenceView } from './components/NavyReferenceView';
-import { SearchDialog } from './components/SearchDialog';
+import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { StudentCheckInDialog } from './components/StudentCheckInDialog';
-import { TenseMatrixView } from './components/TenseMatrixView';
-import { VocabFlashcardsView } from './components/VocabFlashcardsView';
-import { DEFAULT_SCHOOL_CONFIG } from './data/demoAnalytics';
+import { DEFAULT_SCHOOL_CONFIG } from './data/schoolConfig';
 import {
   fetchPublicSchoolConfig,
   loadStudentIdentity,
@@ -33,30 +25,97 @@ import type {
   SrsStatus,
   TrackTier,
 } from './types/curriculum';
-import { stopSpeaking } from './utils/speech';
+import { lazyPage } from './utils/lazyPage';
+import { pageTitle, parseHash, scrollToTop, toHash, type LessonNumber, type Route } from './utils/route';
+import { preloadAudioManifest, stopSpeaking } from './utils/speech';
 import {
   DEFAULT_PROGRESS,
   loadProgress,
   markDrillDone,
   markListeningDone,
   markReadingDone,
+  markVideoDone,
   recordExamResult,
   savePlacementResult,
   saveProgress,
   toggleLessonDone,
   updateVocabSrs,
+  updateWrongQuestions,
 } from './utils/storage';
 import { useColorScheme } from './utils/theme';
 
+// 首頁以外的頁面與教材在需要時才下載
+const CurriculumView = lazyPage(() =>
+  import('./components/CurriculumView').then((m) => ({ default: m.CurriculumView }))
+);
+const VideoLibraryView = lazyPage(() =>
+  import('./components/VideoLibraryView').then((m) => ({ default: m.VideoLibraryView }))
+);
+const TenseMatrixView = lazyPage(() =>
+  import('./components/TenseMatrixView').then((m) => ({ default: m.TenseMatrixView }))
+);
+const VocabFlashcardsView = lazyPage(() =>
+  import('./components/VocabFlashcardsView').then((m) => ({ default: m.VocabFlashcardsView }))
+);
+const ExamCenterView = lazyPage(() =>
+  import('./components/ExamCenterView').then((m) => ({ default: m.ExamCenterView }))
+);
+const AlcptFormsView = lazyPage(() =>
+  import('./components/AlcptFormsView').then((m) => ({ default: m.AlcptFormsView }))
+);
+const NavyReferenceView = lazyPage(() =>
+  import('./components/NavyReferenceView').then((m) => ({ default: m.NavyReferenceView }))
+);
+const InstructorConsoleView = lazyPage(() =>
+  import('./components/InstructorConsoleView').then((m) => ({ default: m.InstructorConsoleView }))
+);
+const SearchDialog = lazyPage(() =>
+  import('./components/SearchDialog').then((m) => ({ default: m.SearchDialog }))
+);
+const ExportDialog = lazyPage(() =>
+  import('./components/ExportDialog').then((m) => ({ default: m.ExportDialog }))
+);
+
+/** 學員常用的頁面；首頁顯示後趁閒置先下載，換頁就不用等。 */
+const PRELOAD_PAGES = [
+  CurriculumView,
+  VocabFlashcardsView,
+  ExamCenterView,
+  SearchDialog,
+  TenseMatrixView,
+  NavyReferenceView,
+];
+
 const SPEECH_RATES: SpeechRate[] = [0.8, 1.0, 1.2];
 
+function videoBookOf(route: Route): number | null {
+  return route.view === 'videos' ? route.bookId : null;
+}
+
+function withRoute(progress: AppProgressState, route: Route): AppProgressState {
+  if (route.view !== 'curriculum') return progress;
+  if (progress.lastBookId === route.bookId && progress.lastLessonNumber === route.lessonNumber) {
+    return progress;
+  }
+  return { ...progress, lastBookId: route.bookId, lastLessonNumber: route.lessonNumber };
+}
+
 export function App() {
-  const [activeView, setActiveView] = useState<AppView>('dashboard');
-  const [progress, setProgress] = useState<AppProgressState>(() => loadProgress());
+  const [activeView, setActiveView] = useState<AppView>(() => parseHash(window.location.hash).view);
+  const [videoBookId, setVideoBookId] = useState<number | null>(() =>
+    videoBookOf(parseHash(window.location.hash))
+  );
+  const [progress, setProgress] = useState<AppProgressState>(() =>
+    withRoute(loadProgress(), parseHash(window.location.hash))
+  );
+  const currentHashRef = useRef(toHash(parseHash(window.location.hash)));
+  const examActiveRef = useRef(false);
   const [immersionMode, setImmersionMode] = useState(false);
   const [speechRate, setSpeechRate] = useState<SpeechRate>(1.0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  // 搜尋與匯出視窗第一次開啟才掛載，之後保留
+  const [dialogsUsed, setDialogsUsed] = useState({ search: false, export: false });
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [initialBookExamId, setInitialBookExamId] = useState<number | null>(null);
   const [autoStartPlacement, setAutoStartPlacement] = useState(false);
@@ -95,28 +154,104 @@ export function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setSearchOpen(true);
+        openSearch();
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleSelectView = (view: AppView) => {
-    stopSpeaking();
-    setActiveView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const openSearch = () => {
+    setDialogsUsed((prev) => ({ ...prev, search: true }));
+    setSearchOpen(true);
   };
 
-  const handleOpenBook = (bookId: number, lessonNumber: 1 | 2 | 3 | 4 = 1) => {
+  const openExport = () => {
+    setDialogsUsed((prev) => ({ ...prev, export: true }));
+    setExportOpen(true);
+  };
+
+  const confirmLeaveExam = () =>
+    !examActiveRef.current ||
+    window.confirm('測驗還沒交卷，離開後這次的作答不會保留。確定要離開嗎？');
+
+  // 網址是頁面狀態的唯一來源：點選單、上一頁、貼連結都走這裡
+  useEffect(() => {
+    const onHashChange = () => {
+      const route = parseHash(window.location.hash);
+      const hash = toHash(route);
+      if (window.location.hash && window.location.hash !== hash) {
+        window.history.replaceState(null, '', hash);
+      }
+      if (hash === currentHashRef.current) return;
+      if (!confirmLeaveExam()) {
+        // 補回測驗的網址；瀏覽器此時會沿用上一頁的分頁標題，所以一併還原
+        window.history.pushState(null, '', currentHashRef.current);
+        document.title = pageTitle(parseHash(currentHashRef.current));
+        return;
+      }
+      examActiveRef.current = false;
+      currentHashRef.current = hash;
+      stopSpeaking();
+      setProgress((prev) => withRoute(prev, route));
+      setVideoBookId(videoBookOf(route));
+      setActiveView(route.view);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    document.title = pageTitle(
+      activeView === 'curriculum'
+        ? { view: activeView, bookId: progress.lastBookId, lessonNumber: progress.lastLessonNumber }
+        : activeView === 'videos'
+        ? { view: activeView, bookId: videoBookId }
+        : { view: activeView }
+    );
+  }, [activeView, videoBookId, progress.lastBookId, progress.lastLessonNumber]);
+
+  // 首頁顯示後趁閒置預先下載教材；省流量模式不預載
+  useEffect(() => {
+    const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (connection?.saveData) return;
+    const preload = () => {
+      void preloadAudioManifest();
+      PRELOAD_PAGES.forEach((page) => page.preload().catch(() => {}));
+    };
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(preload, 1500);
+      return () => clearTimeout(timer);
+    }
+    const id = window.requestIdleCallback(preload, { timeout: 4000 });
+    return () => window.cancelIdleCallback(id);
+  }, []);
+
+  /** 回傳 false 代表使用者選擇留在測驗。 */
+  const navigate = (route: Route, scroll = true): boolean => {
+    const hash = toHash(route);
+    if (hash !== currentHashRef.current) {
+      if (!confirmLeaveExam()) return false;
+      examActiveRef.current = false;
+      window.location.hash = hash;
+    }
     stopSpeaking();
-    setProgress((prev) => ({
-      ...prev,
-      lastBookId: bookId,
-      lastLessonNumber: lessonNumber,
-    }));
-    setActiveView('curriculum');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scroll) scrollToTop();
+    return true;
+  };
+
+  const handleSelectView = (view: AppView) => {
+    navigate(
+      view === 'curriculum'
+        ? { view, bookId: progress.lastBookId, lessonNumber: progress.lastLessonNumber }
+        : view === 'videos'
+        ? { view, bookId: null }
+        : { view }
+    );
+  };
+
+  const handleOpenBook = (bookId: number, lessonNumber: LessonNumber = 1) => {
+    navigate({ view: 'curriculum', bookId, lessonNumber });
   };
 
   const handleCycleSpeechRate = () => {
@@ -168,18 +303,20 @@ export function App() {
     setProgress((prev) => markDrillDone(prev, drillId));
   };
 
+  const handleCompleteVideo = (videoId: string) => {
+    setProgress((prev) => markVideoDone(prev, videoId));
+  };
+
+  const handleSubmitVideoQuiz = (wrongIds: string[], correctIds: string[]) => {
+    setProgress((prev) => updateWrongQuestions(prev, wrongIds, correctIds));
+  };
+
   const handleStartBookExam = (bookId: number) => {
-    stopSpeaking();
-    setInitialBookExamId(bookId);
-    setActiveView('exam');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (navigate({ view: 'exam' })) setInitialBookExamId(bookId);
   };
 
   const handleStartPlacement = () => {
-    stopSpeaking();
-    setAutoStartPlacement(true);
-    setActiveView('exam');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (navigate({ view: 'exam' })) setAutoStartPlacement(true);
   };
 
   const handleUnregister = () => {
@@ -197,8 +334,8 @@ export function App() {
         onToggleImmersion={() => setImmersionMode((prev) => !prev)}
         speechRate={speechRate}
         onCycleSpeechRate={handleCycleSpeechRate}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenExport={() => setExportOpen(true)}
+        onOpenSearch={openSearch}
+        onOpenExport={openExport}
         onOpenCheckIn={() => setCheckInOpen(true)}
         onToggleTheme={toggleScheme}
         wrongCount={progress.wrongQuestionIds.length}
@@ -221,77 +358,94 @@ export function App() {
           />
         )}
 
-        {activeView === 'curriculum' && (
-          <CurriculumView
-            bookId={progress.lastBookId}
-            lessonNumber={progress.lastLessonNumber}
-            progress={progress}
-            immersionMode={immersionMode}
-            speechRate={speechRate}
-            onSelectBookLesson={(bookId, lessonNumber) =>
-              setProgress((prev) => ({
-                ...prev,
-                lastBookId: bookId,
-                lastLessonNumber: lessonNumber,
-              }))
-            }
-            onToggleLessonDone={handleToggleLessonDone}
-            onCompleteReading={handleCompleteReading}
-            onCompleteListening={handleCompleteListening}
-            onCompleteDrill={handleCompleteDrill}
-            onStartBookExam={handleStartBookExam}
-          />
-        )}
+        <PageErrorBoundary key={activeView}>
+          <Suspense fallback={<PageLoading />}>
+            {activeView === 'curriculum' && (
+              <CurriculumView
+                bookId={progress.lastBookId}
+                lessonNumber={progress.lastLessonNumber}
+                progress={progress}
+                immersionMode={immersionMode}
+                speechRate={speechRate}
+                onSelectBookLesson={(bookId, lessonNumber) =>
+                  navigate({ view: 'curriculum', bookId, lessonNumber }, false)
+                }
+                onToggleLessonDone={handleToggleLessonDone}
+                onCompleteReading={handleCompleteReading}
+                onCompleteListening={handleCompleteListening}
+                onCompleteDrill={handleCompleteDrill}
+                onCompleteVideo={handleCompleteVideo}
+                onSubmitVideoQuiz={handleSubmitVideoQuiz}
+                onStartBookExam={handleStartBookExam}
+              />
+            )}
 
-        {activeView === 'tenses' && (
-          <TenseMatrixView
-            immersionMode={immersionMode}
-            speechRate={speechRate}
-            onJumpToBook={(bookId) => handleOpenBook(bookId, 1)}
-          />
-        )}
+            {activeView === 'videos' && (
+              <VideoLibraryView
+                bookId={videoBookId}
+                progress={progress}
+                immersionMode={immersionMode}
+                onOpenVideo={(bookId) => navigate({ view: 'videos', bookId })}
+                onOpenBook={(bookId) => handleOpenBook(bookId)}
+                onCompleteVideo={handleCompleteVideo}
+                onSubmitQuiz={handleSubmitVideoQuiz}
+              />
+            )}
 
-        {activeView === 'vocab' && (
-          <VocabFlashcardsView
-            progress={progress}
-            immersionMode={immersionMode}
-            speechRate={speechRate}
-            onRateVocab={handleRateVocab}
-          />
-        )}
+            {activeView === 'tenses' && (
+              <TenseMatrixView
+                immersionMode={immersionMode}
+                speechRate={speechRate}
+                onJumpToBook={(bookId) => handleOpenBook(bookId, 1)}
+              />
+            )}
 
-        {activeView === 'exam' && (
-          <ExamCenterView
-            progress={progress}
-            schoolConfig={schoolConfig}
-            immersionMode={immersionMode}
-            speechRate={speechRate}
-            initialBookExamId={initialBookExamId}
-            autoStartPlacement={autoStartPlacement}
-            onClearInitialBookExam={() => setInitialBookExamId(null)}
-            onClearAutoPlacement={() => setAutoStartPlacement(false)}
-            onCompletePlacement={handleCompletePlacement}
-            onCompleteListening={handleCompleteListening}
-            onSubmitExam={handleSubmitExam}
-          />
-        )}
+            {activeView === 'vocab' && (
+              <VocabFlashcardsView
+                progress={progress}
+                immersionMode={immersionMode}
+                speechRate={speechRate}
+                onRateVocab={handleRateVocab}
+              />
+            )}
 
-        {activeView === 'alcpt' && <AlcptFormsView speechRate={speechRate} />}
+            {activeView === 'exam' && (
+              <ExamCenterView
+                progress={progress}
+                schoolConfig={schoolConfig}
+                immersionMode={immersionMode}
+                speechRate={speechRate}
+                initialBookExamId={initialBookExamId}
+                autoStartPlacement={autoStartPlacement}
+                onClearInitialBookExam={() => setInitialBookExamId(null)}
+                onClearAutoPlacement={() => setAutoStartPlacement(false)}
+                onCompletePlacement={handleCompletePlacement}
+                onCompleteListening={handleCompleteListening}
+                onSubmitExam={handleSubmitExam}
+                onActiveChange={(active) => {
+                  examActiveRef.current = active;
+                }}
+              />
+            )}
 
-        {activeView === 'navy' && (
-          <NavyReferenceView
-            immersionMode={immersionMode}
-            speechRate={speechRate}
-          />
-        )}
+            {activeView === 'alcpt' && <AlcptFormsView speechRate={speechRate} />}
 
-        {activeView === 'instructor' && (
-          <InstructorConsoleView
-            localIdentity={studentIdentity}
-            localProgress={progress}
-            onConfigUpdated={setSchoolConfig}
-          />
-        )}
+            {activeView === 'navy' && (
+              <NavyReferenceView
+                immersionMode={immersionMode}
+                speechRate={speechRate}
+              />
+            )}
+
+            {activeView === 'instructor' && (
+              <InstructorConsoleView
+                localIdentity={studentIdentity}
+                localProgress={progress}
+                onConfigUpdated={setSchoolConfig}
+              />
+            )}
+          </Suspense>
+        </PageErrorBoundary>
       </main>
 
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
@@ -301,21 +455,29 @@ export function App() {
         <p className="mt-1">
           涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–30）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
         </p>
+        <p className="mt-1">教材朗讀由 AI 合成語音錄製，無法播放時改用瀏覽器內建語音。</p>
       </footer>
 
-      <SearchDialog
-        isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        speechRate={speechRate}
-        onJumpToBook={handleOpenBook}
-      />
-
-      <ExportDialog
-        isOpen={exportOpen}
-        onClose={() => setExportOpen(false)}
-        progress={progress}
-        onResetProgress={() => setProgress(DEFAULT_PROGRESS)}
-      />
+      <PageErrorBoundary>
+        <Suspense fallback={null}>
+          {dialogsUsed.search && (
+            <SearchDialog
+              isOpen={searchOpen}
+              onClose={() => setSearchOpen(false)}
+              speechRate={speechRate}
+              onJumpToBook={handleOpenBook}
+            />
+          )}
+          {dialogsUsed.export && (
+            <ExportDialog
+              isOpen={exportOpen}
+              onClose={() => setExportOpen(false)}
+              progress={progress}
+              onResetProgress={() => setProgress(DEFAULT_PROGRESS)}
+            />
+          )}
+        </Suspense>
+      </PageErrorBoundary>
 
       <StudentCheckInDialog
         isOpen={checkInOpen}
@@ -330,6 +492,14 @@ export function App() {
         onUnregister={handleUnregister}
       />
     </div>
+  );
+}
+
+function PageLoading() {
+  return (
+    <p role="status" className="py-24 text-center text-sm font-semibold text-[var(--text-secondary)]">
+      載入中…
+    </p>
   );
 }
 

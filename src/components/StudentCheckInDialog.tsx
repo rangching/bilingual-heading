@@ -6,7 +6,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { isFirebaseConfigured } from '../lib/firebase';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { registerStudentIdentity } from '../services/cloudSync';
 import type { SchoolPublicConfig, StudentIdentity } from '../types/analytics';
 import type { AppProgressState } from '../types/curriculum';
@@ -137,7 +137,7 @@ export function StudentCheckInDialog({
           <button
             type="submit"
             aria-label="關閉學員登記視窗"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -260,7 +260,7 @@ export function StudentCheckInDialog({
                 onUnregister();
                 dialogRef.current?.close();
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 px-3.5 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 px-3.5 min-h-9 py-2 text-xs font-semibold text-[var(--danger-text)] hover:bg-rose-500/10 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>解除登記（改回訪客）</span>

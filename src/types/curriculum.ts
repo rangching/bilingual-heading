@@ -23,6 +23,7 @@ export type SrsStatus = 'new' | 'learning' | 'mastered';
 export type AppView =
   | 'dashboard'
   | 'curriculum'
+  | 'videos'
   | 'tenses'
   | 'vocab'
   | 'exam'
@@ -211,6 +212,7 @@ export interface AppProgressState {
   completedReadings: string[];
   completedListeningIds: string[];
   completedDrillIds: string[];
+  completedVideos: string[];
 }
 
 export interface GlossaryTerm {
@@ -281,6 +283,24 @@ export interface BookEnrichment {
   listening: ListeningItem[];
   drills: GrammarDrillItem[];
   idioms: IdiomWordFamilyCard[];
+}
+
+/** 每冊一支的影片課。youtubeId 空白代表尚未上線，全站不顯示入口。 */
+export interface VideoUnit {
+  id: string;
+  bookId: number;
+  youtubeId: string;
+  durationSec: number;
+  titleEn: string;
+  titleZh: string;
+  summaryZh: string;
+  quizzes: QuizQuestion[];
+}
+
+/** 小節與逐字稿，放在 public/video/，由 scripts/build-video-unit.py 從影片輸出產生。 */
+export interface VideoTranscript {
+  segments: Array<{ t: number; title: string }>;
+  lines: Array<{ t: number; end: number; zh: string; en: string }>;
 }
 
 export interface AdvancedBookUpgrade {

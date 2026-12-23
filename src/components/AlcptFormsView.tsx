@@ -6,7 +6,7 @@ import { speakText, stopSpeaking } from '../utils/speech';
 /**
  * ALCPT 歷屆題本（僅限本機）
  * 題庫位於 src/private/alcpt/（已加入 .gitignore，不會進入 Git 與 GitHub Pages）。
- * 公開建置時 glob 為空，頁面只顯示「未偵測到本機題庫」提示。
+ * 只在 npm run dev 載入；npm run build 一律不打包題本，頁面只顯示「未偵測到本機題庫」提示。
  */
 type Section = 'listening' | 'grammar' | 'reading';
 interface AlcptQuestion {
@@ -25,10 +25,9 @@ interface TaggedQ extends AlcptQuestion {
   form: number;
 }
 
-const formLoaders = import.meta.glob('../private/alcpt/form-*.json', { import: 'default' }) as Record<
-  string,
-  () => Promise<AlcptForm>
->;
+const formLoaders = (
+  import.meta.env.DEV ? import.meta.glob('../private/alcpt/form-*.json', { import: 'default' }) : {}
+) as Record<string, () => Promise<AlcptForm>>;
 const AVAILABLE_FORMS = Object.keys(formLoaders)
   .map((p) => Number(p.match(/form-(\d+)\.json$/)?.[1]))
   .filter((n) => Number.isFinite(n))
@@ -201,7 +200,7 @@ export function AlcptFormsView({ speechRate }: Props) {
       <header className="space-y-1">
         <h1 className="flex items-center gap-2 text-2xl font-extrabold text-[var(--text-primary)]">
           <Archive className="h-6 w-6 text-gold-400" /> ALCPT 歷屆題本
-          <span className="badge-teal rounded px-2 py-0.5 font-mono text-[10px]">本機限定</span>
+          <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px]">本機限定</span>
         </h1>
         <p className="text-xs text-[var(--text-secondary)]">
           可用 Form {USABLE_FORMS.length} 份（Form 36、37 來源損毀暫不開放）。預估 ECL 以答對率換算，僅供參考。
@@ -218,7 +217,7 @@ export function AlcptFormsView({ speechRate }: Props) {
               value={formNo}
               onChange={(e) => setFormNo(Number(e.target.value))}
               aria-label="選擇 Form"
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
             >
               {USABLE_FORMS.map((f) => (
                 <option key={f} value={f}>
@@ -240,7 +239,7 @@ export function AlcptFormsView({ speechRate }: Props) {
               value={track}
               onChange={(e) => setTrack(e.target.value as typeof track)}
               aria-label="選擇班別"
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
             >
               {Object.entries(TRACK_FORMS).map(([k, v]) => (
                 <option key={k} value={k}>
@@ -253,7 +252,7 @@ export function AlcptFormsView({ speechRate }: Props) {
                 value={section}
                 onChange={(e) => setSection(e.target.value as Section | 'all')}
                 aria-label="選擇題型"
-                className="w-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="w-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 <option value="all">全部題型</option>
                 <option value="listening">聽力（文字題幹）</option>
@@ -264,7 +263,7 @@ export function AlcptFormsView({ speechRate }: Props) {
                 value={drillCount}
                 onChange={(e) => setDrillCount(Number(e.target.value))}
                 aria-label="題數"
-                className="w-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+                className="w-1/2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
               >
                 {[10, 20, 30, 50].map((n) => (
                   <option key={n} value={n}>
@@ -341,15 +340,15 @@ export function AlcptFormsView({ speechRate }: Props) {
             ))}
           </div>
           <div className="flex flex-wrap justify-between gap-2">
-            <button disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="rounded-lg border border-[var(--border-strong)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] disabled:opacity-40">
+            <button disabled={idx === 0} onClick={() => setIdx(idx - 1)} className="rounded-lg border border-[var(--border-strong)] px-3 min-h-9 py-1.5 text-xs font-bold text-[var(--text-primary)] disabled:opacity-40">
               上一題
             </button>
             {idx < questions.length - 1 ? (
-              <button onClick={() => setIdx(idx + 1)} className="btn-gold rounded-lg px-3 py-1.5 text-xs font-bold">
+              <button onClick={() => setIdx(idx + 1)} className="btn-gold rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold">
                 下一題
               </button>
             ) : (
-              <button onClick={submit} className="btn-gold rounded-lg px-3 py-1.5 text-xs font-bold">
+              <button onClick={submit} className="btn-gold rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold">
                 交卷
               </button>
             )}
@@ -360,7 +359,7 @@ export function AlcptFormsView({ speechRate }: Props) {
                 key={i}
                 onClick={() => setIdx(i)}
                 aria-label={`跳至第 ${i + 1} 題`}
-                className={`h-6 w-6 rounded text-[10px] font-mono ${
+                className={`h-6 w-6 rounded text-[11px] font-mono ${
                   i === idx ? 'bg-gold-400 text-black' : answers[i] !== undefined ? 'bg-teal-600/40 text-[var(--text-primary)]' : 'border border-[var(--border-strong)] text-[var(--text-secondary)]'
                 }`}
               >

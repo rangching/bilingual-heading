@@ -152,7 +152,7 @@ export function SearchDialog({
           <button
             type="submit"
             aria-label="關閉搜尋視窗"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -237,7 +237,7 @@ export function SearchDialog({
                     type="button"
                     onClick={() => speakText(item.word, speechRate)}
                     aria-label={`朗讀 ${item.word}`}
-                    className="rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                    className="rounded-md inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
                   >
                     <Volume2 className="h-4 w-4" />
                   </button>

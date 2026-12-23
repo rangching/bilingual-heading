@@ -58,7 +58,7 @@ export function TenseMatrixView({
                 key={String(item.id)}
                 type="button"
                 onClick={() => setLevelFilter(item.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                className={`rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                   levelFilter === item.id
                     ? 'bg-[#0a1e3d] text-gold-300'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
@@ -76,7 +76,7 @@ export function TenseMatrixView({
               key={cat}
               type="button"
               onClick={() => setCatFilter(cat)}
-              className={`rounded-full border px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+              className={`rounded-full border px-3 min-h-9 py-1 text-xs font-semibold transition cursor-pointer ${
                 catFilter === cat
                   ? 'border-gold-500 bg-[var(--gold-badge-bg)] text-[var(--gold-badge-text)]'
                   : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
@@ -138,7 +138,7 @@ export function TenseMatrixView({
                     {entry.signalWords.map((sw) => (
                       <span
                         key={sw}
-                        className="badge-teal rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                        className="badge-teal rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold"
                       >
                         {sw}
                       </span>
@@ -166,7 +166,7 @@ export function TenseMatrixView({
                       type="button"
                       onClick={() => speakText(entry.militaryExampleEn, speechRate)}
                       aria-label={`朗讀例句：${entry.militaryExampleEn}`}
-                      className="shrink-0 rounded-md p-1.5 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                      className="shrink-0 rounded-md inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                     >
                       <Volume2 className="h-4 w-4" />
                     </button>
@@ -176,7 +176,7 @@ export function TenseMatrixView({
                   <button
                     type="button"
                     onClick={() => onJumpToBook(entry.bookId)}
-                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-gold-500/50 px-2.5 py-1.5 text-xs font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-gold-500/50 px-2.5 min-h-9 py-1.5 text-xs font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
                   >
                     <span>前往課程</span>
                     <ArrowRight className="h-3 w-3" />
@@ -211,7 +211,7 @@ export function TenseMatrixView({
                     </p>
                   )}
                 </div>
-                <span className="badge-gold rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold">
+                <span className="badge-gold rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
                   {pair.bookRefs}
                 </span>
               </div>
@@ -251,12 +251,12 @@ export function TenseMatrixView({
                         type="button"
                         onClick={() => speakText(side.ex, speechRate)}
                         aria-label={`朗讀 ${side.ex}`}
-                        className="shrink-0 rounded p-1 text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
+                        className="shrink-0 rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-surface)] cursor-pointer"
                       >
                         <Volume2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                    <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <p className="font-mono text-[11px] text-[var(--text-muted)]">
                       訊號：{side.sig}
                     </p>
                   </div>

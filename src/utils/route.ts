@@ -1,0 +1,70 @@
+import { VIDEO_BOOKS } from '../data/bookIndex';
+import { HAS_ALCPT } from '../lib/alcpt';
+import type { AppView } from '../types/curriculum';
+
+export type LessonNumber = 1 | 2 | 3 | 4;
+export type Route =
+  | { view: 'curriculum'; bookId: number; lessonNumber: LessonNumber }
+  | { view: 'videos'; bookId: number | null }
+  | { view: Exclude<AppView, 'curriculum' | 'videos'> };
+
+const TOTAL_BOOKS = 30;
+const SIMPLE_VIEWS = ['tenses', 'vocab', 'exam', 'alcpt', 'navy', 'instructor'] as const;
+
+const VIEW_TITLES: Record<AppView, string> = {
+  dashboard: '',
+  curriculum: '課程教材',
+  videos: '影片學習',
+  tenses: '時態矩陣',
+  vocab: '軍用單字卡',
+  exam: '模擬測驗',
+  alcpt: 'ALCPT 歷屆',
+  navy: '海官專區',
+  instructor: '教官後台',
+};
+const SITE_TITLE = '海軍軍官學校 × DLIELC ALC Books 1–30 軍事英語研習平台';
+
+/**
+ * `#/vocab`、`#/book/13/2`（第 13 冊第 2 課）、`#/videos/1`（第 1 冊影片）；
+ * 無法辨識的網址一律回首頁，還沒上線的影片回影片列表。
+ */
+export function parseHash(hash: string): Route {
+  const [name, book, lesson] = hash.replace(/^#\/?/, '').split('/');
+  if (name === 'book') {
+    const bookId = Number(book);
+    const lessonNumber = lesson ? Number(lesson) : 1;
+    if (
+      Number.isInteger(bookId) && bookId >= 1 && bookId <= TOTAL_BOOKS &&
+      Number.isInteger(lessonNumber) && lessonNumber >= 1 && lessonNumber <= 4
+    ) {
+      return { view: 'curriculum', bookId, lessonNumber: lessonNumber as LessonNumber };
+    }
+    return { view: 'dashboard' };
+  }
+  if (name === 'videos') {
+    if (!VIDEO_BOOKS.length) return { view: 'dashboard' };
+    return { view: 'videos', bookId: VIDEO_BOOKS.find((b) => String(b.id) === book)?.id ?? null };
+  }
+  const view = SIMPLE_VIEWS.find((v) => v === name);
+  if (!view || (view === 'alcpt' && !HAS_ALCPT)) return { view: 'dashboard' };
+  return { view };
+}
+
+export function toHash(route: Route): string {
+  if (route.view === 'curriculum') return `#/book/${route.bookId}/${route.lessonNumber}`;
+  if (route.view === 'videos') return route.bookId === null ? '#/videos' : `#/videos/${route.bookId}`;
+  return route.view === 'dashboard' ? '#/' : `#/${route.view}`;
+}
+
+export function pageTitle(route: Route): string {
+  if (route.view === 'dashboard') return SITE_TITLE;
+  let detail = '';
+  if (route.view === 'curriculum') detail = ` Book ${route.bookId} 第 ${route.lessonNumber} 課`;
+  if (route.view === 'videos' && route.bookId !== null) detail = ` Book ${route.bookId}`;
+  return `${VIEW_TITLES[route.view]}${detail}｜海軍官校 ALC 軍事英語`;
+}
+
+export function scrollToTop(): void {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+}

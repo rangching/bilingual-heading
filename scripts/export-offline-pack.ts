@@ -18,7 +18,7 @@ import {
   getBookEnrichment,
   getQuestionTrack,
 } from '../src/data/books/index.ts';
-import { DEFAULT_SCHOOL_CONFIG } from '../src/data/demoAnalytics.ts';
+import { DEFAULT_SCHOOL_CONFIG } from '../src/data/schoolConfig.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

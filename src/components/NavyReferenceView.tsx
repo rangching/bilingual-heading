@@ -74,7 +74,7 @@ export function NavyReferenceView({
                 key={tab.id}
                 type="button"
                 onClick={() => setRankGroup(tab.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                className={`rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                   rankGroup === tab.id
                     ? 'bg-[#0a1e3d] text-gold-300'
                     : 'text-[var(--text-secondary)]'
@@ -131,7 +131,7 @@ export function NavyReferenceView({
                         type="button"
                         onClick={() => speakText(rank.usTitleEn, speechRate)}
                         aria-label={`朗讀軍階 ${rank.usTitleEn}`}
-                        className="shrink-0 rounded p-1 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                        className="shrink-0 rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                       >
                         <Volume2 className="h-4 w-4" />
                       </button>
@@ -167,7 +167,7 @@ export function NavyReferenceView({
               onChange={(e) => setAcronymQuery(e.target.value)}
               placeholder="搜尋縮寫（例如 OOD, ECL, TDY）..."
               aria-label="搜尋軍事縮寫"
-              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs text-[var(--text-primary)]"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] min-h-9 pl-9 pr-3 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>
         </div>
@@ -179,7 +179,7 @@ export function NavyReferenceView({
                 <span className="font-mono text-base font-extrabold text-[var(--accent-navy)]">
                   {ac.abbr}
                 </span>
-                <span className="badge-teal rounded px-2 py-0.5 text-[10px] font-bold">
+                <span className="badge-teal rounded px-2 py-0.5 text-[11px] font-bold">
                   {ac.domain}
                 </span>
               </div>
@@ -193,7 +193,7 @@ export function NavyReferenceView({
                   type="button"
                   onClick={() => speakText(ac.exampleEn, speechRate)}
                   aria-label={`朗讀 ${ac.abbr} 例句`}
-                  className="shrink-0 rounded p-1 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                  className="shrink-0 rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                 >
                   <Volume2 className="h-3.5 w-3.5" />
                 </button>

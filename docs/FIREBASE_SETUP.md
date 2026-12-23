@@ -40,6 +40,8 @@ npx -y firebase-tools@latest use --add   # 選擇剛剛建立的專案
 npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
 ```
 
+> **更新網站時的順序**：`firestore.rules` 有修改時，**先部署規則，再上線網頁**。學員資料的欄位採嚴格比對，網頁先送出新欄位（例如影片課的 `completedVideos`）而規則還是舊版時，學員進度會同步失敗。
+
 ---
 
 ## 步驟 4：初始化兩份校方設定文件

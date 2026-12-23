@@ -66,10 +66,7 @@ export function ListeningLabPanel({
       return;
     }
     setPlayCounts((prev) => ({ ...prev, [item.id]: used + 1 }));
-    setPlayingId(item.id);
-    speakListeningItem(item, speechRate, (isPlaying) => {
-      if (!isPlaying) setPlayingId(null);
-    });
+    speakListeningItem(item, speechRate, (isPlaying) => setPlayingId(isPlaying ? item.id : null));
   };
 
   const handlePick = (item: ListeningItem, optIdx: number) => {
@@ -111,7 +108,7 @@ export function ListeningLabPanel({
           <button
             type="button"
             onClick={() => setLabMode('practice')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            className={`rounded-lg px-3.5 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
               labMode === 'practice'
                 ? 'bg-[#0a1e3d] text-gold-300'
                 : 'text-[var(--text-secondary)]'
@@ -122,7 +119,7 @@ export function ListeningLabPanel({
           <button
             type="button"
             onClick={() => setLabMode('exam')}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            className={`rounded-lg px-3.5 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
               labMode === 'exam'
                 ? 'bg-rose-600 text-white'
                 : 'text-[var(--text-secondary)]'
@@ -149,7 +146,7 @@ export function ListeningLabPanel({
               setAnswers({});
               setExamSubmitted(false);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-4 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-4 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>再戰一次</span>
@@ -177,11 +174,11 @@ export function ListeningLabPanel({
                   <span className="rounded bg-[#0a1e3d] px-2 py-0.5 font-mono text-xs font-bold text-gold-300">
                     L{idx + 1}
                   </span>
-                  <span className="badge-teal rounded px-2 py-0.5 text-[10px] font-bold">
+                  <span className="badge-teal rounded px-2 py-0.5 text-[11px] font-bold">
                     {FORMAT_LABELS[item.format]}
                   </span>
                   {isDone && (
-                    <span className="badge-success inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold">
+                    <span className="badge-success inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] font-bold">
                       <CheckCircle2 className="h-3 w-3" />
                       已完成
                     </span>
@@ -198,7 +195,7 @@ export function ListeningLabPanel({
                     type="button"
                     disabled={locked}
                     onClick={() => handlePlay(item)}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-4 min-h-9 py-2 text-xs font-bold transition cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
                       isPlaying
                         ? 'bg-rose-600 text-white'
                         : 'bg-[#0a1e3d] text-gold-300 hover:bg-[#143566]'
@@ -268,8 +265,8 @@ export function ListeningLabPanel({
                     <span
                       className={`text-xs font-bold ${
                         picked === item.correctIndex
-                          ? 'text-emerald-600 dark:text-emerald-400'
-                          : 'text-rose-600 dark:text-rose-400'
+                          ? 'text-[var(--success-text)]'
+                          : 'text-[var(--danger-text)]'
                       }`}
                     >
                       {picked === item.correctIndex
@@ -282,7 +279,7 @@ export function ListeningLabPanel({
                       onClick={() =>
                         setOpenScripts((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
                       }
-                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 py-1 text-[11px] font-bold hover:border-gold-500 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] px-2.5 min-h-9 py-1 text-[11px] font-bold hover:border-gold-500 cursor-pointer"
                     >
                       <Eye className="h-3.5 w-3.5" />
                       <span>{showScript ? '隱藏逐字稿' : '展開雙語逐字稿'}</span>

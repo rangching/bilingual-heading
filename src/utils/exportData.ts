@@ -3,7 +3,14 @@ import type {
   StudentProfileRecord,
   WeakQuestionStat,
 } from '../types/analytics';
-import type { AppProgressState, Book, VocabItem } from '../types/curriculum';
+import type { AppProgressState, VocabItem } from '../types/curriculum';
+import {
+  ALL_ADVANCED_BOOKS,
+  ALL_BOOKS,
+  ALL_ENRICHMENTS,
+  CURRICULUM_STATS,
+  getAdvancedUpgrade,
+} from '../data/books';
 
 function downloadFile(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -25,21 +32,24 @@ function escapeCsvCell(value: string): string {
   return cleaned;
 }
 
-export function exportFullCurriculumJson(books: Book[]): void {
+/** 全 30 冊課程 JSON；結構與 scripts/export-offline-pack.ts 的教材 JSON 一致。 */
+export function exportFullCurriculumJson(): void {
   const payload = {
     meta: {
-      title: 'R.O.C. Naval Academy x DLIELC ALC Book 1–12 Curriculum',
-      edition: 'ALC 2nd Edition Aligned (Level I & II)',
+      title: 'R.O.C. Naval Academy x DLIELC ALC Books 1–30 Curriculum',
+      edition: 'ALC 2nd Edition Aligned (Level I–V)',
       exportedAt: new Date().toISOString(),
-      totalBooks: books.length,
-      totalLessons: books.reduce((sum, b) => sum + b.lessons.length, 0),
-      totalVocab: books.reduce((sum, b) => sum + b.vocabulary.length, 0),
-      totalQuizzes: books.reduce((sum, b) => sum + b.quizzes.length, 0),
+      stats: CURRICULUM_STATS,
     },
-    books,
+    basicBooks: ALL_BOOKS,
+    advancedBooks: ALL_ADVANCED_BOOKS.map((book) => ({
+      ...book,
+      upgrade: getAdvancedUpgrade(book.id) ?? null,
+    })),
+    enrichments: ALL_ENRICHMENTS,
   };
   downloadFile(
-    'rocna-dlielc-alc-books-1-12.json',
+    'rocna-dlielc-alc-books-1-30.json',
     JSON.stringify(payload, null, 2),
     'application/json;charset=utf-8'
   );
@@ -139,6 +149,7 @@ export function exportSchoolRosterCsv(
     '已修課數(滿120)',
     '修課完成率(%)',
     '實作操練完成數',
+    '影片完成數',
     '精通單字數',
     '複習中單字數',
     '測驗次數',
@@ -162,6 +173,7 @@ export function exportSchoolRosterCsv(
       p.completedLessonsCount,
       Math.round((p.completedLessonsCount / 120) * 100),
       p.practiceCompletedCount,
+      p.completedVideos.length,
       p.masteredVocabCount,
       p.learningVocabCount,
       p.totalExams,

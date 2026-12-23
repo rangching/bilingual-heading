@@ -18,7 +18,7 @@ import type {
   VocabCategory,
 } from '../types/curriculum';
 import { checkUserAnswer } from '../utils/grader';
-import { speakText } from '../utils/speech';
+import { speakText, vocabParts } from '../utils/speech';
 
 interface VocabFlashcardsViewProps {
   progress: AppProgressState;
@@ -108,7 +108,7 @@ export function VocabFlashcardsView({
             </h1>
             <p className="mt-1 text-xs text-[var(--text-secondary)] sm:text-sm">
               共 {ALL_VOCAB.length} 個 DLIELC ALC 精選核心詞彙 · 已精通{' '}
-              <strong className="text-emerald-600 dark:text-emerald-400">{stats.mastered}</strong> · 複習中{' '}
+              <strong className="text-[var(--success-text)]">{stats.mastered}</strong> · 複習中{' '}
               <strong className="text-[var(--teal-accent)]">{stats.learning}</strong> · 待學習{' '}
               <strong>{stats.fresh}</strong>
             </p>
@@ -117,7 +117,7 @@ export function VocabFlashcardsView({
             <button
               type="button"
               onClick={() => setMode('flashcards')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'flashcards'
                   ? 'bg-[#0a1e3d] text-gold-300'
                   : 'text-[var(--text-secondary)]'
@@ -132,7 +132,7 @@ export function VocabFlashcardsView({
                 setDictInput('');
                 setDictResult(null);
               }}
-              className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1 rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'dictation'
                   ? 'bg-[#0a1e3d] text-gold-300'
                   : 'text-[var(--text-secondary)]'
@@ -144,7 +144,7 @@ export function VocabFlashcardsView({
             <button
               type="button"
               onClick={() => setMode('list')}
-              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'list'
                   ? 'bg-[#0a1e3d] text-gold-300'
                   : 'text-[var(--text-secondary)]'
@@ -168,7 +168,7 @@ export function VocabFlashcardsView({
               }}
               placeholder="搜尋單字或中文..."
               aria-label="搜尋單字"
-              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] pl-9 pr-3 py-2 text-xs text-[var(--text-primary)]"
+              className="w-full rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] min-h-9 pl-9 pr-3 py-2 text-xs text-[var(--text-primary)]"
             />
           </div>
 
@@ -179,9 +179,9 @@ export function VocabFlashcardsView({
               setCardIndex(0);
             }}
             aria-label="依冊別篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
           >
-            <option value="all">全部冊別 (Books 1–24)</option>
+            <option value="all">全部冊別 (Books 1–30)</option>
             <optgroup label="初級班（Books 1–12）">
               {ALL_BOOKS.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -189,7 +189,7 @@ export function VocabFlashcardsView({
                 </option>
               ))}
             </optgroup>
-            <optgroup label="儲備班／精進班（Books 13–24）">
+            <optgroup label="儲備班／精進班（Books 13–30）">
               {ALL_ADVANCED_BOOKS.map((b) => (
                 <option key={b.id} value={b.id}>
                   Book {b.id} · {b.track === 'reserve' ? '儲備' : '精進'} ({b.vocabulary.length} 詞)
@@ -205,7 +205,7 @@ export function VocabFlashcardsView({
               setCardIndex(0);
             }}
             aria-label="依主題分類篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
           >
             <option value="all">全部分類</option>
             <option value="navy">⚓ 僅看海軍特化詞彙</option>
@@ -223,7 +223,7 @@ export function VocabFlashcardsView({
               setCardIndex(0);
             }}
             aria-label="依熟練度篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
           >
             <option value="all">全部熟練度</option>
             <option value="new">新詞（未評分）</option>
@@ -311,17 +311,32 @@ export function VocabFlashcardsView({
                   <span className="font-mono text-xs font-bold text-gold-300">
                     {activeCard.word} ({activeCard.pos})
                   </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      speakText(`${activeCard.word}. ${activeCard.exampleEn}`, speechRate);
-                    }}
-                    aria-label="朗讀單字與例句"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-400 text-navy-950 hover:bg-gold-300 cursor-pointer"
-                  >
-                    <Volume2 className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {!immersionMode && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          speakText(vocabParts(activeCard, true), speechRate);
+                        }}
+                        aria-label={`中英對照朗讀 ${activeCard.word}`}
+                        className="inline-flex h-9 items-center justify-center rounded-full border border-gold-300/60 px-3 text-xs font-bold text-gold-200 hover:bg-white/10 cursor-pointer"
+                      >
+                        中英
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        speakText(vocabParts(activeCard), speechRate);
+                      }}
+                      aria-label="朗讀單字與例句"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gold-400 text-navy-950 hover:bg-gold-300 cursor-pointer"
+                    >
+                      <Volume2 className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="my-auto space-y-3 py-3">
@@ -495,7 +510,7 @@ export function VocabFlashcardsView({
                 setDictResult(null);
                 setCardIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
               }}
-              className="rounded-lg border border-[var(--border-strong)] px-3.5 py-2 text-xs font-bold cursor-pointer"
+              className="rounded-lg border border-[var(--border-strong)] px-3.5 min-h-9 py-2 text-xs font-bold cursor-pointer"
             >
               ← 上一題
             </button>
@@ -506,7 +521,7 @@ export function VocabFlashcardsView({
                 setDictResult(null);
                 setCardIndex((prev) => (prev + 1) % filtered.length);
               }}
-              className="rounded-lg bg-[#0a1e3d] px-3.5 py-2 text-xs font-bold text-gold-300 cursor-pointer"
+              className="rounded-lg bg-[#0a1e3d] px-3.5 min-h-9 py-2 text-xs font-bold text-gold-300 cursor-pointer"
             >
               下一題 →
             </button>
@@ -559,12 +574,22 @@ export function VocabFlashcardsView({
                         <span>{v.exampleEn}</span>
                         <button
                           type="button"
-                          onClick={() => speakText(`${v.word}. ${v.exampleEn}`, speechRate)}
+                          onClick={() => speakText(vocabParts(v), speechRate)}
                           aria-label={`朗讀 ${v.word}`}
-                          className="shrink-0 rounded p-1 text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                          className="shrink-0 rounded inline-flex h-9 w-9 items-center justify-center text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
                         >
                           <Volume2 className="h-3.5 w-3.5" />
                         </button>
+                        {!immersionMode && (
+                          <button
+                            type="button"
+                            onClick={() => speakText(vocabParts(v, true), speechRate)}
+                            aria-label={`中英對照朗讀 ${v.word}`}
+                            className="inline-flex h-9 shrink-0 items-center justify-center rounded px-1.5 text-[11px] font-bold text-[var(--accent-navy)] hover:bg-[var(--bg-elevated)] cursor-pointer"
+                          >
+                            中英
+                          </button>
+                        )}
                       </div>
                     </td>
                     <td data-label="熟練度">
@@ -574,7 +599,7 @@ export function VocabFlashcardsView({
                             key={s}
                             type="button"
                             onClick={() => onRateVocab(v.id, s)}
-                            className={`rounded px-2 py-0.5 text-[10px] font-bold cursor-pointer ${
+                            className={`rounded px-2 min-h-9 py-0.5 text-[11px] font-bold cursor-pointer ${
                               st === s
                                 ? s === 'mastered'
                                   ? 'badge-success'

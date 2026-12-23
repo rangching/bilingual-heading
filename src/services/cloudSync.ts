@@ -1,25 +1,5 @@
-import {
-  addDoc,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-} from 'firebase/firestore';
-import {
-  signInAnonymously,
-  signInWithEmailAndPassword,
-  signOut,
-} from 'firebase/auth';
-import {
-  DEFAULT_SCHOOL_CONFIG,
-  DEMO_PROFILES,
-  DEMO_SUBMISSIONS,
-} from '../data/demoAnalytics';
-import { auth, db, isFirebaseConfigured } from '../lib/firebase';
+import { DEFAULT_SCHOOL_CONFIG } from '../data/schoolConfig';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import type {
   ExamSubmissionRecord,
   SchoolPublicConfig,
@@ -28,6 +8,9 @@ import type {
   StudentProfileRecord,
 } from '../types/analytics';
 import type { AppProgressState, ExamAttempt, QuizSkill } from '../types/curriculum';
+
+/** 只在已設定 Firebase 時才下載 SDK。 */
+const loadFirebase = () => import('../lib/firebase');
 
 const IDENTITY_KEY = 'rocna-alc-student-identity-v1';
 const LOCAL_CONFIG_KEY = 'rocna-alc-local-school-config-v2';
@@ -93,7 +76,7 @@ export function loadLocalSchoolConfig(): SchoolPublicConfig {
   }
 }
 
-function loadLocalSubmissions(): ExamSubmissionRecord[] {
+export function loadLocalSubmissions(): ExamSubmissionRecord[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(LOCAL_SUBMISSIONS_KEY);
@@ -112,7 +95,7 @@ function saveLocalSubmissions(list: ExamSubmissionRecord[]): void {
   }
 }
 
-function buildProfilePayload(identity: StudentIdentity, progress: AppProgressState) {
+export function buildProfilePayload(identity: StudentIdentity, progress: AppProgressState) {
   const vocabValues = Object.values(progress.vocabProgress);
   const masteredVocabCount = vocabValues.filter((v) => v.status === 'mastered').length;
   const learningVocabCount = vocabValues.filter((v) => v.status === 'learning').length;
@@ -144,16 +127,18 @@ function buildProfilePayload(identity: StudentIdentity, progress: AppProgressSta
     placementScore: progress.placementScore ?? null,
     assignedTrack: progress.assignedTrack ?? null,
     practiceCompletedCount,
+    completedVideos: progress.completedVideos.slice(0, 30),
     skillStats: computeSkillStatsFromHistory(progress.examHistory),
     lastActiveAt: new Date().toISOString(),
   };
 }
 
 export async function fetchPublicSchoolConfig(): Promise<SchoolPublicConfig> {
-  if (!isFirebaseConfigured || !db) {
+  if (!isFirebaseConfigured) {
     return loadLocalSchoolConfig();
   }
   try {
+    const { db, doc, getDoc } = await loadFirebase();
     const snap = await getDoc(doc(db, 'schoolConfig', 'public'));
     if (snap.exists()) {
       const data = snap.data() as Partial<SchoolPublicConfig>;
@@ -199,7 +184,7 @@ export async function registerStudentIdentity(
     return { ok: false, error: '請完整填寫班隊、學號與姓名。' };
   }
 
-  if (!isFirebaseConfigured || !auth || !db) {
+  if (!isFirebaseConfigured) {
     const existing = loadStudentIdentity();
     const identity: StudentIdentity = {
       uid: existing?.uid || `local-${cleanId.toLowerCase().replace(/[^a-z0-9]/g, '') || Date.now()}`,
@@ -214,6 +199,7 @@ export async function registerStudentIdentity(
   }
 
   try {
+    const { auth, db, doc, serverTimestamp, setDoc, signInAnonymously } = await loadFirebase();
     const currentUser = auth.currentUser ?? (await signInAnonymously(auth)).user;
     const identity: StudentIdentity = {
       uid: currentUser.uid,
@@ -245,10 +231,11 @@ export async function syncStudentProgress(
   identity: StudentIdentity,
   progress: AppProgressState
 ): Promise<'synced' | 'unconfigured' | 'error'> {
-  if (!isFirebaseConfigured || !db || identity.mode !== 'firebase') {
+  if (!isFirebaseConfigured || identity.mode !== 'firebase') {
     return 'unconfigured';
   }
   try {
+    const { db, doc, serverTimestamp, setDoc } = await loadFirebase();
     const payload = buildProfilePayload(identity, progress);
     await setDoc(
       doc(db, 'studentProfiles', identity.uid),
@@ -286,13 +273,14 @@ export async function submitExamToCloud(
     source: 'local',
   };
 
-  if (!isFirebaseConfigured || !db || identity.mode !== 'firebase') {
+  if (!isFirebaseConfigured || identity.mode !== 'firebase') {
     const prev = loadLocalSubmissions();
     saveLocalSubmissions([localRecord, ...prev]);
     return 'unconfigured';
   }
 
   try {
+    const { addDoc, collection, db, serverTimestamp } = await loadFirebase();
     await addDoc(collection(db, 'examSubmissions'), {
       ownerUid: identity.uid,
       classCohort: identity.classCohort.trim().slice(0, 40),
@@ -315,22 +303,25 @@ export async function submitExamToCloud(
 }
 
 export async function signInInstructor(email: string, password: string) {
-  if (!isFirebaseConfigured || !auth) {
+  if (!isFirebaseConfigured) {
     throw new Error('Firebase 尚未設定');
   }
+  const { auth, signInWithEmailAndPassword } = await loadFirebase();
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
   return cred.user;
 }
 
 export async function signOutInstructor(): Promise<void> {
-  if (isFirebaseConfigured && auth) {
+  if (isFirebaseConfigured) {
+    const { auth, signOut } = await loadFirebase();
     await signOut(auth);
   }
 }
 
 export async function checkIsAdmin(uid: string): Promise<boolean> {
-  if (!isFirebaseConfigured || !db || !uid) return false;
+  if (!isFirebaseConfigured || !uid) return false;
   try {
+    const { db, doc, getDoc } = await loadFirebase();
     const snap = await getDoc(doc(db, 'admins', uid));
     return snap.exists();
   } catch {
@@ -338,55 +329,15 @@ export async function checkIsAdmin(uid: string): Promise<boolean> {
   }
 }
 
-export function getDemoMergedAnalytics(
-  localIdentity: StudentIdentity | null,
-  localProgress: AppProgressState
-): {
-  profiles: StudentProfileRecord[];
-  submissions: ExamSubmissionRecord[];
-  config: SchoolPublicConfig;
-} {
-  const config = loadLocalSchoolConfig();
-  const profiles: StudentProfileRecord[] = [...DEMO_PROFILES];
-  const submissions: ExamSubmissionRecord[] = [...loadLocalSubmissions(), ...DEMO_SUBMISSIONS];
-
-  if (localIdentity) {
-    const built = buildProfilePayload(localIdentity, localProgress);
-    const localProfile: StudentProfileRecord = {
-      ownerUid: built.ownerUid,
-      classCohort: built.classCohort,
-      studentId: built.studentId,
-      displayName: built.displayName,
-      completedLessons: built.completedLessons,
-      completedLessonsCount: built.completedLessonsCount,
-      masteredVocabCount: built.masteredVocabCount,
-      learningVocabCount: built.learningVocabCount,
-      wrongQuestionIds: built.wrongQuestionIds,
-      totalExams: built.totalExams,
-      latestEclEstimate: built.latestEclEstimate,
-      bestEclEstimate: built.bestEclEstimate,
-      placementScore: built.placementScore,
-      assignedTrack: built.assignedTrack,
-      practiceCompletedCount: built.practiceCompletedCount,
-      skillStats: built.skillStats,
-      lastActiveAt: built.lastActiveAt,
-      source: 'local',
-    };
-    profiles.unshift(localProfile);
-  }
-
-  submissions.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
-  return { profiles, submissions, config };
-}
-
 export async function fetchSchoolAnalyticsData(): Promise<{
   profiles: StudentProfileRecord[];
   submissions: ExamSubmissionRecord[];
   config: SchoolPublicConfig;
 }> {
-  if (!isFirebaseConfigured || !db) {
+  if (!isFirebaseConfigured) {
     throw new Error('Firebase 尚未設定');
   }
+  const { collection, db, doc, getDoc, getDocs, orderBy, query } = await loadFirebase();
 
   const [profilesSnap, subsSnap, pubSnap] = await Promise.all([
     getDocs(collection(db, 'studentProfiles')),
@@ -420,6 +371,7 @@ export async function fetchSchoolAnalyticsData(): Promise<{
           ? data.assignedTrack
           : null,
       practiceCompletedCount: Number(data.practiceCompletedCount) || 0,
+      completedVideos: Array.isArray(data.completedVideos) ? data.completedVideos : [],
       skillStats: data.skillStats || emptySkillStats(),
       lastActiveAt: data.lastActiveAt || new Date(0).toISOString(),
       source: 'cloud',
@@ -457,7 +409,7 @@ export async function fetchSchoolAnalyticsData(): Promise<{
 }
 
 export async function updateSchoolConfig(publicCfg: SchoolPublicConfig): Promise<void> {
-  if (!isFirebaseConfigured || !db) {
+  if (!isFirebaseConfigured) {
     try {
       localStorage.setItem(LOCAL_CONFIG_KEY, JSON.stringify(publicCfg));
     } catch {
@@ -472,6 +424,7 @@ export async function updateSchoolConfig(publicCfg: SchoolPublicConfig): Promise
     Math.min(100, Math.round(publicCfg.advancedCutoff))
   );
 
+  const { db, doc, serverTimestamp, setDoc } = await loadFirebase();
   await setDoc(doc(db, 'schoolConfig', 'public'), {
     schoolName: publicCfg.schoolName.trim().slice(0, 80),
     eclPassThreshold: Math.max(0, Math.min(100, Math.round(publicCfg.eclPassThreshold))),
