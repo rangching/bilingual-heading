@@ -1,4 +1,5 @@
 import { VIDEO_BOOKS } from '../data/bookIndex';
+import { SITE_NAME, SITE_TAGLINE } from '../data/site';
 import { HAS_ALCPT } from '../lib/alcpt';
 import type { AppView } from '../types/curriculum';
 
@@ -19,10 +20,10 @@ const VIEW_TITLES: Record<AppView, string> = {
   vocab: '軍用單字卡',
   exam: '模擬測驗',
   alcpt: 'ALCPT 歷屆',
-  navy: '海官專區',
+  navy: '海軍口令與禮儀',
   instructor: '教官後台',
 };
-const SITE_TITLE = '海軍軍官學校 × DLIELC ALC Books 1–30 軍事英語研習平台';
+const SITE_TITLE = `${SITE_NAME}｜${SITE_TAGLINE}`;
 
 /**
  * `#/vocab`、`#/book/13/2`（第 13 冊第 2 課）、`#/videos/1`（第 1 冊影片）；
@@ -61,7 +62,7 @@ export function pageTitle(route: Route): string {
   let detail = '';
   if (route.view === 'curriculum') detail = ` Book ${route.bookId} 第 ${route.lessonNumber} 課`;
   if (route.view === 'videos' && route.bookId !== null) detail = ` Book ${route.bookId}`;
-  return `${VIEW_TITLES[route.view]}${detail}｜海軍官校 ALC 軍事英語`;
+  return `${VIEW_TITLES[route.view]}${detail}｜${SITE_NAME}`;
 }
 
 export function scrollToTop(): void {

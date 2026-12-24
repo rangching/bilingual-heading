@@ -57,7 +57,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
         tenseTag: 'Agreement & Ellipsis',
         formula: 'Aff: so + aux + S / S + aux, too | Neg: neither + aux + S / S + neg aux, either',
         affirmative:
-          'The Lackland squadron has completed its PT test, and so has the ROCNA exchange detachment.',
+          'The Lackland squadron has completed its PT test, and so has the Navy exchange detachment.',
         negative:
           'ENS Chen did not miss the morning briefing, and neither did his roommate.',
         question:
@@ -201,8 +201,8 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
         definitionEn: 'An extra period, game, or rule used to decide the winner when scores are equal.',
         category: 'Base Life & Facilities',
         collocations: ['sudden-death tiebreaker', 'force a tiebreaker'],
-        exampleEn: 'After two hours of intense play, the ROCNA basketball squad won in a thrilling tiebreaker.',
-        exampleZh: '經過兩小時激烈纏鬥，海軍官校籃球隊在驚險的加賽中勝出。',
+        exampleEn: 'After two hours of intense play, the exchange students’ basketball squad won in a thrilling tiebreaker.',
+        exampleZh: '經過兩小時激烈纏鬥，交換學員籃球隊在驚險的加賽中勝出。',
         isNavySpecial: false,
       },
       {
@@ -2334,7 +2334,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
         tenseTag: 'be/get used to + V-ing',
         formula: 'S + be/get + used to + V-ing / noun  (vs. Past habit: S + used to + V)',
         affirmative:
-          'After two weeks in Texas, the ROCNA cadets are finally getting used to speaking English all day.',
+          'After two weeks in Texas, the visiting cadets are finally getting used to speaking English all day.',
         negative:
           'New sailors are not used to standing four-hour mid-night watches underway.',
         question:

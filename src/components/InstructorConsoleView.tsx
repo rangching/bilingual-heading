@@ -243,7 +243,7 @@ export function InstructorConsoleView({
     onConfigUpdated(updatedCfg);
     setSaveNotice(
       isFirebaseConfigured
-        ? '已同步更新雲端校方設定！'
+        ? '已同步更新雲端設定！'
         : '已儲存至本機示範設定。'
     );
     window.setTimeout(() => setSaveNotice(null), 3500);
@@ -488,10 +488,10 @@ export function InstructorConsoleView({
               <Lock className="h-6 w-6" />
             </div>
             <h1 className="text-xl font-extrabold text-[var(--text-primary)]">
-              教官／校方管理員登入
+              教官／管理員登入
             </h1>
             <p className="text-xs text-[var(--text-secondary)]">
-              僅限授權之教官帳號查閱全校學員進度、測驗成績與匯出校方報表。
+              僅限授權之教官帳號查閱學員進度、測驗成績與匯出報表。
             </p>
           </div>
 
@@ -506,7 +506,7 @@ export function InstructorConsoleView({
                 required
                 value={loginEmail}
                 onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="instructor@rocna.edu.tw"
+                placeholder="instructor@example.com"
                 className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm"
               />
             </div>
@@ -598,7 +598,7 @@ export function InstructorConsoleView({
               {schoolConfig.schoolName} · 教官成效統計後台
             </h1>
             <p className="text-xs text-slate-200 sm:text-sm">
-              掌握全校各年班修課完成率、ECL 達標分布（門檻 <strong>{schoolConfig.eclPassThreshold} 分</strong>）、落後預警名單與全校試題弱項熱點。
+              掌握各班隊修課完成率、ECL 達標分布（門檻 <strong>{schoolConfig.eclPassThreshold} 分</strong>）、落後預警名單與全體試題弱項熱點。
             </p>
           </div>
 
@@ -652,10 +652,10 @@ export function InstructorConsoleView({
         className="surface-card flex flex-wrap gap-1.5 rounded-xl p-1.5"
       >
         {[
-          { id: 'overview' as const, label: '班隊／年班總覽', icon: BarChart3 },
+          { id: 'overview' as const, label: '班隊總覽', icon: BarChart3 },
           { id: 'roster' as const, label: `學員明細與預警 (${schoolStats.riskCount})`, icon: Users },
-          { id: 'weakness' as const, label: '全校弱項與 Top 15 錯題', icon: Target },
-          { id: 'settings' as const, label: '校方設定與報表匯出', icon: Settings },
+          { id: 'weakness' as const, label: '全體弱項與 Top 15 錯題', icon: Target },
+          { id: 'settings' as const, label: '設定與報表匯出', icon: Settings },
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
@@ -683,7 +683,7 @@ export function InstructorConsoleView({
               { label: '已登記學員', value: `${schoolStats.totalStudents}`, unit: '人', tone: 'text-[var(--accent-navy)]' },
               { label: '7 日活躍人數', value: `${schoolStats.active7d}`, unit: '人', tone: 'text-[var(--success-text)]' },
               { label: '平均修課完成率', value: `${schoolStats.avgLessonPct}`, unit: '%', tone: 'text-[var(--teal-accent)]' },
-              { label: '全校平均 ECL', value: `${schoolStats.avgEcl}`, unit: '分', tone: 'text-[var(--accent-gold)]' },
+              { label: '全體平均 ECL', value: `${schoolStats.avgEcl}`, unit: '分', tone: 'text-[var(--accent-gold)]' },
               { label: `達標率 (≥${schoolConfig.eclPassThreshold})`, value: `${schoolStats.passRate}`, unit: `%`, tone: 'text-[light-dark(#0369a1,#38bdf8)]' },
               { label: '需關注預警', value: `${schoolStats.riskCount}`, unit: '人', tone: 'text-[var(--danger-text)]' },
             ].map((kpi) => (
@@ -729,11 +729,11 @@ export function InstructorConsoleView({
             >
               <table className="alc-table">
                 <caption id="cohort-table-caption">
-                  各年班／隊別學習成效比較（依平均 ECL 排序）
+                  各班隊學習成效比較（依平均 ECL 排序）
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">年班／隊別</th>
+                    <th scope="col">班隊</th>
                     <th scope="col">人數</th>
                     <th scope="col">平均修課</th>
                     <th scope="col">平均單字</th>
@@ -778,7 +778,7 @@ export function InstructorConsoleView({
                 <div className="flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-[var(--accent-gold)]" />
                   <h2 className="text-sm font-extrabold text-[var(--text-primary)]">
-                    全校最新 ECL 分數分布圖
+                    全體最新 ECL 分數分布圖
                   </h2>
                 </div>
                 <span className="font-mono text-[11px] text-[var(--text-muted)]">
@@ -1106,7 +1106,7 @@ export function InstructorConsoleView({
       {tab === 'weakness' && (
         <div className="space-y-6">
           <section className="surface-card rounded-2xl p-5 shadow-sm grid gap-6 md:grid-cols-[260px_minmax(0,1fr)] items-center">
-            <svg viewBox="0 0 270 210" className="w-full max-w-[260px] mx-auto" role="img" aria-label="全校四維度正確率雷達圖">
+            <svg viewBox="0 0 270 210" className="w-full max-w-[260px] mx-auto" role="img" aria-label="全體四維度正確率雷達圖">
               {[0.25, 0.5, 0.75, 1].map((scale) => (
                 <polygon
                   key={scale}
@@ -1144,7 +1144,7 @@ export function InstructorConsoleView({
 
             <div className="space-y-3">
               <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                全校四大測驗維度弱項分析
+                全體四大測驗維度弱項分析
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {schoolRadar.map((pt) => (
@@ -1165,7 +1165,7 @@ export function InstructorConsoleView({
                 ))}
               </div>
               <p className="text-xs text-[var(--text-secondary)]">
-                教學建議：可優先針對全校正確率最低的維度，安排於課堂進行 DLIELC 句型替換口說與限時測驗補強。
+                教學建議：可優先針對全體正確率最低的維度，安排於課堂進行 ALC 句型替換口說與限時測驗補強。
               </p>
             </div>
           </section>
@@ -1173,7 +1173,7 @@ export function InstructorConsoleView({
           <section className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                全校最常錯 Top {weaknessData.topWeak.length} 題排行榜
+                全體最常錯 Top {weaknessData.topWeak.length} 題排行榜
               </h2>
               <button
                 type="button"
@@ -1221,7 +1221,7 @@ export function InstructorConsoleView({
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="surface-card rounded-2xl p-5 shadow-sm space-y-4">
             <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-              一鍵匯出校方成效報表（Excel 相容 UTF-8 BOM）
+              一鍵匯出學習成效報表（Excel 相容 UTF-8 BOM）
             </h2>
             <div className="space-y-3">
               <button
@@ -1236,7 +1236,7 @@ export function InstructorConsoleView({
                   <div>
                     <p className="text-sm font-bold">匯出學員成效總表 CSV</p>
                     <p className="text-xs text-[var(--text-secondary)]">
-                      含年班、學號、修課率、單字數、ECL、達標狀態與四維度正確率（{filteredRoster.length} 人）
+                      含班隊、學號、修課率、單字數、ECL、達標狀態與四維度正確率（{filteredRoster.length} 人）
                     </p>
                   </div>
                 </div>
@@ -1281,11 +1281,11 @@ export function InstructorConsoleView({
 
           <form onSubmit={handleSaveSettings} className="surface-card rounded-2xl p-5 shadow-sm space-y-4">
             <h2 className="text-base font-extrabold text-[var(--text-primary)]">
-              校方參數與班隊清單設定
+              參數與班隊清單設定
             </h2>
 
             <div className="space-y-1.5">
-              <label htmlFor="cfg-school" className="text-xs font-bold">學校／單位名稱</label>
+              <label htmlFor="cfg-school" className="text-xs font-bold">學習群組名稱</label>
               <input
                 id="cfg-school"
                 type="text"
@@ -1348,7 +1348,7 @@ export function InstructorConsoleView({
 
             <div className="space-y-1.5">
               <label htmlFor="cfg-cohorts" className="text-xs font-bold">
-                班隊清單（含官校／技校，每行一個）
+                班隊清單（每行一個）
               </label>
               <textarea
                 id="cfg-cohorts"
@@ -1369,7 +1369,7 @@ export function InstructorConsoleView({
               type="submit"
               className="w-full rounded-xl bg-[#0a1e3d] py-2.5 text-xs font-extrabold text-gold-300 hover:bg-[#143566] cursor-pointer"
             >
-              儲存校方設定
+              儲存設定
             </button>
           </form>
         </div>

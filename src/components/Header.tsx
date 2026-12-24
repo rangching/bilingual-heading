@@ -25,7 +25,8 @@ import type { AppView, SpeechRate } from '../types/curriculum';
 import { VIDEO_BOOKS } from '../data/bookIndex';
 import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { HAS_ALCPT } from '../lib/alcpt';
-import { RocnaCrest } from './RocnaCrest';
+import { SITE_NAME, SITE_TAGLINE } from '../data/site';
+import { CompassMark } from './CompassMark';
 
 interface HeaderProps {
   activeView: AppView;
@@ -52,7 +53,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string; icon: typeof LayoutDashboar
   { id: 'vocab', label: '軍用單字卡', icon: Layers },
   { id: 'exam', label: '模擬測驗', icon: GraduationCap },
   ...(HAS_ALCPT ? [{ id: 'alcpt' as AppView, label: 'ALCPT 歷屆', icon: Archive }] : []),
-  { id: 'navy', label: '海官專區', icon: Anchor },
+  { id: 'navy', label: '海軍口令與禮儀', icon: Anchor },
   { id: 'instructor', label: '教官後台', icon: BarChart3 },
 ];
 
@@ -97,25 +98,25 @@ export function Header({
   return (
     <header ref={headerRef} className="sticky top-0 z-40 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
-        {/* Top Row: Brand Crest + Action Utilities */}
+        {/* Top Row: Brand Mark + Action Utilities */}
         <div className="flex h-16 items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => onSelectView('dashboard')}
             className="flex min-w-0 items-center gap-3 text-left transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 rounded-lg"
           >
-            <RocnaCrest className="h-10 w-10 shrink-0" />
+            <CompassMark className="h-10 w-10 shrink-0" />
             <div className="min-w-0 leading-tight">
               <div className="flex items-center gap-2">
                 <span className="truncate text-base font-extrabold tracking-wide text-gold-300">
-                  海軍軍官學校
+                  {SITE_NAME}
                 </span>
-                <span className="hidden rounded border border-gold-400/40 bg-gold-500/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-gold-300 sm:inline-block">
-                  ROCNA × DLIELC
+                <span className="hidden shrink-0 rounded border border-gold-400/40 bg-gold-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-gold-300 sm:inline-block">
+                  個人自學
                 </span>
               </div>
               <p className="hidden truncate text-xs font-medium text-slate-300 sm:block">
-                ALC Book 1–30 分級軍事英語平台
+                {SITE_TAGLINE}
               </p>
             </div>
           </button>
@@ -135,8 +136,8 @@ export function Header({
                 studentIdentity
                   ? `已登記：${studentIdentity.classCohort} ${studentIdentity.displayName}（點擊更新）`
                   : isFirebaseConfigured
-                  ? '登記年班／學號／姓名以納入校方成效統計'
-                  : '登記年班／學號／姓名，資料只存在這台裝置'
+                  ? '登記班隊／學號／姓名以納入學習成效統計'
+                  : '登記班隊／學號／姓名，資料只存在這台裝置'
               }
             >
               {studentIdentity ? (

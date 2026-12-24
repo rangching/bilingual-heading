@@ -33,7 +33,7 @@ const SAVE_EVERY_MS = 5000;
 const FOLLOW_PAUSE_MS = 5000;
 
 const FAILURE_TEXT: Record<PlayerFailure, string> = {
-  blocked: '連不上 YouTube。校內或營區網路可能擋住影片，換個網路再試，或先用下方逐字稿與小測驗學習。',
+  blocked: '連不上 YouTube。學校或營區網路可能擋住影片，換個網路再試，或先用下方逐字稿與小測驗學習。',
   unavailable: '這支影片目前無法播放，可能已下架或尚未公開。逐字稿與小測驗仍可使用。',
 };
 

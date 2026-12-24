@@ -65,12 +65,25 @@ export function saveStudentIdentity(identity: StudentIdentity | null): void {
   }
 }
 
+/** 改名前存下的設定（本機或雲端）可能還留著學校名稱與學校班隊，讀取時換成現在的預設值。 */
+function withoutSchoolBranding(config: SchoolPublicConfig): SchoolPublicConfig {
+  const cohorts = config.cohorts.filter((c) => !/^(官|技)校-/.test(c));
+  return {
+    ...config,
+    schoolName: /軍官學校/.test(config.schoolName) ? DEFAULT_SCHOOL_CONFIG.schoolName : config.schoolName,
+    cohorts: cohorts.length ? cohorts : DEFAULT_SCHOOL_CONFIG.cohorts,
+  };
+}
+
 export function loadLocalSchoolConfig(): SchoolPublicConfig {
   if (typeof window === 'undefined') return DEFAULT_SCHOOL_CONFIG;
   try {
     const raw = localStorage.getItem(LOCAL_CONFIG_KEY);
     if (!raw) return DEFAULT_SCHOOL_CONFIG;
-    return { ...DEFAULT_SCHOOL_CONFIG, ...(JSON.parse(raw) as Partial<SchoolPublicConfig>) };
+    return withoutSchoolBranding({
+      ...DEFAULT_SCHOOL_CONFIG,
+      ...(JSON.parse(raw) as Partial<SchoolPublicConfig>),
+    });
   } catch {
     return DEFAULT_SCHOOL_CONFIG;
   }
@@ -152,7 +165,7 @@ export async function fetchPublicSchoolConfig(): Promise<SchoolPublicConfig> {
     const snap = await getDoc(doc(db, 'schoolConfig', 'public'));
     if (snap.exists()) {
       const data = snap.data() as Partial<SchoolPublicConfig>;
-      return {
+      return withoutSchoolBranding({
         schoolName: data.schoolName || DEFAULT_SCHOOL_CONFIG.schoolName,
         eclPassThreshold:
           typeof data.eclPassThreshold === 'number'
@@ -170,7 +183,7 @@ export async function fetchPublicSchoolConfig(): Promise<SchoolPublicConfig> {
           Array.isArray(data.cohorts) && data.cohorts.length > 0
             ? data.cohorts
             : DEFAULT_SCHOOL_CONFIG.cohorts,
-      };
+      });
     }
   } catch {
     // Fallback to default config if public config not yet created
@@ -409,10 +422,10 @@ export async function fetchSchoolAnalyticsData(): Promise<{
   });
 
   const config: SchoolPublicConfig = pubSnap.exists()
-    ? {
+    ? withoutSchoolBranding({
         ...DEFAULT_SCHOOL_CONFIG,
         ...(pubSnap.data() as Partial<SchoolPublicConfig>),
-      }
+      })
     : DEFAULT_SCHOOL_CONFIG;
 
   return { profiles, submissions, config };

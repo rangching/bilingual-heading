@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -19,17 +19,15 @@ import {
   getQuestionTrack,
 } from '../src/data/books/index.ts';
 import { DEFAULT_SCHOOL_CONFIG } from '../src/data/schoolConfig.ts';
+import { SITE_NAME, SITE_NAME_EN } from '../src/data/site.ts';
+
+const FILE_PREFIX = `${SITE_NAME}_ALC_Books1-30`;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const outDir = path.resolve(__dirname, '../../exports');
 
 mkdirSync(outDir, { recursive: true });
-for (const file of readdirSync(outDir)) {
-  if (file.startsWith('ROCNA_ALC_Books1-24_')) {
-    rmSync(path.join(outDir, file));
-  }
-}
 
 function escapeCsvCell(value: string): string {
   const cleaned = value.replace(/\r?\n/g, ' ').trim();
@@ -89,7 +87,7 @@ const vocabRows = sortedVocab.map((item) =>
 );
 
 const vocabCsv = `\uFEFF${[vocabHeader.join(','), ...vocabRows].join('\r\n')}`;
-const vocabCsvPath = path.join(outDir, `ROCNA_ALC_Books1-30_單字表_${sortedVocab.length}詞.csv`);
+const vocabCsvPath = path.join(outDir, `${FILE_PREFIX}_單字表_${sortedVocab.length}詞.csv`);
 writeFileSync(vocabCsvPath, vocabCsv, 'utf-8');
 
 // 2. Anki 牌組 TSV
@@ -100,8 +98,7 @@ const ankiRows = sortedVocab.map((item) => {
   const pron = `${item.ipa} | Collocations: ${item.collocations.join(', ')}`;
   const example = `${item.exampleEn} (${item.exampleZh})`;
   const tags = [
-    'ROCNA',
-    'DLIELC',
+    'BilingualHeading',
     `Track_${tier}`,
     `ALC_Book${String(item.bookId).padStart(2, '0')}`,
     `Lesson${item.lessonNumber}`,
@@ -111,13 +108,13 @@ const ankiRows = sortedVocab.map((item) => {
 });
 
 const ankiTsv = `#separator:tab\n#html:false\n#tags column:5\n${ankiRows.join('\n')}\n`;
-const ankiPath = path.join(outDir, 'ROCNA_ALC_Books1-30_Anki牌組.tsv');
+const ankiPath = path.join(outDir, `${FILE_PREFIX}_Anki牌組.tsv`);
 writeFileSync(ankiPath, ankiTsv, 'utf-8');
 
 // 3. 全套 30 冊結構化 JSON
 const fullJsonPayload = {
   meta: {
-    title: '中華民國海軍軍官學校 × DLIELC ALC Books 1–30 完整課程資產包',
+    title: `${SITE_NAME} ${SITE_NAME_EN}｜ALC Books 1–30 完整課程資產包（個人自學、非官方）`,
     edition: 'ALC 2nd Edition Aligned (Level I–V)',
     exportedAt: new Date().toISOString(),
     stats: CURRICULUM_STATS,
@@ -146,16 +143,16 @@ const fullJsonPayload = {
   },
 };
 
-const jsonPath = path.join(outDir, 'ROCNA_ALC_Books1-30_全套教材資料.json');
+const jsonPath = path.join(outDir, `${FILE_PREFIX}_全套教材資料.json`);
 writeFileSync(jsonPath, JSON.stringify(fullJsonPayload, null, 2), 'utf-8');
 
 // 4. 課程與三班總覽 Markdown
 const mdLines: string[] = [
-  '# 中華民國海軍軍官學校 × DLIELC ALC Books 1–30 課程與三班總覽',
+  `# ${SITE_NAME}｜ALC Books 1–30 課程與三班總覽`,
   '',
   `> 匯出時間：${new Date().toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}`,
-  '> 線上平台：https://rangching.github.io/rocna-alc-academy/',
-  '> GitHub 倉庫：https://github.com/rangching/rocna-alc-academy',
+  '> 線上平台：https://rangching.github.io/bilingual-heading/',
+  '> GitHub 倉庫：https://github.com/rangching/bilingual-heading',
   '',
   '## 一、三班分級與前測切點',
   '',
@@ -165,7 +162,7 @@ const mdLines: string[] = [
   `| **儲備班（Reserve）** | Books 13–18（Level III） | \`${TRACK_META.reserve.eclRange}\` | 前測 \`${DEFAULT_SCHOOL_CONFIG.reserveCutoff}–${DEFAULT_SCHOOL_CONFIG.advancedCutoff - 1}\` | ${TRACK_QUIZZES.reserve.length} 題 |`,
   `| **精進班（Advanced）** | Books 19–30（Level IV–V） | \`${TRACK_META.advanced.eclRange}\` | 前測 \`≥ ${DEFAULT_SCHOOL_CONFIG.advancedCutoff}\` | ${TRACK_QUIZZES.advanced.length} 題 |`,
   '',
-  `- 校方預設及格達標線：\`ECL ${DEFAULT_SCHOOL_CONFIG.eclPassThreshold}\` 分（可於「教官後台 → 校方設定與報表匯出」即時調整）。`,
+  `- 預設及格達標線：\`ECL ${DEFAULT_SCHOOL_CONFIG.eclPassThreshold}\` 分（可於「教官後台 → 設定與報表匯出」即時調整）。`,
   '- 銜接區說明：前測 `35–40` 分為初級班與儲備班銜接重疊區（系統預設推薦儲備班，亦可依基礎需求先修初級班）；`61–64` 分已逼近精進班門檻，建議精熟後向上跨級挑戰。',
   '',
   '## 二、全套課程數據總覽',
@@ -227,7 +224,7 @@ for (const book of ALL_ADVANCED_BOOKS) {
   mdLines.push('');
 }
 
-const mdPath = path.join(outDir, 'ROCNA_ALC_Books1-30_課程與三班總覽.md');
+const mdPath = path.join(outDir, `${FILE_PREFIX}_課程與三班總覽.md`);
 writeFileSync(mdPath, mdLines.join('\n'), 'utf-8');
 
 console.log(`✅ 離線備課資產包已輸出至：${outDir}`);

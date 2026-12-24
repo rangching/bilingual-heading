@@ -10,7 +10,7 @@ export const NAVY_RANKS: NavyRankEntry[] = [
     usAbbrev: 'ENS',
     pronunciationHint: '/ˈɛnsən/',
     addressAs: 'Sir / Ma’am / Ensign + Surname',
-    roleSummaryZh: '初任軍官，常見為艦艇部門基層軍官或海官新畢業赴美受訓學員。',
+    roleSummaryZh: '初任軍官，常見為艦艇部門基層軍官或新任官赴美受訓學員。',
   },
   {
     payGrade: 'O-2',
@@ -225,11 +225,11 @@ export const MILITARY_ACRONYMS: MilitaryAcronym[] = [
     exampleEn: 'The ALCPT consists of 66 listening and 34 reading questions.',
   },
   {
-    abbr: 'ROCNA',
-    fullEn: 'Republic of China Naval Academy',
-    meaningZh: '中華民國海軍軍官學校（位於高雄左營）',
+    abbr: 'UNREP',
+    fullEn: 'Underway Replenishment',
+    meaningZh: '海上整補（航行中由補給艦補給油料與物資）',
     domain: 'Navy',
-    exampleEn: 'Midshipmen from ROCNA study seamanship and maritime English.',
+    exampleEn: 'Both destroyers stayed alongside the oiler for two hours during underway replenishment.',
   },
   {
     abbr: 'AFB',
@@ -360,7 +360,7 @@ export const MILITARY_ACRONYMS: MilitaryAcronym[] = [
   {
     abbr: 'PME',
     fullEn: 'Professional Military Education',
-    meaningZh: '專業軍事教育（如官校、指參學院）',
+    meaningZh: '專業軍事教育（如軍事院校、指參學院）',
     domain: 'Joint',
     exampleEn: 'English proficiency unlocks advanced PME opportunities abroad.',
   },

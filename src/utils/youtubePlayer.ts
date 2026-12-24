@@ -64,7 +64,7 @@ function loadApi(): Promise<YouTubeApi> {
 
 /**
  * 在 host 裡建立播放器。回傳取消函式；元件卸載或重試前一定要呼叫。
- * 校內或營區網路擋住 YouTube 時，會在逾時後以 'blocked' 回報。
+ * 學校或營區網路擋住 YouTube 時，會在逾時後以 'blocked' 回報。
  */
 export function mountYouTubePlayer(
   host: HTMLElement,

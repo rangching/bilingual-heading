@@ -359,7 +359,7 @@ export function CurriculumView({
               <p className="flex items-start gap-1.5">
                 <Anchor className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-300" />
                 <span>
-                  <strong className="text-gold-300">海官／受訓備註：</strong>
+                  <strong className="text-gold-300">海軍／受訓備註：</strong>
                   {activeBook.navyNoteZh}
                 </span>
               </p>

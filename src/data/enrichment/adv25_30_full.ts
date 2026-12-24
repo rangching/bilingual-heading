@@ -2048,7 +2048,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
     bookId: 30,
     dialogueTitle: 'Hydrofoil Sea-Trial, Strategic Option & Civic Accountability',
     dialogueSettingZh:
-      '海軍官校高年級綜合專題簡報室：輪機教授、艦隊戰略教官與法政講座針對新型水翼快艇進水閥測試、戰略機動決策與國防憲政問責進行總結對話。',
+      '高年級綜合專題簡報室：輪機教授、艦隊戰略教官與法政講座針對新型水翼快艇進水閥測試、戰略機動決策與國防憲政問責進行總結對話。',
     dialogue: [
       {
         speaker: 'Prof. Chen',

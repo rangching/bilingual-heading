@@ -44,7 +44,7 @@ export function NavyReferenceView({
           </div>
           <div>
             <h1 className="text-xl font-extrabold sm:text-2xl">
-              海軍官校與赴美受訓專屬參考專區
+              海軍口令與禮儀
             </h1>
             {!immersionMode && (
               <p className="text-xs text-slate-200 sm:text-sm">
@@ -203,10 +203,10 @@ export function NavyReferenceView({
         </div>
       </section>
 
-      {/* Shipboard & Academy Courtesy Phrases */}
+      {/* Shipboard Courtesy Phrases */}
       <section className="space-y-4">
         <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-          海軍官校與艦艇常用禮儀口令（12 句實戰音檔）
+          艦艇常用禮儀口令（12 句實戰音檔）
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {NAVAL_COMMAND_PHRASES.map((item) => (

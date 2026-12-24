@@ -18,7 +18,8 @@ import { BOOK_SUMMARIES, CURRICULUM_STATS, VIDEO_BOOKS, type BookSummary } from 
 import { TRACK_META } from '../data/trackMeta';
 import type { CloudSyncStatus, SchoolPublicConfig, StudentIdentity } from '../types/analytics';
 import type { AppProgressState, AppView, LevelId, TrackTier } from '../types/curriculum';
-import { RocnaCrest } from './RocnaCrest';
+import { SITE_NAME, SITE_TAGLINE } from '../data/site';
+import { CompassMark } from './CompassMark';
 
 interface BookSection {
   key: string;
@@ -237,19 +238,19 @@ export function DashboardView({
 
   return (
     <div className="space-y-7">
-      {/* ROCNA × DLIELC Hero Banner */}
+      {/* Hero Banner */}
       <section className="relative overflow-hidden rounded-2xl border border-gold-500/40 bg-gradient-to-br from-[#061327] via-[#0a1e3d] to-[#143566] p-6 text-slate-100 shadow-xl sm:p-8">
         <div className="nautical-grid pointer-events-none absolute inset-0" />
         <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold-400/40 bg-gold-500/15 px-3 py-1 text-xs font-semibold text-gold-300">
               <Compass className="h-3.5 w-3.5" />
-              <span>DLIELC ALC Books 1–30 · 三班分級研習系統</span>
+              <span>ALC Books 1–30 · 三班分級自學</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-              {schoolConfig.schoolName}
+              {SITE_NAME}
               <span className="mt-1 block text-gold-300">
-                ALC Book 1–30 分級軍事英語平台
+                {SITE_TAGLINE}
               </span>
             </h1>
             {!immersionMode ? (
@@ -291,7 +292,7 @@ export function DashboardView({
           </div>
 
           <div className="flex items-center gap-4 rounded-2xl border border-gold-400/35 bg-navy-950/60 p-5 backdrop-blur-sm lg:flex-col lg:items-center lg:text-center">
-            <RocnaCrest className="h-16 w-16 sm:h-20 sm:w-20" />
+            <CompassMark className="h-16 w-16 sm:h-20 sm:w-20" />
             <div>
               <p className="font-mono text-xs font-semibold tracking-widest text-gold-300 uppercase">
                 {assignedMeta ? assignedMeta.labelEn : 'LEVEL I–V'}
@@ -343,7 +344,7 @@ export function DashboardView({
                     簡單登記（班隊・學號・姓名）
                   </p>
                   <p className="text-xs text-[var(--text-secondary)]">
-                    官校與技校學生皆適用，免通行碼、免密碼。
+                    免通行碼、免密碼。
                   </p>
                 </div>
               </>

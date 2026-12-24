@@ -4,7 +4,7 @@ rules_version = '2';
 // Assumed Data Model
 // ===============================================================
 //
-// Project: rocna-alc-academy
+// Project: bilingual-heading
 // Scope: ALC Books 1–30 (120 lessons, 672 vocab, 390 MCQ, 480+ practice items)
 // Auth Model:
 //   - Students: Firebase Anonymous Auth (request.auth != null)

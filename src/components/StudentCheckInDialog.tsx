@@ -6,6 +6,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
+import { DEFAULT_SCHOOL_CONFIG } from '../data/schoolConfig';
 import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { registerStudentIdentity } from '../services/cloudSync';
 import type { SchoolPublicConfig, StudentIdentity } from '../types/analytics';
@@ -32,7 +33,7 @@ export function StudentCheckInDialog({
 }: StudentCheckInDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [classCohort, setClassCohort] = useState(
-    identity?.classCohort || schoolConfig.cohorts[0] || '官校-115年班甲班'
+    identity?.classCohort || schoolConfig.cohorts[0] || DEFAULT_SCHOOL_CONFIG.cohorts[0]
   );
   const [customCohort, setCustomCohort] = useState('');
   const [useCustomCohort, setUseCustomCohort] = useState(false);
@@ -57,7 +58,7 @@ export function StudentCheckInDialog({
       } else {
         setUseCustomCohort(false);
         setCustomCohort('');
-        setClassCohort(existingCohort || schoolConfig.cohorts[0] || '官校-115年班甲班');
+        setClassCohort(existingCohort || schoolConfig.cohorts[0] || DEFAULT_SCHOOL_CONFIG.cohorts[0]);
       }
       setStudentId(identity?.studentId || '');
       setDisplayName(identity?.displayName || '');
@@ -122,7 +123,7 @@ export function StudentCheckInDialog({
     ? submitting
       ? '同步登記中…'
       : identity
-      ? '更新學籍並同步'
+      ? '更新登記並同步'
       : '完成登記並開始同步'
     : identity
     ? '更新這台裝置的登記'
@@ -170,8 +171,8 @@ export function StudentCheckInDialog({
             </p>
             <p>
               {isFirebaseConfigured
-                ? '官校生與技校學生皆免記密碼，只要輸入班隊、學號與姓名即可自動同步學習進度。'
-                : '尚未連接雲端：登記資料與成績只存在這台裝置的瀏覽器，不會傳給教官或校方。'}
+                ? '免記密碼，只要輸入班隊、學號與姓名即可自動同步學習進度。'
+                : '尚未連接雲端：登記資料與成績只存在這台裝置的瀏覽器，不會傳給任何人。'}
             </p>
           </div>
         </div>
@@ -197,7 +198,7 @@ export function StudentCheckInDialog({
               maxLength={40}
               value={customCohort}
               onChange={(e) => setCustomCohort(e.target.value)}
-              placeholder="例如：技校-輪機專班"
+              placeholder="例如：週末自學班"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
           ) : (
@@ -228,7 +229,7 @@ export function StudentCheckInDialog({
               maxLength={30}
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              placeholder="例如：115108 / T115007"
+              placeholder="例如：A01"
               className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)]"
             />
           </div>
@@ -259,7 +260,7 @@ export function StudentCheckInDialog({
           <p>記錄內容：班隊、學號、姓名，以及學習進度、測驗成績與錯題。用途是顯示個人進度與成績統計。</p>
           {isFirebaseConfigured ? (
             <p>
-              存放位置：這台裝置的瀏覽器與校方設定的 Firebase 雲端，教官可以查閱。「解除登記」只清除這台裝置上的資料；要刪除雲端資料，請洽教官。
+              存放位置：這台裝置的瀏覽器與站主設定的 Firebase 雲端，教官可以查閱。「解除登記」只清除這台裝置上的資料；要刪除雲端資料，請洽教官。
             </p>
           ) : (
             <p>

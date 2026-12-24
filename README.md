@@ -1,10 +1,12 @@
-# 海軍軍官學校 × DLIELC ALC Books 1–30 分級軍事英語研習平台
+# 航向雙語｜海事與軍事英語自學站（Bilingual Heading）
 
-[![Deploy to GitHub Pages](https://github.com/rangching/rocna-alc-academy/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/rangching/rocna-alc-academy/actions/workflows/deploy-pages.yml)
+> 個人自學、非官方。本站與任何學校、軍事機構及 DLIELC 均無隸屬或授權關係。
 
-🌐 **線上體驗網址**：[https://rangching.github.io/rocna-alc-academy/](https://rangching.github.io/rocna-alc-academy/)
+[![Deploy to GitHub Pages](https://github.com/rangching/bilingual-heading/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/rangching/bilingual-heading/actions/workflows/deploy-pages.yml)
 
-以**中華民國海軍軍官學校（R.O.C. Naval Academy）**視覺風格打造的分級互動式軍事英語學習平台，忠實對齊美國德州拉克蘭空軍基地（Lackland AFB）DLIELC **American Language Course（ALC）** Level I–V 課綱（Books 1–30），支援 **24 題跨級分級前測**並自動對應 **初級班（B1–12）／儲備班（B13–18）／精進班（B19–30）** 專屬題庫。
+🌐 **線上體驗網址**：[https://rangching.github.io/bilingual-heading/](https://rangching.github.io/bilingual-heading/)
+
+個人製作的分級互動式海事與軍事英語學習網站，教材架構參考美國德州拉克蘭空軍基地（Lackland AFB）DLIELC **American Language Course（ALC）** Level I–V 課綱（Books 1–30），支援 **24 題跨級分級前測**並自動對應 **初級班（B1–12）／儲備班（B13–18）／精進班（B19–30）** 專屬題庫。
 
 ---
 
@@ -21,7 +23,7 @@
 | 軍用單字與片語 | **672 詞 / 120 片語組** | 含 191 個海軍特化詞、DLIELC Book of Idioms 慣用語整合、SRS 翻卡與拼寫聽寫 Lab |
 | 三班 ALCPT / ECL 題庫 | **390 題** | **初級班 120 題** · **儲備班 90 題** · **精進班 180 題**（涵蓋 Level IV–V 高階慣用語與推論） |
 | 分級前測 | **24 題** | 初／儲／精各抽 8 題，班別區間為初級班 `20–40`、儲備班 `35–60`、精進班 `65–79（含以上）`（自動切點預設 `<35` 初級、`35–64` 儲備、`≥65` 精進，支援向上跨級挑戰與 B25–30 高分衝刺） |
-| 時態矩陣／海官專區 | **12 列 / 6 組 / 19 階** | 跨冊時態演進表、易混淆對照、國軍／美軍海軍軍階、24 縮寫與 12 艦艇口令 |
+| 時態矩陣／海軍口令與禮儀 | **12 列 / 6 組 / 19 階** | 跨冊時態演進表、易混淆對照、國軍／美軍海軍軍階、24 縮寫與 12 艦艇口令 |
 
 ---
 
@@ -32,12 +34,12 @@
 3. **跨冊時態矩陣**：Books 1–12 基礎時態演進表，依 Level 與時態類別篩選，每列附例句發音與一鍵跳轉對應課程。
 4. **軍用單字卡 SRS 訓練室**：3D 翻轉記憶卡與軍詞檢索表、海軍特化詞篩選與 Leitner 三級熟練度追蹤（自動儲存於 `localStorage`）。
 5. **ALCPT / ECL 模擬測驗中心**：支援單冊、班別題庫、Books 1–30 衝刺考與錯題本專攻模式；內建 **換題自動朗讀（`自動朗讀：開/關`）** 與 **盲聽模式（隱藏／顯示題幹逐字稿）**；完賽產出預估 ECL 分數與 4 維度 SVG 弱項雷達圖。
-6. **海軍官校專區**：國軍／美軍海軍軍階對照表、高頻縮寫詞典與 12 句艦艇常用英文口令。
-7. **教官／校方成效統計後台**（支援 Firebase 雲端同步與互動示範模式）：
-   - **班隊／年班總覽**：6 項 KPI、年班比較表與 ECL 分數分布直方圖。
+6. **海軍口令與禮儀**：國軍／美軍海軍軍階對照表、高頻縮寫詞典與 12 句艦艇常用英文口令。
+7. **教官成效統計後台**（支援 Firebase 雲端同步與互動示範模式）：
+   - **班隊總覽**：6 項 KPI、班隊比較表與 ECL 分數分布直方圖。
    - **學員明細與落後預警**：篩選搜尋、落後預警標記（ECL 未達標／7 天未活躍／進度不足 25%）、已修課數 `/ 120` 與展開個人歷次測驗。
-   - **全校弱項與 Top 15 錯題**：四維度正確率雷達圖與真實題號錯題排行榜。
-   - **校方設定與報表匯出**：調整學校名稱、達標門檻與班隊清單（官校／技校），並一鍵匯出學員總表、測驗明細與錯題分析 CSV（Excel UTF-8 BOM）。
+   - **全體弱項與 Top 15 錯題**：四維度正確率雷達圖與真實題號錯題排行榜。
+   - **設定與報表匯出**：調整學習群組名稱、達標門檻與班隊清單，並一鍵匯出學員總表、測驗明細與錯題分析 CSV（Excel UTF-8 BOM）。
 
 全站頂欄並內建：**學員簡單登記（班隊・學號・姓名，免通行碼／免密碼）**、**純英沉浸開關**、**美式語音語速切換（0.8x / 1.0x / 1.2x）**、**全域搜尋（`⌘K` / `Ctrl+K`）**、**資料匯出中心（完整 JSON / Excel UTF-8 BOM CSV / Anki TSV / 進度備份 JSON）**與**深淺色模式切換**。
 
@@ -45,7 +47,7 @@
 
 ## Firebase 雲端後端設定（選用）
 
-平台未綁定 Firebase 時自動以**本機示範模式**運作（保留完整自學與 18 名示範學員後台預覽）。如需啟用全校真實多學員雲端同步，請參閱 **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**（約 5 分鐘完成設定）。
+平台未綁定 Firebase 時自動以**本機示範模式**運作（保留完整自學與 18 名示範學員後台預覽）。如需啟用真實多學員雲端同步，請參閱 **[docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md)**（約 5 分鐘完成設定）。
 
 ---
 

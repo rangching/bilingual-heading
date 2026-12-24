@@ -4,6 +4,7 @@ import type {
   WeakQuestionStat,
 } from '../types/analytics';
 import type { AppProgressState, VocabItem } from '../types/curriculum';
+import { SITE_NAME, SITE_NAME_EN, SITE_SLUG } from '../data/site';
 import {
   ALL_ADVANCED_BOOKS,
   ALL_BOOKS,
@@ -36,7 +37,7 @@ function escapeCsvCell(value: string): string {
 export function exportFullCurriculumJson(): void {
   const payload = {
     meta: {
-      title: 'R.O.C. Naval Academy x DLIELC ALC Books 1–30 Curriculum',
+      title: `${SITE_NAME} ${SITE_NAME_EN}: ALC Books 1–30 Curriculum (unofficial self-study)`,
       edition: 'ALC 2nd Edition Aligned (Level I–V)',
       exportedAt: new Date().toISOString(),
       stats: CURRICULUM_STATS,
@@ -49,7 +50,7 @@ export function exportFullCurriculumJson(): void {
     enrichments: ALL_ENRICHMENTS,
   };
   downloadFile(
-    'rocna-dlielc-alc-books-1-30.json',
+    `${SITE_SLUG}-alc-books-1-30.json`,
     JSON.stringify(payload, null, 2),
     'application/json;charset=utf-8'
   );
@@ -94,7 +95,7 @@ export function exportVocabCsv(vocab: VocabItem[], label = 'all'): void {
   // Add UTF-8 BOM for clean Microsoft Excel display of Traditional Chinese
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `rocna-alc-vocab-${label}.csv`,
+    `${SITE_SLUG}-vocab-${label}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );
@@ -108,8 +109,7 @@ export function exportAnkiTsv(vocab: VocabItem[], label = 'all'): void {
     const pron = `${item.ipa} | Collocations: ${item.collocations.join(', ')}`;
     const example = `${item.exampleEn} (${item.exampleZh})`;
     const tags = [
-      'ROCNA',
-      'DLIELC',
+      'BilingualHeading',
       `ALC_Book${String(item.bookId).padStart(2, '0')}`,
       `Lesson${item.lessonNumber}`,
       item.isNavySpecial ? 'NavySpecial' : 'JointMilitary',
@@ -119,7 +119,7 @@ export function exportAnkiTsv(vocab: VocabItem[], label = 'all'): void {
 
   const tsvContent = `#separator:tab\n#html:false\n#tags column:5\n${rows.join('\n')}`;
   downloadFile(
-    `rocna-alc-anki-${label}.txt`,
+    `${SITE_SLUG}-anki-${label}.txt`,
     tsvContent,
     'text/tab-separated-values;charset=utf-8'
   );
@@ -127,7 +127,7 @@ export function exportAnkiTsv(vocab: VocabItem[], label = 'all'): void {
 
 export function exportProgressJson(progress: AppProgressState): void {
   downloadFile(
-    `rocna-alc-progress-${new Date().toISOString().slice(0, 10)}.json`,
+    `${SITE_SLUG}-progress-${new Date().toISOString().slice(0, 10)}.json`,
     JSON.stringify(progress, null, 2),
     'application/json;charset=utf-8'
   );
@@ -196,7 +196,7 @@ export function exportSchoolRosterCsv(
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `rocna-alc-school-roster-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${SITE_SLUG}-roster-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );
@@ -208,7 +208,7 @@ export function exportExamSubmissionsCsv(
 ): void {
   const header = [
     '提交時間',
-    '年班/隊別',
+    '班隊',
     '學號',
     '姓名',
     '測驗模式',
@@ -245,7 +245,7 @@ export function exportExamSubmissionsCsv(
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `rocna-alc-exam-records-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${SITE_SLUG}-exam-records-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );
@@ -270,7 +270,7 @@ export function exportWeakQuestionsCsv(weakRows: WeakQuestionStat[]): void {
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `rocna-alc-weak-questions-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${SITE_SLUG}-weak-questions-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );

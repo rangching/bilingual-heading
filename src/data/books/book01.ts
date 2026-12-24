@@ -10,7 +10,7 @@ export const BOOK_01: Book = {
   themeSummaryZh:
     '建立美軍英語課程（ALC）第一週必備能力：辨識教室與艦艇艙間物品、介紹軍階與國籍、詢問地點與時間，並正確執行教官與值更官的基礎祈使句命令。',
   navyNoteZh:
-    '海軍官校學員報到時，請特別留意美軍海軍軍階（Ensign / Lieutenant / Captain）與基地設施說法（classroom / barracks / galley）。',
+    '學員報到時，請特別留意美軍海軍軍階（Ensign / Lieutenant / Captain）與基地設施說法（classroom / barracks / galley）。',
   dialogueTitle: 'First Morning Check-In at DLIELC',
   dialogueSettingZh: '德州拉克蘭空軍基地（Lackland AFB）DLIELC 第一教室報到現場',
   lessons: [

@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { StudentCheckInDialog } from './components/StudentCheckInDialog';
 import { DEFAULT_SCHOOL_CONFIG } from './data/schoolConfig';
+import { SITE_NAME, SITE_NAME_EN } from './data/site';
 import { clearAlcptHistory } from './lib/alcpt';
 import {
   clearLocalStudentRecords,
@@ -459,13 +460,13 @@ export function App() {
 
       <footer className="mt-8 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-5 text-center text-xs text-[var(--text-muted)]">
         <p className="font-semibold text-[var(--text-secondary)]">
-          {schoolConfig.schoolName}（R.O.C. Naval Academy）× DLIELC American Language Course (Books 1–30)
+          {SITE_NAME} {SITE_NAME_EN}｜個人自學、非官方
         </p>
-        <p className="mt-1">
-          涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–30）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
+        <p className="mt-1 px-4">
+          涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–30）分級測驗與題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
         </p>
         <p className="mt-1 px-4 font-semibold text-[var(--text-secondary)]">
-          非官方教材：本站為自學輔助網站，不是海軍軍官學校、DLIELC 或任何軍事機構的官方網站，內容不代表上述單位立場。
+          本站為個人製作的自學網站，與任何學校、軍事機構及 DLIELC 均無隸屬或授權關係，內容不代表其立場。
         </p>
         <p className="mt-1">教材朗讀由 AI 合成語音錄製，無法播放時改用瀏覽器內建語音。</p>
       </footer>

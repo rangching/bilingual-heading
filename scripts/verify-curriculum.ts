@@ -31,7 +31,7 @@ function assert(condition: boolean, message: string): void {
   }
 }
 
-console.log('🔍 開始驗證 ROCNA × DLIELC ALC Books 1–30 實體課本級全套資料...');
+console.log('🔍 開始驗證航向雙語 ALC Books 1–30 實體課本級全套資料...');
 
 assert(ALL_BOOKS.length === 12, `預期初級班 12 冊，實際 ${ALL_BOOKS.length}`);
 assert(LEVEL_III_BOOKS.length === 6, `預期儲備班 6 冊 (B13–18)，實際 ${LEVEL_III_BOOKS.length}`);
