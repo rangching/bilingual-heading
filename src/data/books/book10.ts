@@ -13,7 +13,7 @@ export const BOOK_10: Book = {
     '艦艇值更與廠級保修高度仰賴標準作業程序（SOP）與精確溝通。例如使用  說明値更責任歸屬、用  向友艦或資深士官請求支援、以及在 Motor Pool 或機艙回報故障檢修所需工時。',
   dialogueTitle: 'SOP Check, Gear Request & Motor Pool Dispatch',
   dialogueSettingZh:
-    '情境：Lackland AFB 聯合訓練區碼頭支援站與車輛保養場（Motor Pool），台灣海軍中尉 LT Chen 與美軍上士 PO1 Miller 針對出航前裝備清點、車輛檢修與職務簡報進行協調。',
+    '情境：Lackland AFB 聯合訓練區碼頭支援站與車輛保養場（Motor Pool），台灣海軍中尉 LTJG Chen 與美軍上士 PO1 Miller 針對出航前裝備清點、車輛檢修與職務簡報進行協調。',
   lessons: [
     {
       id: 'b10-l1',
@@ -399,12 +399,12 @@ export const BOOK_10: Book = {
       word: 'quarterdeck',
       pos: 'n.',
       ipa: '/ˈkwɔːrtərdek/',
-      meaningZh: '舷梯值更區／後甲板（儀節中心）',
+      meaningZh: '梯口值更台／後甲板（儀節中心）',
       definitionEn: 'The designated ceremonial and watch area of a naval ship where personnel board and depart.',
       category: 'Naval & Maritime',
       collocations: ['quarterdeck watch', 'report to the quarterdeck'],
       exampleEn: 'All visitors must check in at the quarterdeck with proper identification.',
-      exampleZh: '所有訪客都必須攜帶有效證件至舷梯值更區報到。',
+      exampleZh: '所有訪客都必須攜帶有效證件至梯口值更台報到。',
       isNavySpecial: true,
     },
     {
@@ -605,50 +605,50 @@ export const BOOK_10: Book = {
   ],
   dialogue: [
     {
-      speaker: 'LT Chen',
+      speaker: 'LTJG Chen',
       roleZh: '台灣海軍中尉學員',
       lineEn: 'Good morning, Petty Officer Miller. Are we supposed to turn in the motor pool checklist at the quarterdeck or here at Bay 2?',
-      lineZh: '早安，米勒士官。我們應該把車輛保養場檢點表交到舷梯值更區，還是這裡二號車庫？',
+      lineZh: '早安，米勒士官。我們應該把車輛保養場檢點表交到梯口值更台，還是這裡二號車庫？',
     },
     {
       speaker: 'PO1 Miller',
-      roleZh: '美軍一等士官長（保修督導）',
+      roleZh: '美軍上士（保修督導）',
       lineEn: 'Turn it in here first, sir. And by the way, the snack vending machine by the door is out of order—don’t let it eat your cash.',
       lineZh: '長官，先交到這裡就好。順帶一提，門口的零食販賣機故障了——別讓它吞了你的錢。',
     },
     {
-      speaker: 'LT Chen',
+      speaker: 'LTJG Chen',
       roleZh: '台灣海軍中尉學員',
       lineEn: 'Thanks for the warning. Would you mind checking how tight the lug nuts are on Truck 4? The rear tire looked slightly low yesterday.',
       lineZh: '謝謝提醒。你介意幫我檢查一下四號卡車的輪圈螺帽鎖得有多緊嗎？昨天後輪看起來稍微有點沒氣。',
     },
     {
       speaker: 'PO1 Miller',
-      roleZh: '美軍一等士官長（保修督導）',
+      roleZh: '美軍上士（保修督導）',
       lineEn: 'Not at all, sir. My team will inflate the spare tire too. It usually takes about twenty minutes to run a full pressure and jack check.',
       lineZh: '完全不介意，長官。我們小組也會把備胎打飽氣。做完整的胎壓與千斤頂檢查通常大約需要二十分鐘。',
     },
     {
-      speaker: 'LT Chen',
+      speaker: 'LTJG Chen',
       roleZh: '台灣海軍中尉學員',
       lineEn: 'Great. It is important to get the vehicle inspected before we load the damage control gear.',
       lineZh: '太好了。在我們把損管裝備裝上車之前，先把車輛檢查完成很重要。',
     },
     {
       speaker: 'PO1 Miller',
-      roleZh: '美軍一等士官長（保修督導）',
+      roleZh: '美軍上士（保修督導）',
       lineEn: 'Agreed. By the time you finish the career briefing on officer designators, the truck will be ready to roll.',
       lineZh: '沒錯。等你聽完關於軍官職務代號的職涯簡報時，卡車就會準備好出動了。',
     },
     {
-      speaker: 'LT Chen',
+      speaker: 'LTJG Chen',
       roleZh: '台灣海軍中尉學員',
       lineEn: 'Also, do you mind if I borrow a clipboard to pass along the SOP notes to the junior ensigns?',
       lineZh: '另外，你介意我借一個寫字夾板，方便把標準作業程序筆記轉交給新任少尉們嗎？',
     },
     {
       speaker: 'PO1 Miller',
-      roleZh: '美軍一等士官長（保修督導）',
+      roleZh: '美軍上士（保修督導）',
       lineEn: 'Go right ahead! Just return it to the supervisor desk before you pick up your liberty pass this evening.',
       lineZh: '儘管拿去用！只要今晚領外出假條前放回督導桌就好。',
     },
@@ -757,7 +757,7 @@ export const BOOK_10: Book = {
       ],
       correctIndex: 2,
       explanationEn: 'The quarterdeck is the ship’s ceremonial and watch area where personnel and visitors board and check in.',
-      explanationZh: 'quarterdeck 為艦艇的舷梯值更區，所有訪客登艦前都須於此處報到簽名。',
+      explanationZh: 'quarterdeck 為艦艇的梯口值更台，所有訪客登艦前都須於此處報到簽名。',
     },
     {
       id: 'b10-q08',

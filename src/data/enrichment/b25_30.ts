@@ -1448,7 +1448,7 @@ export const ENRICHMENT_B25_30: BookEnrichment[] = [
         },
         {
           en: "In the same exercise, medical teams rehearsed mass-casualty triage aboard a fast support vessel. Surgeons had the emergency bay thoroughly sterilized before simulated casualties arrived by helicopter. Once a wounded sailor exhibited severe hemorrhage, corpsmen applied tourniquets immediately to stabilize the patient and prevent shock. Instructors made every trainee verify breathing tubes twice under red tactical lighting so that stress could never impair clinical judgment.",
-          zh: '在同一場演習中，醫療團隊在快速支援艦上演練大量傷患檢傷分類。外科醫師在模擬傷患搭乘直升機抵達前，便讓急診艙徹底完成消毒。一旦有受傷官兵出現嚴重出血，醫務兵立即施打止血帶以穩定傷患狀況並預防休克。教官要求每位受訓人員在紅色戰術燈光下二次確認呼吸道插管，確保壓力絕不會影響臨床判斷。',
+          zh: '在同一場演習中，醫療團隊在快速支援艦上演練大量傷患檢傷分類。外科醫師在模擬傷患搭乘直升機抵達前，便讓急診艙徹底完成消毒。一旦有受傷官兵出現嚴重出血，醫護兵立即施打止血帶以穩定傷患狀況並預防休克。教官要求每位受訓人員在紅色戰術燈光下二次確認呼吸道插管，確保壓力絕不會影響臨床判斷。',
         },
         {
           en: "Following the final medevac sortie, the theater medical director reported that all critical-care containers had been delivered intact ahead of schedule. She asked whether the coastal hospital could prioritize blood-plasma reserves if actual casualties surged overnight, and she urged commanders to clarify evacuation frequencies across every participating air wing. In addition, senior quartermasters got spare hydraulic seals flown directly to the pier so escort vessels could remain underway without docking prematurely.",

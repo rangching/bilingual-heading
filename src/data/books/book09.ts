@@ -608,7 +608,7 @@ export const BOOK_09: Book = {
     },
     {
       speaker: 'LTJG Hsu',
-      roleZh: '許少尉（中華民國海軍學員）',
+      roleZh: '許中尉（中華民國海軍學員）',
       lineEn: 'No one was hurt, Chief. I was pulling out of the parking lot when a delivery van suddenly slammed on its brakes near the crosswalk.',
       lineZh: '沒有人受傷，士官長。我當時正在倒車離開停車場，一輛貨車突然在斑馬線旁急煞。',
     },
@@ -620,7 +620,7 @@ export const BOOK_09: Book = {
     },
     {
       speaker: 'LTJG Hsu',
-      roleZh: '許少尉（中華民國海軍學員）',
+      roleZh: '許中尉（中華民國海軍學員）',
       lineEn: 'Yes, we were. We had just set up our monthly allotment inside and deposited cash into our checking accounts, so we still have our receipts.',
       lineZh: '有的，我們都有繫。我們剛在裡面辦好每月薪資劃撥並把現金存進支票帳戶，身上還留著收據。',
     },
@@ -638,7 +638,7 @@ export const BOOK_09: Book = {
     },
     {
       speaker: 'LTJG Hsu',
-      roleZh: '許少尉（中華民國海軍學員）',
+      roleZh: '許中尉（中華民國海軍學員）',
       lineEn: 'We apologize for the inconvenience, Chief. Every watchstander ought to practice better gear accountability.',
       lineZh: '造成困擾非常抱歉，士官長。每位值更人員都應該把裝備清點責任做得更確實。',
     },

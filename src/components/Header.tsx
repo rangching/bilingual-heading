@@ -23,6 +23,7 @@ import {
 import type { CloudSyncStatus, StudentIdentity } from '../types/analytics';
 import type { AppView, SpeechRate } from '../types/curriculum';
 import { VIDEO_BOOKS } from '../data/bookIndex';
+import { isFirebaseConfigured } from '../lib/firebaseConfig';
 import { HAS_ALCPT } from '../lib/alcpt';
 import { RocnaCrest } from './RocnaCrest';
 
@@ -71,6 +72,19 @@ export function Header({
   syncStatus,
 }: HeaderProps) {
   const navRef = useRef<HTMLElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // 頁首高度隨寬度與字級改變，提供給要固定在頁首下方的內容（影片播放器）
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const update = () =>
+      document.documentElement.style.setProperty('--app-header-h', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, []);
 
   // 小螢幕導覽列可左右捲動，換頁後把目前頁面的標籤捲進畫面
   useEffect(() => {
@@ -81,7 +95,7 @@ export function Header({
   }, [activeView]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         {/* Top Row: Brand Crest + Action Utilities */}
         <div className="flex h-16 items-center justify-between gap-3">
@@ -120,7 +134,9 @@ export function Header({
               title={
                 studentIdentity
                   ? `已登記：${studentIdentity.classCohort} ${studentIdentity.displayName}（點擊更新）`
-                  : '登記年班／學號／姓名以納入校方成效統計'
+                  : isFirebaseConfigured
+                  ? '登記年班／學號／姓名以納入校方成效統計'
+                  : '登記年班／學號／姓名，資料只存在這台裝置'
               }
             >
               {studentIdentity ? (

@@ -24,3 +24,6 @@ pnpm-debug.log*
 
 # ALCPT 官方試題僅限本機，不得進 Git
 src/private/
+
+# 語音檔授權未確認前僅限本機，不得進 Git
+public/audio/

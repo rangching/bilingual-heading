@@ -4,10 +4,11 @@ import { Header } from './components/Header';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { StudentCheckInDialog } from './components/StudentCheckInDialog';
 import { DEFAULT_SCHOOL_CONFIG } from './data/schoolConfig';
+import { clearAlcptHistory } from './lib/alcpt';
 import {
+  clearLocalStudentRecords,
   fetchPublicSchoolConfig,
   loadStudentIdentity,
-  saveStudentIdentity,
   submitExamToCloud,
   syncStudentProgress,
 } from './services/cloudSync';
@@ -43,6 +44,7 @@ import {
   updateWrongQuestions,
 } from './utils/storage';
 import { useColorScheme } from './utils/theme';
+import { clearAllWatch } from './utils/videoWatch';
 
 // 首頁以外的頁面與教材在需要時才下載
 const CurriculumView = lazyPage(() =>
@@ -117,6 +119,8 @@ export function App() {
   // 搜尋與匯出視窗第一次開啟才掛載，之後保留
   const [dialogsUsed, setDialogsUsed] = useState({ search: false, export: false });
   const [checkInOpen, setCheckInOpen] = useState(false);
+  /** 清除學員資料後加一，讓頁面重新掛載，不留前一位的作答與成績畫面。 */
+  const [learnerKey, setLearnerKey] = useState(0);
   const [initialBookExamId, setInitialBookExamId] = useState<number | null>(null);
   const [autoStartPlacement, setAutoStartPlacement] = useState(false);
   const [studentIdentity, setStudentIdentity] = useState<StudentIdentity | null>(() =>
@@ -320,9 +324,14 @@ export function App() {
   };
 
   const handleUnregister = () => {
-    saveStudentIdentity(null);
+    clearLocalStudentRecords();
+    clearAllWatch();
+    clearAlcptHistory();
+    stopSpeaking();
     setStudentIdentity(null);
+    setProgress(withRoute(DEFAULT_PROGRESS, parseHash(window.location.hash)));
     setSyncStatus('idle');
+    setLearnerKey((prev) => prev + 1);
   };
 
   return (
@@ -343,7 +352,7 @@ export function App() {
         syncStatus={syncStatus}
       />
 
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main key={learnerKey} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
         {activeView === 'dashboard' && (
           <DashboardView
             progress={progress}
@@ -454,6 +463,9 @@ export function App() {
         </p>
         <p className="mt-1">
           涵蓋初級班（B1–12）、儲備班（B13–18）、精進班（B19–30）分級測驗與專屬題庫，僅供赴美受訓與 ECL / ALCPT 備考研習使用。
+        </p>
+        <p className="mt-1 px-4 font-semibold text-[var(--text-secondary)]">
+          非官方教材：本站為自學輔助網站，不是海軍軍官學校、DLIELC 或任何軍事機構的官方網站，內容不代表上述單位立場。
         </p>
         <p className="mt-1">教材朗讀由 AI 合成語音錄製，無法播放時改用瀏覽器內建語音。</p>
       </footer>

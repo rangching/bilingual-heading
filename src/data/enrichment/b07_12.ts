@@ -363,11 +363,11 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
       paragraphs: [
         {
           en: 'Tomorrow morning, the international officer class is going to report to the base track for the Physical Readiness Test (PRT). To reach the track from the dorms, trainees must walk two blocks east, turn right at the main intersection, and continue past the commissary. Instructor Gomez reminded everyone to bring water because the sun might become very strong after 0800 hours. Every officer wants to run as fast as possible and complete enough push-ups and sit-ups to qualify.',
-          zh: '明天早晨，國際軍官班將前往基地跑道參加體能準備測驗（PRT）。從宿舍前往跑道時，學員須往東走兩個街區，在主要十字路口右轉，並繼續經過軍品福利社。戈麥斯教官提醒大家攜帶飲水，因為 0800 時之後陽光可能變得非常強烈。每位軍官都想盡可能跑得更快，並完成足夠的伏地挺身與仰臥起坐以通過標準。',
+          zh: '明天早晨，國際軍官班將前往基地跑道參加體能準備測驗（PRT）。從宿舍前往跑道時，學員須往東走兩個街區，在主要十字路口右轉，並繼續經過軍中生鮮超市。戈麥斯教官提醒大家攜帶飲水，因為 0800 時之後陽光可能變得非常強烈。每位軍官都想盡可能跑得更快，並完成足夠的伏地挺身與仰臥起坐以通過標準。',
         },
         {
           en: 'After the workout, Lieutenant Wu stood watch at the quarterdeck duty desk to practice formal radio etiquette. When the harbor line returned a busy signal, he left a short message with the base operator instead of hanging up without notice. A moment later, the duty officer called and told Wu not to break radio silence during the bridge simulation drill. Wu recorded the exact call sign and delay time in the official logbook for two hours straight.',
-          zh: '訓練結束後，吳中尉在艦梯口值更台執勤，練習正式的無線電通話禮儀。當港區專線傳回忙線訊號時，他沒有無聲掛斷，而是透過基地總機留了一則簡短口信。不久之後，值更官來電指示吳中尉在艦橋模擬演練期間不得打破無線電靜默。吳中尉連續兩小時將正確的呼號與延誤時間記錄在正式值更簿上。',
+          zh: '訓練結束後，吳中尉在梯口值更台執勤，練習正式的無線電通話禮儀。當港區專線傳回忙線訊號時，他沒有無聲掛斷，而是透過基地總機留了一則簡短口信。不久之後，值更官來電指示吳中尉在艦橋模擬演練期間不得打破無線電靜默。吳中尉連續兩小時將正確的呼號與延誤時間記錄在正式值更簿上。',
         },
       ],
       glossaryTerms: [
@@ -576,7 +576,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
           {
             speaker: 'Chief Foster',
             textEn: 'Hand it to the training petty officer at the quarterdeck before noon.',
-            textZh: '中午前交給艦梯口負責訓練的士官。',
+            textZh: '中午前交給梯口值更台負責訓練的士官。',
           },
         ],
         questionEn: 'What does Chief Foster instruct LTJG Tanaka to do?',
@@ -588,7 +588,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
         ],
         correctIndex: 2,
         keySignal: 'Hand it to the training petty officer ... before noon',
-        explanationZh: 'Chief Foster 要求於中午前將資格表交給艦梯口的訓練士官。',
+        explanationZh: 'Chief Foster 要求於中午前將資格表交給梯口值更台的訓練士官。',
       },
     ],
     drills: [
@@ -672,7 +672,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
         synonyms: ['wait a moment', 'stand by'],
         wordFamily: ['hold (v./n.)', 'holder (n.)'],
         exampleEn: 'Hold on, sir. I will connect you to the quarterdeck duty desk.',
-        exampleZh: '長官請稍候，我幫您轉接艦梯口值更台。',
+        exampleZh: '長官請稍候，我幫您轉接梯口值更台。',
       },
       {
         id: 'b08-id3',
@@ -1402,12 +1402,12 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
       id: 'b11-read',
       bookId: 11,
       titleEn: 'Medical Clearance, Traffic Rules, and PAO Briefings',
-      titleZh: '醫療適航、營區交通與新聞簡報',
+      titleZh: '醫務許可、營區交通與新聞簡報',
       genre: 'Command Newsletter',
       paragraphs: [
         {
           en: 'Lieutenant Chen has been waiting at sick bay since 0700 for his annual physical examination and final immunization update. The corpsman who checked his chart confirmed that Chen has already submitted every form needed for flight deck clearance. Outside the clinic, base security reminds drivers that pedestrians always have the right of way, and vehicles traveling above the posted speed limit may become dangerous near busy intersections.',
-          zh: '陳中尉從 0700 時起就一直在醫務室等待年度體檢與最後一劑疫苗更新。核對病歷的醫務士官確認，陳中尉已經繳交飛行甲板適航認證所需的所有表格。診所外，基地警衛提醒駕駛，行人永遠享有優先通行權，且車速超過速限的車輛在繁忙路口附近可能變得相當危險。',
+          zh: '陳中尉從 0700 時起就一直在醫務室等待年度體檢與最後一劑疫苗更新。核對病歷的醫護兵確認，陳中尉已經繳交飛行甲板作業許可所需的所有表格。診所外，基地警衛提醒駕駛，行人永遠享有優先通行權，且車速超過速限的車輛在繁忙路口附近可能變得相當危險。',
         },
         {
           en: 'Meanwhile, the supply office handled a warranty claim for a batch of radios that arrived defective. The cartons were too heavy to carry alone, yet the clerk kept the original receipt so the command could request a full refund immediately. Later that afternoon, the public affairs officer held a press briefing before the ship got underway. She told reporters that the crew had completed all training safely and asked if anyone had questions about the upcoming headline.',
@@ -1420,13 +1420,13 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
           ipa: '/ˈfɪz.ɪ.kəl ɪɡˌzæm.əˈneɪ.ʃən/',
           pos: 'n.',
           meaningZh: '體格檢查',
-          noteZh: '年度健檢與適航認證必經程序，口語常簡稱 physical。',
+          noteZh: '年度健檢與醫務許可必經程序，口語常簡稱 physical。',
         },
         {
           term: 'corpsman',
           ipa: '/ˈkɔːr.mən/',
           pos: 'n.',
-          meaningZh: '海軍醫務士（兵）',
+          meaningZh: '海軍醫護兵',
           noteZh: '美國海軍與陸戰隊隨隊醫療人員；注意 p 不發音。',
         },
         {
@@ -1470,7 +1470,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
             'New parking fees for drivers exceeding the speed limit',
           ],
           correctIndex: 0,
-          explanationZh: '文章涵蓋體檢適航、營區交通路權、後勤保固申訴以及公關官新聞簡報四項單位動態。',
+          explanationZh: '文章涵蓋體檢許可、營區交通路權、後勤保固申訴以及公關官新聞簡報四項單位動態。',
         },
         {
           id: 'b11-rq2',
@@ -1556,7 +1556,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
         ],
         correctIndex: 1,
         keySignal: 'has been feeling dizzy / not healthy enough to fly',
-        explanationZh: '現在完成進行式描述持續症狀，並以 not + adj + enough to V 指出他目前不適航。',
+        explanationZh: '現在完成進行式描述持續症狀，並以 not + adj + enough to V 指出他目前的健康狀況不適合飛行。',
       },
       {
         id: 'b11-ls3',

@@ -1239,7 +1239,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         roleZh: '航行官',
         lineEn:
           'By 0600 tomorrow, the task group will have been steaming around the southern squall line for nearly eighteen continuous hours.',
-        lineZh: '到明天 0600 時，特遣艦隊將已經連續繞行南部颮線將近十八個小時。',
+        lineZh: '到明天 0600 時，特遣支隊將已經連續繞行南部颮線將近十八個小時。',
       },
       {
         speaker: 'Meteorologist',
@@ -1610,7 +1610,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         collocations: ['naval oceanographer', 'senior oceanographer'],
         exampleEn:
           'The naval oceanographer briefed the task group on current drift along the eastern shelf.',
-        exampleZh: '海軍海洋官向特遣艦隊簡報東部陸棚沿線的海流漂移狀況。',
+        exampleZh: '海軍海洋官向特遣支隊簡報東部陸棚沿線的海流漂移狀況。',
         isNavySpecial: true,
       },
       {
@@ -1661,7 +1661,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         roleZh: '戰傷醫療官',
         lineEn:
           'My corpsmen are committed to shortening response times. Yesterday they practiced going running down the narrow passageway with tourniquet kits and hemostatic dressings.',
-        lineZh: '我的醫務士官兵致力於縮短應變時間。昨天他們練習帶著止血帶包與止血敷料快速跑過狹窄通道。',
+        lineZh: '我的醫護兵致力於縮短應變時間。昨天他們練習帶著止血帶包與止血敷料快速跑過狹窄通道。',
       },
       {
         speaker: 'Logistics Off',

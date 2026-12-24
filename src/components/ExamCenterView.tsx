@@ -30,6 +30,7 @@ import {
   getQuestionTrack,
 } from '../data/books';
 import { VIDEO_QUIZZES } from '../data/videos';
+import { ConfirmDialog } from './ConfirmDialog';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import type { SchoolPublicConfig } from '../types/analytics';
 import type {
@@ -119,6 +120,7 @@ export function ExamCenterView({
   const [autoPlayAudio, setAutoPlayAudio] = useState(false);
   const [hideStemTranscript, setHideStemTranscript] = useState(false);
   const [stemRevealed, setStemRevealed] = useState(false);
+  const [confirmingSubmit, setConfirmingSubmit] = useState(false);
 
   const startExam = (
     title: string,
@@ -169,7 +171,9 @@ export function ExamCenterView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialBookExamId]);
 
+  /** 直接交卷。時間到會自動呼叫；按鈕交卷要先經過確認視窗。 */
   const finishExam = () => {
+    setConfirmingSubmit(false);
     const skillBreakdown: Record<QuizSkill, { correct: number; total: number }> = {
       grammar: { correct: 0, total: 0 },
       tense: { correct: 0, total: 0 },
@@ -690,8 +694,28 @@ export function ExamCenterView({
     const q = questions[currentIdx];
     const qTrack = getQuestionTrack(q.bookId);
     const answeredCount = Object.keys(answers).length;
+    const unansweredCount = questions.length - answeredCount;
     return (
       <div className="mx-auto max-w-3xl space-y-5">
+        {confirmingSubmit && (
+          <ConfirmDialog
+            title="確定要交卷嗎？"
+            cancelLabel="繼續作答"
+            confirmLabel="確定交卷"
+            onCancel={() => setConfirmingSubmit(false)}
+            onConfirm={finishExam}
+          >
+            {unansweredCount > 0 ? (
+              <p>
+                還有 <strong className="text-[var(--danger-text)]">{unansweredCount}</strong> 題沒作答（共{' '}
+                {questions.length} 題），未作答會算錯並收進錯題本。
+              </p>
+            ) : (
+              <p>{questions.length} 題都已作答。</p>
+            )}
+            <p>交卷後不能再修改答案；確認期間仍在計時。</p>
+          </ConfirmDialog>
+        )}
         <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
           <div>
             <p className="text-xs font-bold text-[var(--accent-gold)]">{examTitle}</p>
@@ -736,7 +760,7 @@ export function ExamCenterView({
             </span>
             <button
               type="button"
-              onClick={finishExam}
+              onClick={() => setConfirmingSubmit(true)}
               className="rounded-lg bg-gold-400 px-3.5 min-h-9 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               立即交卷
@@ -836,7 +860,7 @@ export function ExamCenterView({
             ) : (
               <button
                 type="button"
-                onClick={finishExam}
+                onClick={() => setConfirmingSubmit(true)}
                 className="rounded-lg bg-gold-400 px-5 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
               >
                 完成並查看結果

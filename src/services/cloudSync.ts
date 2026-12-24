@@ -95,6 +95,16 @@ function saveLocalSubmissions(list: ExamSubmissionRecord[]): void {
   }
 }
 
+/** 解除登記時清除這台裝置上的學員身分與測驗明細（含姓名、學號、成績）。 */
+export function clearLocalStudentRecords(): void {
+  saveStudentIdentity(null);
+  try {
+    localStorage.removeItem(LOCAL_SUBMISSIONS_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function buildProfilePayload(identity: StudentIdentity, progress: AppProgressState) {
   const vocabValues = Object.values(progress.vocabProgress);
   const masteredVocabCount = vocabValues.filter((v) => v.status === 'mastered').length;

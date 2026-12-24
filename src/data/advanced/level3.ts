@@ -212,12 +212,12 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
         word: 'quartermaster',
         pos: 'n.',
         ipa: '/ˈkwɔrtərˌmæstər/',
-        meaningZh: '舵手長；軍需補給官',
+        meaningZh: '航海士官；（陸軍）軍需補給官',
         definitionEn: 'A naval petty officer responsible for navigation logs, signaling, and helmsmanship (or army supply officer).',
         category: 'Naval & Maritime',
         collocations: ['chief quartermaster', 'quartermaster of the watch'],
         exampleEn: 'The quartermaster logged the exact time the frigate cleared the breakwater.',
-        exampleZh: '當值舵手長在航海日誌中精確記錄了巡防艦駛離防波堤的時間。',
+        exampleZh: '當值航海士官在航海日誌中精確記錄了巡防艦駛離防波堤的時間。',
         isNavySpecial: true,
       },
       {
@@ -1516,7 +1516,7 @@ export const LEVEL_III_BOOKS: AdvancedBook[] = [
         category: 'Medical & Fitness',
         collocations: ['mass-casualty triage', 'triage station'],
         exampleEn: 'Corpsemen set up a triage station inside the hangar bay during the mass-casualty drill.',
-        exampleZh: '醫務兵在大量傷患演練期間於機庫內設立檢傷分類站。',
+        exampleZh: '醫護兵在大量傷患演練期間於機庫內設立檢傷分類站。',
         isNavySpecial: false,
       },
       {

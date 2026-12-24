@@ -505,7 +505,7 @@ export const BOOK_08: Book = {
       category: 'Naval & Maritime',
       collocations: ['maintain radio silence', 'break radio silence'],
       exampleEn: 'The task group could maintain radio silence for twelve hours tonight.',
-      exampleZh: '特遣艦隊今晚可能會維持十二小時的無線電靜默。',
+      exampleZh: '特遣支隊今晚可能會維持十二小時的無線電靜默。',
       isNavySpecial: true,
     },
     {
@@ -622,7 +622,7 @@ export const BOOK_08: Book = {
       speaker: 'ENS Wu',
       roleZh: '吳少尉（中華民國海軍學員）',
       lineEn: 'Understood, sir. Go north two blocks past the highway gate and turn starboard at the track, correct?',
-      lineZh: '收到，長官。往北過公路大門兩個街區，然後在跑道處向右轉，正確嗎？',
+      lineZh: '收到，長官。往北走，過了公路大門再走兩個街區，然後在跑道處右轉，正確嗎？',
     },
     {
       speaker: 'OOD',
@@ -646,7 +646,7 @@ export const BOOK_08: Book = {
       speaker: 'ENS Wu',
       roleZh: '吳少尉（中華民國海軍學員）',
       lineEn: 'Forecast says it may clear up in thirty minutes. I am going to keep listening for radio silence orders until then. Out.',
-      lineZh: '預報說三十分鐘內可能會放晴。在那之前我會持續守聽無線電靜默命令。完畢。',
+      lineZh: '預報說大約三十分鐘後可能會放晴。在那之前我會持續守聽無線電靜默命令。完畢。',
     },
   ],
   quizzes: [

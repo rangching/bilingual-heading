@@ -614,7 +614,7 @@ export const BOOK_12: Book = {
       speaker: 'ENS Wang',
       roleZh: '台灣海軍少尉學員',
       lineEn: 'Understood, sir. Unless the forecast improves by 0500, should we issue foul-weather gear to the quarterdeck watch?',
-      lineZh: '了解，長官。除非凌晨五點前氣象預報好轉，否則我們是否應該配發惡劣天候防護服給舷梯值更人員？',
+      lineZh: '了解，長官。除非凌晨五點前氣象預報好轉，否則我們是否應該配發惡劣天候防護服給梯口值更人員？',
     },
     {
       speaker: 'CDR Brooks',
@@ -638,13 +638,13 @@ export const BOOK_12: Book = {
       speaker: 'ENS Wang',
       roleZh: '台灣海軍少尉學員',
       lineEn: 'For tomorrow’s SERE field exercise, could you tell me where the spare compasses and flares are stored?',
-      lineZh: '關於明天的野外求生實作，您能告訴我備用指北針和信號彈放在哪裡嗎？',
+      lineZh: '關於明天的 SERE（求生、規避、抵抗、脫逃）野外演練，您能告訴我備用指北針和信號彈放在哪裡嗎？',
     },
     {
       speaker: 'CDR Brooks',
       roleZh: '美軍海軍中校（作戰教官）',
       lineEn: 'By the time you finish breakfast, the supply chief will have placed them beside the emergency rations in Locker B.',
-      lineZh: '等你吃完早餐時，補給長就會把它們放在 B 號裝備櫃的緊急口糧旁邊了。',
+      lineZh: '等你吃完早餐時，補給士官長就會把它們放在 B 號裝備櫃的緊急口糧旁邊了。',
     },
     {
       speaker: 'ENS Wang',

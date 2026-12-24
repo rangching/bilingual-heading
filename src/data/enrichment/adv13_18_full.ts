@@ -13,7 +13,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Good morning, Senior Chief. Did the warehouse team turn in the revised manifest for tomorrow’s replenishment oiler?',
         lineZh:
-          '士官長早安。倉儲組把明天整補油彈補給艦用的修正版載貨清單交回來了嗎？',
+          '士官長早安。倉儲組交出修正版載貨清單了嗎？就是明天油彈補給艦整補要用的那份。',
       },
       {
         speaker: 'SCPO Miller',
@@ -21,7 +21,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Yes, they filled it out at 0700 and handed it over to the quartermaster. Even though the forklift broke down twice, the crew was able to load every pallet before rain moved in.',
         lineZh:
-          '交了，他們七點整填好就交給軍需軍士了。雖然堆高機中途壞了兩次，但班兵還是能在下雨前把每一塊棧板裝載完畢。',
+          '交了，他們七點整填好就交給補給士官了。雖然堆高機中途壞了兩次，但組員還是在下雨前把每一塊棧板都裝載完畢。',
       },
       {
         speaker: 'ENS Kuo',
@@ -61,7 +61,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Yes, I am! Our detachment scrimmage yesterday really tested our stamina, and my watch partner is signing up too.',
         lineZh:
-          '會啊！我們分隊昨天的對抗練習真的非常考驗體力，我同梯的值更搭檔也要報名。',
+          '會啊！我們分隊昨天的對抗練習真的非常考驗體力，我的值更搭檔也要報名。',
       },
       {
         speaker: 'SCPO Miller',
@@ -445,7 +445,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Understood. Also, my family’s off-base lease might have been delayed by the landlord, so I asked about temporary quarters.',
         lineZh:
-          '收到。另外，我家人校外租屋的合約可能被房東延後了，所以我詢問了一下臨時軍舍的資訊。',
+          '收到。另外，我家人營外租屋的租約可能被房東延後了，所以我詢問了一下臨時軍舍的資訊。',
       },
       {
         speaker: 'LCDR Harper',
@@ -453,7 +453,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Good call. The housing office is right behind the commissary, where furnished units are assigned to visiting officers.',
         lineZh:
-          '做得對。軍舍管理處就在福利社正後方，附家具的單位都是在那裡分配給受訓外國軍官的。',
+          '做得對。軍舍管理處就在軍中生鮮超市（commissary）正後方，附家具的單位都是在那裡分配給來訪軍官的。',
       },
       {
         speaker: 'LTJG Tsai',
@@ -791,12 +791,12 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         word: 'commissary',
         pos: 'n.',
         ipa: '/ˈkɑməˌsɛri/',
-        meaningZh: '軍方福利社／副食供應站',
+        meaningZh: '軍中生鮮超市／副食供應站',
         definitionEn: 'A tax-free grocery store operated on a military base for service members and families.',
         category: 'Base Life & Facilities',
         collocations: ['shop at the commissary', 'commissary privileges'],
         exampleEn: 'Base housing is conveniently located within walking distance of the commissary and clinic.',
-        exampleZh: '基地軍舍位置便利，步行即可抵達軍方福利社與診所。',
+        exampleZh: '基地軍舍位置便利，步行即可抵達軍中生鮮超市與診所。',
         isNavySpecial: false,
       },
     ],
@@ -821,7 +821,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Yes, sir. I wish the exchange rate were better this week, though—my per diem won’t stretch very far downtown.',
         lineZh:
-          '報告長官，收好了。不過我希望這週的匯率能好一點——我的日支費在市區恐怕花不太久。',
+          '報告長官，收好了。不過我希望這週的匯率能好一點——我的日支費在市區恐怕撐不了多久。',
       },
       {
         speaker: 'LT Bennett',
@@ -1221,7 +1221,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'Agreed, ma’am. My wingman noticed turbulence dropping just past the stern, so the catapult crew must have paused launches for a few minutes.',
         lineZh:
-          '長官我同意。我的僚機注意到艦尾後方氣流驟降，所以彈射器小組剛剛一定是暫停起飛了幾分鐘。',
+          '長官我同意。我的僚機注意到艦尾後方有下沉氣流，所以彈射器小組剛剛一定是暫停起飛了幾分鐘。',
       },
       {
         speaker: 'CDR Patel',
@@ -1237,7 +1237,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         lineEn:
           'He looks pale from dehydration and fatigue. I told him he’d better not skip the corpsman’s triage check.',
         lineZh:
-          '他因為脫水和疲勞臉色很蒼白。我已經跟他說他最好不要跳過醫務兵的檢傷評估。',
+          '他因為脫水和疲勞臉色很蒼白。我已經跟他說他最好不要跳過醫護兵的檢傷評估。',
       },
       {
         speaker: 'CDR Patel',
@@ -1536,7 +1536,7 @@ export const UPGRADE_B13_18: AdvancedBookUpgrade[] = [
         category: 'Medical & Fitness',
         collocations: ['suffer a concussion', 'rule out a concussion'],
         exampleEn: 'The corpsman checked the sailor’s pupils and memory to rule out a concussion.',
-        exampleZh: '醫務兵檢查該名水兵的瞳孔與記憶力，以排除腦震盪的可能性。',
+        exampleZh: '醫護兵檢查該名水兵的瞳孔與記憶力，以排除腦震盪的可能性。',
         isNavySpecial: false,
       },
       {

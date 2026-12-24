@@ -623,9 +623,9 @@ export const BOOK_07: Book = {
     },
     {
       speaker: 'LTJG Parker',
-      roleZh: 'Parker 少尉（美軍同期學員）',
+      roleZh: 'Parker 中尉（美軍同期學員）',
       lineEn: 'It is much quieter and has better furniture. It is actually the largest room on our floor, though it still feels bigger than any shipboard stateroom.',
-      lineZh: '安靜多了，家具也更好。其實它是我們這層樓最大的房間，不過當然比任何艦上軍官住艙都寬敞。',
+      lineZh: '安靜多了，家具也更好。其實它是我們這層樓最大的房間，而且感覺比任何艦上軍官住艙都寬敞。',
     },
     {
       speaker: 'LT Lin',
@@ -635,7 +635,7 @@ export const BOOK_07: Book = {
     },
     {
       speaker: 'LTJG Parker',
-      roleZh: 'Parker 少尉（美軍同期學員）',
+      roleZh: 'Parker 中尉（美軍同期學員）',
       lineEn: 'Yes, there are some basic ones, but the sink faucet drips all night. The manager asked me to submit a work ticket before noon.',
       lineZh: '有附一些基本的，但是洗手台水龍頭整晚都在滴水。管理員請我中午前送出修繕單。',
     },
@@ -647,7 +647,7 @@ export const BOOK_07: Book = {
     },
     {
       speaker: 'LTJG Parker',
-      roleZh: 'Parker 少尉（美軍同期學員）',
+      roleZh: 'Parker 中尉（美軍同期學員）',
       lineEn: 'Thanks! Looking at the plan, the forward hatch looks like a rectangle, not a circle. Is its width really ninety centimeters?',
       lineZh: '謝啦！看這張圖，前艙口長得像長方形而不是圓形。它的寬度真的是九十公分嗎？',
     },
@@ -659,7 +659,7 @@ export const BOOK_07: Book = {
     },
     {
       speaker: 'LTJG Parker',
-      roleZh: 'Parker 少尉（美軍同期學員）',
+      roleZh: 'Parker 中尉（美軍同期學員）',
       lineEn: 'Got it. Both calculations match my notes. Let’s check the other bearing question before class starts.',
       lineZh: '了解。兩個計算結果都跟我的筆記相符。上課前我們再確認另一個方位角的題目吧。',
     },

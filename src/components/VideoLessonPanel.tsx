@@ -8,6 +8,7 @@ import {
   formatClock,
   loadWatch,
   saveWatch,
+  watchEpoch,
   watchedRatio,
 } from '../utils/videoWatch';
 import {
@@ -62,6 +63,7 @@ export function VideoLessonPanel({
   const playerRef = useRef<YouTubePlayer | null>(null);
   const unmountPlayerRef = useRef<(() => void) | null>(null);
   const watchRef = useRef(loadWatch(unit.id));
+  const epochRef = useRef(watchEpoch());
   const followAfterRef = useRef(0);
   const completedRef = useRef(completed);
   completedRef.current = completed;
@@ -158,7 +160,7 @@ export function VideoLessonPanel({
         if (next >= DONE_RATIO && !completedRef.current) onCompleteRef.current(unit.id);
       }
       if ((wasPlaying && !playing) || (playing && Date.now() - savedAt >= SAVE_EVERY_MS)) {
-        saveWatch(unit.id, watchRef.current);
+        saveWatch(unit.id, watchRef.current, epochRef.current);
         savedAt = Date.now();
       }
       prevSec = now;
@@ -166,7 +168,7 @@ export function VideoLessonPanel({
     };
 
     const timer = window.setInterval(tick, POLL_MS);
-    const flush = () => saveWatch(unit.id, watchRef.current);
+    const flush = () => saveWatch(unit.id, watchRef.current, epochRef.current);
     window.addEventListener('pagehide', flush);
     return () => {
       window.clearInterval(timer);
@@ -197,9 +199,11 @@ export function VideoLessonPanel({
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="min-w-0 space-y-4">
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-[#061327]">
+      {/* 手機與平板直向時播放器固定在頁首下方。左欄用 contents 攤平，播放器才能一路固定到逐字稿結束；
+          格線項目只能在自己那一列內固定，所以單欄時用 flex 而不是 grid。 */}
+      <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 max-lg:contents lg:space-y-4">
+          <div className="relative aspect-video overflow-hidden rounded-xl bg-[#061327] max-lg:portrait:sticky max-lg:portrait:top-[var(--app-header-h,7rem)] max-lg:portrait:z-10 max-lg:portrait:shadow-lg">
             <div ref={hostRef} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
             {status === 'idle' && (
               <button
@@ -276,6 +280,10 @@ export function VideoLessonPanel({
               <div className="h-full bg-[var(--accent-gold)]" style={{ width: `${pct}%` }} />
             </div>
           </div>
+
+          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+            影片旁白為 AI 語音，人物與場景插圖由 AI 生成；對話情節為教學虛構，不代表任何單位的規定或立場。
+          </p>
 
           {transcript && (
             <nav aria-label="影片小節">

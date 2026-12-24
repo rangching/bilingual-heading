@@ -4,22 +4,22 @@ export const BOOK_11: Book = {
   id: 11,
   level: 2,
   titleEn: 'ALC Book 11: Medical, Traffic, Logistics & PAO',
-  titleZh: 'ALC 第 11 冊：醫療適航、營區交通、後勤申訴與新聞簡報',
+  titleZh: 'ALC 第 11 冊：醫務許可、營區交通、後勤申訴與新聞簡報',
   eclTarget: '37–39',
   primaryTense: 'Present Perfect (Progressive), Relative Clauses & Reported Speech',
   themeSummaryZh:
     '第 11 冊是 ECL 突破 65 分門檻的關鍵轉折。重點涵蓋現在完成式與完成進行式（體檢追蹤）、關係子句（營區交通法規）、too...to / enough to（後勤退貨與缺失申訴），以及新聞官（PAO）簡報最核心的間接引述（Reported Speech）。',
   navyNoteZh:
-    '在美艦聯訓或遠航前，醫務室（Sick Bay）的適航證明（Medical Clearance）、後勤補給單據（Supply Requisition）申訴，以及公關官（PAO）對外發言時態後退規則，都是中高階軍官必須精準運用的實戰英語。',
+    '在美艦聯訓或遠航前，醫務室（Sick Bay）的醫務許可（Medical Clearance）、後勤補給單據（Supply Requisition）申訴，以及公關官（PAO）對外發言時態後退規則，都是中高階軍官必須精準運用的實戰英語。',
   dialogueTitle: 'Sick Bay Clearance & Supply Requisition Claim',
   dialogueSettingZh:
-    '情境：美軍海軍基地醫務室（Sick Bay）與補給櫃檯，台灣海軍中尉 LT Lin 向醫務士官 HM1 Carter 說明症狀並追蹤體檢紀錄與破損裝備申訴。',
+    '情境：美軍海軍基地醫務室（Sick Bay）與補給櫃檯，台灣海軍上尉 LT Lin 向醫務上士 HM1 Carter 說明症狀並追蹤體檢紀錄與破損裝備申訴。',
   lessons: [
     {
       id: 'b11-l1',
       lessonNumber: 1,
       titleEn: 'Medical Clearance & Present Perfect',
-      titleZh: '體檢適航與現在完成（進行）式',
+      titleZh: '體檢許可與現在完成（進行）式',
       focusZh:
         '精準區分「現在完成式（have/has + V-pp）」與「現在完成進行式（have/has been + V-ing）」，並搭配  追蹤症狀與疫苗接種狀態。',
       objectivesEn: [
@@ -279,12 +279,12 @@ export const BOOK_11: Book = {
       word: 'corpsman',
       pos: 'n.',
       ipa: '/ˈkɔːrmən/',
-      meaningZh: '海軍醫務士官（HM）',
+      meaningZh: '海軍醫護兵（HM）',
       definitionEn: 'An enlisted U.S. Navy medical specialist who provides first aid and clinical support.',
       category: 'Naval & Maritime',
       collocations: ['hospital corpsman', 'consult the corpsman'],
       exampleEn: 'The corpsman checked my blood pressure and cleared me for duty.',
-      exampleZh: '醫務士官幫我量完血壓後核准我恢復執勤。',
+      exampleZh: '醫護兵幫我量完血壓後核准我恢復執勤。',
       isNavySpecial: true,
     },
     {
@@ -294,7 +294,7 @@ export const BOOK_11: Book = {
       word: 'flight deck clearance',
       pos: 'n. phr.',
       ipa: '/ˈflaɪt dek ˈklɪrəns/',
-      meaningZh: '飛行甲板作業適航／准入許可',
+      meaningZh: '飛行甲板作業許可',
       definitionEn: 'Official medical and safety approval to work on a ship’s aircraft operations deck.',
       category: 'Naval & Maritime',
       collocations: ['receive flight deck clearance', 'renew flight deck clearance'],
@@ -344,7 +344,7 @@ export const BOOK_11: Book = {
       category: 'Weather & Travel',
       collocations: ['busy intersection', 'controlled intersection'],
       exampleEn: 'Slow down before entering the intersection near the commissary.',
-      exampleZh: '進入營站附近的交叉路口前請先減速。',
+      exampleZh: '進入軍中生鮮超市附近的交叉路口前請先減速。',
       isNavySpecial: false,
     },
     {
@@ -606,51 +606,51 @@ export const BOOK_11: Book = {
   dialogue: [
     {
       speaker: 'LT Lin',
-      roleZh: '台灣海軍中尉學員',
+      roleZh: '台灣海軍上尉學員',
       lineEn: 'Good afternoon, HM1 Carter. I have been waiting at sick bay since 0900 to check on my flight deck clearance.',
-      lineZh: '午安，卡特一等醫務士官。我從早上九點就在艦艇醫務室等著確認我的飛行甲板准入許可。',
+      lineZh: '午安，卡特醫務上士。我從早上九點就在艦艇醫務室等著確認我的飛行甲板准入許可。',
     },
     {
       speaker: 'HM1 Carter',
-      roleZh: '美軍海軍醫務士官',
+      roleZh: '美軍海軍醫務上士',
       lineEn: 'Sorry for the wait, ma’am. The doctor has already reviewed your physical examination, and your immunization record is up to date.',
       lineZh: '抱歉讓您久等了，長官。醫師已經審閱完您的體檢報告，您的疫苗接種紀錄也都齊全。',
     },
     {
       speaker: 'LT Lin',
-      roleZh: '台灣海軍中尉學員',
+      roleZh: '台灣海軍上尉學員',
       lineEn: 'Great! I also heard that drivers who park near the east intersection have been getting tickets lately.',
       lineZh: '太好了！我還聽說最近把車停在東側交叉路口附近的駕駛人一直收到罰單。',
     },
     {
       speaker: 'HM1 Carter',
-      roleZh: '美軍海軍醫務士官',
+      roleZh: '美軍海軍醫務上士',
       lineEn: 'Yes, the road gets crowded during shift change, so pedestrians always have the right of way there.',
       lineZh: '是的，交接班時那條路會變得很擠，所以行人永遠在該處享有優先路權。',
     },
     {
       speaker: 'LT Lin',
-      roleZh: '台灣海軍中尉學員',
+      roleZh: '台灣海軍上尉學員',
       lineEn: 'Good to know. On another note, the headset I received on my supply requisition is too defective to use on the flight line.',
-      lineZh: '了解。另外一件事，我用補給申領單領到的那副耳機瑕疵太嚴重，無法在飛行線上使用。',
+      lineZh: '了解。另外一件事，我用補給申領單領到的那副耳機瑕疵太嚴重，無法在停機線上使用。',
     },
     {
       speaker: 'HM1 Carter',
-      roleZh: '美軍海軍醫務士官',
+      roleZh: '美軍海軍醫務上士',
       lineEn: 'Did you bring the receipt? Supply told us yesterday that items under warranty are eligible for a quick replacement.',
       lineZh: '您有帶收據嗎？補給處昨天告訴我們，保固期內的裝備可以申請快速換貨。',
     },
     {
       speaker: 'LT Lin',
-      roleZh: '台灣海軍中尉學員',
+      roleZh: '台灣海軍上尉學員',
       lineEn: 'Yes, right here. Actually, the public affairs officer also asked whether we could attend the press briefing at 1400.',
       lineZh: '有，就在這裡。對了，新聞公關官剛剛也問我們能不能參加下午兩點的記者會。',
     },
     {
       speaker: 'HM1 Carter',
-      roleZh: '美軍海軍醫務士官',
+      roleZh: '美軍海軍醫務上士',
       lineEn: 'She said it wouldn’t take long, and your clearance sheet is clear enough to hand straight to your supervisor now!',
-      lineZh: '她說不會花太久時間，而且您的適航核准單現在已經非常齊全，可以直接交給直屬主管了！',
+      lineZh: '她說不會花太久時間，而且您的核准單已經夠清楚，可以直接交給主管了！',
     },
   ],
   quizzes: [

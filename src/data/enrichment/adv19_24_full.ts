@@ -22,7 +22,7 @@ export const UPGRADE_B19_24: AdvancedBookUpgrade[] = [
         roleZh: '聯參情報處長',
         lineEn:
           'If our watch desk had completed cross-domain fusion before 0200, we would have flagged the spoofing pattern twenty minutes sooner.',
-        lineZh: '如果我們的值勤台在 0200 時前完成跨領域情資融合，就能提早二十分鐘標記出訊號欺騙模式。',
+        lineZh: '如果我們的值勤台在 0200 前完成跨領域情資融合，就能提早二十分鐘標記出訊號欺騙模式。',
       },
       {
         speaker: 'Watch Officer',
@@ -57,7 +57,7 @@ export const UPGRADE_B19_24: AdvancedBookUpgrade[] = [
         roleZh: '戰情值更官',
         lineEn:
           'Had the task group shifted to passive tracking earlier, could the intruder have realized we had locked onto its acoustic signature?',
-        lineZh: '如果特遣艦隊當時更早切換為被動追蹤，闖入者是否可能會察覺我們已鎖定它的聲紋特徵？',
+        lineZh: '如果特遣支隊當時更早切換為被動追蹤，闖入者是否可能會察覺我們已鎖定它的聲紋特徵？',
       },
       {
         speaker: 'DCOS Ops',
@@ -2083,7 +2083,7 @@ export const UPGRADE_B19_24: AdvancedBookUpgrade[] = [
         roleZh: '艦長',
         lineEn:
           'Smart move. Meanwhile, route the task group to steer clear of that restricted survey zone until J2 clarifies the latest advisory.',
-        lineZh: '做得好。同時請規劃特遣艦隊避開那處管制測繪區，直到聯參情報處釐清最新航行通告為止。',
+        lineZh: '做得好。同時請規劃特遣支隊避開那處管制測繪區，直到聯參情報處釐清最新航行通告為止。',
       },
       {
         speaker: 'Executive Officer',

@@ -600,7 +600,7 @@ export const BOOK_04: Book = {
       speaker: 'Chief Torres',
       roleZh: '美國海軍士官長',
       lineEn: 'Great. Remember: you must wear your name tag and polish your belt buckle for Friday.',
-      lineZh: '很好。記得：週五典禮你必須別好名牌並擦亮腰帶扣。',
+      lineZh: '很好。記得：為了週五，你必須別好名牌並擦亮腰帶扣。',
     },
     {
       speaker: 'Ensign Lin',

@@ -41,6 +41,7 @@ export function StudentCheckInDialog({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -48,12 +49,14 @@ export function StudentCheckInDialog({
     if (isOpen && !dialog.open) {
       setError(null);
       setSuccessMsg(null);
+      setConfirmClear(false);
       const existingCohort = identity?.classCohort;
       if (existingCohort && !schoolConfig.cohorts.includes(existingCohort)) {
         setUseCustomCohort(true);
         setCustomCohort(existingCohort);
       } else {
         setUseCustomCohort(false);
+        setCustomCohort('');
         setClassCohort(existingCohort || schoolConfig.cohorts[0] || '官校-115年班甲班');
       }
       setStudentId(identity?.studentId || '');
@@ -111,9 +114,19 @@ export function StudentCheckInDialog({
     setSuccessMsg(
       res.identity.mode === 'firebase'
         ? '已完成雲端登記！你的學習進度與測驗成績將自動同步給教官。'
-        : '已完成本機示範登記！你可在「教官後台」即時看到自己的統計資料。'
+        : '已在這台裝置完成登記！資料沒有上傳，可在「教官後台」看到自己的統計。'
     );
   };
+
+  const submitLabel = isFirebaseConfigured
+    ? submitting
+      ? '同步登記中…'
+      : identity
+      ? '更新學籍並同步'
+      : '完成登記並開始同步'
+    : identity
+    ? '更新這台裝置的登記'
+    : '在這台裝置登記';
 
   return (
     <dialog
@@ -158,7 +171,7 @@ export function StudentCheckInDialog({
             <p>
               {isFirebaseConfigured
                 ? '官校生與技校學生皆免記密碼，只要輸入班隊、學號與姓名即可自動同步學習進度。'
-                : '尚未綁定 Firebase 雲端專案；輸入班隊、學號與姓名即可立即體驗登記與教官後台連動。'}
+                : '尚未連接雲端：登記資料與成績只存在這台裝置的瀏覽器，不會傳給教官或校方。'}
             </p>
           </div>
         </div>
@@ -236,6 +249,26 @@ export function StudentCheckInDialog({
           </div>
         </div>
 
+        <section
+          aria-labelledby="checkin-privacy-title"
+          className="surface-elevated space-y-1 rounded-xl px-3.5 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+        >
+          <h2 id="checkin-privacy-title" className="font-bold text-[var(--text-primary)]">
+            個人資料告知
+          </h2>
+          <p>記錄內容：班隊、學號、姓名，以及學習進度、測驗成績與錯題。用途是顯示個人進度與成績統計。</p>
+          {isFirebaseConfigured ? (
+            <p>
+              存放位置：這台裝置的瀏覽器與校方設定的 Firebase 雲端，教官可以查閱。「解除登記」只清除這台裝置上的資料；要刪除雲端資料，請洽教官。
+            </p>
+          ) : (
+            <p>
+              存放位置：只有這台裝置的瀏覽器，不會上傳。使用同一個瀏覽器的人都看得到，也能從「教官後台」匯出；用公用電腦時，離開前請按「解除登記」清除。
+            </p>
+          )}
+          <p>不想提供資料，可以不登記，以訪客身分使用全部教材與測驗。</p>
+        </section>
+
         {error && (
           <div role="alert" className="badge-danger rounded-lg px-3.5 py-2 text-xs font-semibold">
             {error}
@@ -252,34 +285,74 @@ export function StudentCheckInDialog({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
-          {identity ? (
-            <button
-              type="button"
-              onClick={() => {
-                onUnregister();
-                dialogRef.current?.close();
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 px-3.5 min-h-9 py-2 text-xs font-semibold text-[var(--danger-text)] hover:bg-rose-500/10 cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span>解除登記（改回訪客）</span>
-            </button>
-          ) : (
-            <span className="text-[11px] text-[var(--text-muted)]">
-              免通行碼、免密碼，填寫三欄即可開始
-            </span>
-          )}
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 shadow-sm hover:bg-gold-300 disabled:opacity-60 cursor-pointer"
+        {confirmClear ? (
+          <div
+            role="alertdialog"
+            aria-labelledby="checkin-clear-title"
+            aria-describedby="checkin-clear-body"
+            className="space-y-3 rounded-xl border border-rose-500/50 p-3.5"
           >
-            <UserCheck className="h-4 w-4" />
-            <span>{submitting ? '同步登記中…' : identity ? '更新學籍並同步' : '完成登記並開始同步'}</span>
-          </button>
-        </div>
+            <div className="space-y-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p id="checkin-clear-title" className="text-sm font-bold text-[var(--danger-text)]">
+                確定要解除登記並清除資料嗎？
+              </p>
+              <p id="checkin-clear-body">
+                會刪除這台裝置上的姓名、學號、班隊、測驗成績、錯題本、單字與課程進度、影片觀看紀錄，進行中的測驗也會中止。刪除後無法復原；想留存紀錄，請先從「匯出」下載。
+                {isFirebaseConfigured && '已同步到雲端的資料不會刪除，請洽教官處理。'}
+              </p>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setConfirmClear(false)}
+                className="min-h-11 rounded-lg border border-[var(--border-strong)] px-4 text-xs font-bold cursor-pointer"
+              >
+                取消
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onUnregister();
+                  setStudentId('');
+                  setDisplayName('');
+                  setCustomCohort('');
+                  setConfirmClear(false);
+                  dialogRef.current?.close();
+                }}
+                className="min-h-11 rounded-lg bg-rose-600 px-4 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
+              >
+                確認清除
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4">
+            {identity ? (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/40 px-3.5 min-h-9 py-2 text-xs font-semibold text-[var(--danger-text)] hover:bg-rose-500/10 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>解除登記並清除資料</span>
+              </button>
+            ) : (
+              <span className="text-[11px] text-[var(--text-muted)]">
+                免通行碼、免密碼，填寫三欄即可開始
+              </span>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 shadow-sm hover:bg-gold-300 disabled:opacity-60 cursor-pointer"
+            >
+              <UserCheck className="h-4 w-4" />
+              <span>{submitLabel}</span>
+            </button>
+          </div>
+        )}
       </form>
     </dialog>
   );

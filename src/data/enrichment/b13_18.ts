@@ -56,8 +56,8 @@ export const ENRICHMENT_B13_18: BookEnrichment[] = [
           term: 'quartermaster',
           ipa: '/ˈkwɔːr.tər.mæs.tər/',
           pos: 'n.',
-          meaningZh: '軍需官；航海軍士官（視軍種脈絡）',
-          noteZh: '在陸軍與後勤脈絡常指軍需補給人員，在美軍艦艇亦指航海軍士官 (QM)。',
+          meaningZh: '軍需官；航海士官（視軍種脈絡）',
+          noteZh: '在陸軍與後勤脈絡常指軍需補給人員，在美軍艦艇通常指航海士官 (QM)。',
         },
         {
           term: 'endurance',

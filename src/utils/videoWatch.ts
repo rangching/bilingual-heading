@@ -18,6 +18,22 @@ export interface WatchRecord {
 
 const EMPTY: WatchRecord = { pos: 0, seen: '' };
 
+/** 每次清除就加一；清除前開啟的播放器不能再把舊紀錄寫回來。 */
+let epoch = 0;
+
+export function watchEpoch(): number {
+  return epoch;
+}
+
+export function clearAllWatch(): void {
+  epoch += 1;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 隱私模式沒有可清除的資料
+  }
+}
+
 function readAll(): Record<string, WatchRecord> {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
@@ -32,7 +48,8 @@ export function loadWatch(videoId: string): WatchRecord {
   return rec && typeof rec.pos === 'number' && typeof rec.seen === 'string' ? rec : EMPTY;
 }
 
-export function saveWatch(videoId: string, record: WatchRecord): void {
+export function saveWatch(videoId: string, record: WatchRecord, openedEpoch: number): void {
+  if (openedEpoch !== epoch) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...readAll(), [videoId]: record }));
   } catch {

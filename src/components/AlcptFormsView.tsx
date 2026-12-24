@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Archive, CheckCircle2, Clock, Play, RotateCcw, Shuffle, Volume2, XCircle } from 'lucide-react';
+import { ALCPT_HISTORY_KEY } from '../lib/alcpt';
 import type { SpeechRate } from '../types/curriculum';
 import { speakText, stopSpeaking } from '../utils/speech';
 
@@ -43,7 +44,6 @@ const TRACK_FORMS: Record<'basic' | 'reserve' | 'advanced', { label: string; tes
 };
 const SECTION_LABEL: Record<Section, string> = { listening: '聽力', grammar: '文法', reading: '閱讀' };
 const LETTERS = ['A', 'B', 'C', 'D'];
-const HISTORY_KEY = 'rocna-alc-alcpt-history-v1';
 const FORM_SECONDS = 60 * 60;
 
 interface HistoryItem {
@@ -56,7 +56,7 @@ interface HistoryItem {
 
 function loadHistory(): HistoryItem[] {
   try {
-    return JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]') as HistoryItem[];
+    return JSON.parse(localStorage.getItem(ALCPT_HISTORY_KEY) ?? '[]') as HistoryItem[];
   } catch {
     return [];
   }
@@ -124,7 +124,7 @@ export function AlcptFormsView({ speechRate }: Props) {
     };
     const next = [item, ...history].slice(0, 30);
     setHistory(next);
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    localStorage.setItem(ALCPT_HISTORY_KEY, JSON.stringify(next));
     setSubmitted(true);
   };
 
