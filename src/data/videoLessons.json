@@ -755,6 +755,174 @@
       }
     ]
   },
+  "11": {
+    "id": "b11-video",
+    "bookId": 11,
+    "titleEn": "Sick Bay Clearance and a Supply Claim",
+    "titleZh": "醫務室與換貨：since／for、關係子句、enough to 與轉述",
+    "summaryZh": "先聽一次醫務室的全英文對話，再拆解現在完成進行式、關係子句、too…to／enough to 與間接引述，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b11-vq1",
+        "bookId": 11,
+        "skill": "context",
+        "stemEn": "Think about the sick bay scene. What did the public affairs officer want to know?",
+        "options": [
+          "Where LT Lin had parked her car",
+          "Why the headset was not working",
+          "If the two of them were free to join the press briefing",
+          "When the doctor would review the physical examination"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "LT Lin says the public affairs officer asked whether they could attend the press briefing.",
+        "explanationZh": "對話中說新聞官問他們能不能參加記者會（asked whether we could attend the press briefing）。"
+      },
+      {
+        "id": "b11-vq2",
+        "bookId": 11,
+        "skill": "tense",
+        "stemEn": "Ensign Wu opened his textbook at 0800. It is now 1100, and he is still studying. He _____ three hours.",
+        "options": [
+          "is studying since",
+          "has been studying for",
+          "has been studying since",
+          "studied for"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The action is still going on, so use “has been studying.” Use “for” with a length of time.",
+        "explanationZh": "動作從過去持續到現在，用 has been studying；three hours 是時間長度，用 for。since 後面要接起點，例如 since 0800。studied for 表示已經讀完了，和 he is still studying 不合。"
+      },
+      {
+        "id": "b11-vq3",
+        "bookId": 11,
+        "skill": "grammar",
+        "stemEn": "The mechanic _____ fixed our van works near the east gate.",
+        "options": [
+          "which",
+          "who he",
+          "he",
+          "who"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Who” refers to a person and is already the subject of “fixed,” so do not add “he.”",
+        "explanationZh": "先行詞 mechanic 是人，用 who；who 已經是 fixed 的主詞，後面不可再加 he。"
+      },
+      {
+        "id": "b11-vq4",
+        "bookId": 11,
+        "skill": "grammar",
+        "stemEn": "We can use this cable. It is _____ to reach the radio on the other desk.",
+        "options": [
+          "long enough",
+          "enough long",
+          "too long",
+          "long too"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Enough” comes after an adjective: “long enough to reach.”",
+        "explanationZh": "enough 修飾形容詞時放在後面，所以是 long enough to reach；too long to… 表示「太長而不能……」，與句意不合。"
+      },
+      {
+        "id": "b11-vq5",
+        "bookId": 11,
+        "skill": "grammar",
+        "stemEn": "A reporter asked, “Will the captain speak?”  →  The reporter asked _____.",
+        "options": [
+          "will the captain speak",
+          "that the captain would speak",
+          "whether the captain would speak",
+          "whether would the captain speak"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Report a yes/no question with “whether” or “if,” put the subject before the verb, and change “will” to “would.”",
+        "explanationZh": "轉述是非問句用 whether 或 if，後面改成直述句語序（主詞在前），will 退一格成 would。"
+      }
+    ]
+  },
+  "12": {
+    "id": "b12-video",
+    "bookId": 12,
+    "titleEn": "Pre-Sortie Weather Brief & Naval Heritage Tour",
+    "titleZh": "天氣簡報與海軍歷史導覽：if／unless、so…that、used to 與先後順序",
+    "summaryZh": "先聽一次出海前天氣簡報的全英文對話，再拆解 if／unless 條件句、so…that、used to／would／get used to、had＋過去分詞與禮貌間接問句，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b12-vq1",
+        "bookId": 12,
+        "skill": "context",
+        "stemEn": "Think about the weather brief. What is CDR Brooks’s plan if the typhoon comes closer during the night?",
+        "options": [
+          "Move the frigate to the shipyard",
+          "Leave the frigate tied up until the sea calms down",
+          "Send the frigate out before sunrise",
+          "Cancel the field exercise for everyone"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "He says they will keep the frigate moored in port until the sea state drops.",
+        "explanationZh": "Brooks 中校說會讓巡防艦留在港內泊靠（keep the frigate moored in port），直到海象等級下降。這是對話裡的決定，不是所有颱風都這樣處置。"
+      },
+      {
+        "id": "b12-vq2",
+        "bookId": 12,
+        "skill": "grammar",
+        "stemEn": "The boat crew will practice this afternoon _____ the captain cancels the drill.",
+        "options": [
+          "without",
+          "in spite of",
+          "if not",
+          "unless"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Unless” means “except if.” The crew practices, except if the captain cancels the drill.",
+        "explanationZh": "unless 是「除非」：除非艦長取消操演，否則照常練習。它的意思接近 if … not，所以後面用肯定的 cancels；without 和 in spite of 後面接名詞或 V-ing，if not 也不能直接接一個完整子句。"
+      },
+      {
+        "id": "b12-vq3",
+        "bookId": 12,
+        "skill": "grammar",
+        "stemEn": "The instructor spoke _____ that everyone understood the plan.",
+        "options": [
+          "so clearly",
+          "such clearly",
+          "very clearly",
+          "too clearly"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Use “so + adverb + that” to connect a degree with its result.",
+        "explanationZh": "spoke 是動詞，用副詞 clearly 修飾；「so＋副詞＋that＋結果」表示「說得很清楚，所以大家都聽懂了」。such 後面要有名詞，very 和 too 不接這種 that 子句。"
+      },
+      {
+        "id": "b12-vq4",
+        "bookId": 12,
+        "skill": "grammar",
+        "stemEn": "Ensign Wu grew up in a quiet village. After a year in port, he _____ the noise of the harbor.",
+        "options": [
+          "used to",
+          "would",
+          "is used to",
+          "uses to"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Be used to + noun” means that something is no longer strange to you.",
+        "explanationZh": "the noise 是名詞。「is used to＋名詞」表示已經習慣；used to 和 would 說的是過去，後面要接原形動詞，不能直接接名詞。"
+      },
+      {
+        "id": "b12-vq5",
+        "bookId": 12,
+        "skill": "tense",
+        "stemEn": "LTJG Chen printed her notes at 0900. The lecture began at 1000. When the lecture began, she _____ her notes.",
+        "options": [
+          "has already printed",
+          "had already printed",
+          "will have printed",
+          "was already printing"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Printing was finished before the lecture began, so use “had + past participle” for the earlier event.",
+        "explanationZh": "兩件事都在過去，0900 印好講義在先，1000 開始上課在後；先完成的用 had already printed。was already printing 表示上課時還在印，和時間不合。"
+      }
+    ]
+  },
   "13": {
     "id": "b13-video",
     "bookId": 13,
@@ -836,6 +1004,678 @@
         "correctIndex": 2,
         "explanationEn": "“Never” makes the first part negative. Use “neither + positive helping verb + subject.”",
         "explanationZh": "never 也算否定，所以用 neither 附和；neither 本身已經是否定，後面接肯定的 have。so 用來附和肯定句；either 要放在否定句的句尾：I haven’t either。"
+      }
+    ]
+  },
+  "14": {
+    "id": "b14-video",
+    "bookId": 14,
+    "titleEn": "Change of Command Rehearsal & Base Housing Inspection",
+    "titleZh": "交接典禮預演與軍舍：被動語態、where／when 與 that",
+    "summaryZh": "先聽一次交接典禮預演與軍舍安排的全英文對話，再練被動語態的時態（was、has been、is being）、情態助動詞的被動，以及 where、when、that 的選法，最後跟讀重點用語並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b14-vq1",
+        "bookId": 14,
+        "skill": "context",
+        "stemEn": "Think about the talk between Tsai and Harper. Why did Tsai ask about temporary quarters?",
+        "options": [
+          "The housing office had run out of keys",
+          "The sideboys needed a place to practice",
+          "The family’s lease might not be ready on time",
+          "The commissary was being repaired"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Tsai says the family’s off-base lease might have been delayed by the landlord, so a short-term place could be needed.",
+        "explanationZh": "蔡中尉說，家人在營外租屋的租約可能被房東延後了（might have been delayed），所以先詢問臨時軍舍。鑰匙是 Harper 少校談押金時提到的，沒有說發完了；禮儀水手要做的是聽簡報；福利社只是用來指路。"
+      },
+      {
+        "id": "b14-vq2",
+        "bookId": 14,
+        "skill": "tense",
+        "stemEn": "The class photos _____ already, so you can change out of your dress uniform.",
+        "options": [
+          "have been taken",
+          "have taken",
+          "are taking",
+          "have being taken"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "The photos receive the action, and “already” shows it is done. Use “have been + past participle.”",
+        "explanationZh": "照片是「被拍」的，already 表示到現在已經完成，所以用 have been taken。have taken 漏了 been，變成照片去拍別的東西；are taking 也是主動；have being 不成形式，being 要接在 be 動詞後面。"
+      },
+      {
+        "id": "b14-vq3",
+        "bookId": 14,
+        "skill": "grammar",
+        "stemEn": "The package never arrived. It _____ to the wrong building last Tuesday.",
+        "options": [
+          "might be sent",
+          "might been sent",
+          "might have sent",
+          "might have been sent"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "For a guess about the past in the passive, use “might have been + past participle.”",
+        "explanationZh": "last Tuesday 是過去，包裹又是「被寄」的，所以用 might have been sent。might be sent 說的是現在或以後；might been 漏了 have；might have sent 是主動，後面還少了受詞。"
+      },
+      {
+        "id": "b14-vq4",
+        "bookId": 14,
+        "skill": "grammar",
+        "stemEn": "The front gate is the place _____ visitors show their ID cards.",
+        "options": [
+          "which",
+          "where",
+          "when",
+          "there"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Visitors show their ID cards” is a complete clause, and the word before the blank is a place, so use “where.”",
+        "explanationZh": "後面的子句 visitors show their ID cards 有主詞、有受詞，已經完整，前面又是地點，所以用 where。which 要在子句裡當主詞或受詞；when 接在時間後面；there 不能連接兩個句子。"
+      },
+      {
+        "id": "b14-vq5",
+        "bookId": 14,
+        "skill": "grammar",
+        "stemEn": "The old lighthouse _____ our class visited last month is now a museum.",
+        "options": [
+          "where",
+          "when",
+          "which",
+          "in which"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Visited” needs an object, so use “which” (or “that”), not “where.”",
+        "explanationZh": "visited 後面少了受詞：參觀了什麼？就是這座燈塔，所以用 which（或 that）。where、in which 不能當受詞；when 接在時間後面。"
+      }
+    ]
+  },
+  "15": {
+    "id": "b15-video",
+    "bookId": 15,
+    "titleEn": "Overseas Port Call, Customs & TDY Liberty Brief",
+    "titleZh": "靠港、海關與休假簡報：給建議、假設提問、願望與原本的打算",
+    "summaryZh": "先聽一次靠港前休假簡報的全英文對話，再拆解 If I were you 給建議、What would happen if…? 假設提問、I wish 說願望，以及 was／were going to…, but… 說原本的打算，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b15-vq1",
+        "bookId": 15,
+        "skill": "context",
+        "stemEn": "Think about the liberty brief. Why did LT Bennett hold it indoors?",
+        "options": [
+          "The flight deck was being painted",
+          "The passports were kept inside",
+          "A sudden storm changed the plan",
+          "The ensigns arrived too late"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "He says the squall forced them inside. They had planned to use the flight deck.",
+        "explanationZh": "Bennett 上尉說 the squall forced us inside：原本要在飛行甲板舉行，因為突然的風雨才移到室內。squall 就是對話裡說的陣風驟雨。"
+      },
+      {
+        "id": "b15-vq2",
+        "bookId": 15,
+        "skill": "grammar",
+        "stemEn": "Your classmate is going to hand in a form without checking it. Which sentence gives him advice correctly?",
+        "options": [
+          "If I would be you, I check it first.",
+          "If I were you, I would check it first.",
+          "If I am you, I would check it first.",
+          "If I were you, I will check it first."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "To give this kind of advice, use “If I were you” and then “I would + base verb.”",
+        "explanationZh": "給建議用 If I were you, I would＋原形動詞。這只是假設，所以條件用 were，would 只放在結果那一半；am 和 will 都不搭配這種假設。"
+      },
+      {
+        "id": "b15-vq3",
+        "bookId": 15,
+        "skill": "grammar",
+        "stemEn": "The side gate is sometimes closed on Mondays. If it _____ closed next Monday, we will use the main gate.",
+        "options": [
+          "were",
+          "would be",
+          "had been",
+          "is"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The result half uses “will,” and this may really happen, so the condition uses the present: “is.”",
+        "explanationZh": "結果那一半是 will，而且側門週一真的可能關閉，所以條件用現在式 is。were 要搭配 would，表示只是假設。"
+      },
+      {
+        "id": "b15-vq4",
+        "bookId": 15,
+        "skill": "grammar",
+        "stemEn": "I wish I _____ Spanish. Then I could talk with the people in this town.",
+        "options": [
+          "spoke",
+          "speak",
+          "will speak",
+          "am speaking"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "The speaker does not speak Spanish now. After “wish,” use a past form for a present wish.",
+        "explanationZh": "說話的人現在不會說西班牙語。wish 後面說和現在不同的願望，動詞用過去式 spoke；這裡的過去式不是在說以前。"
+      },
+      {
+        "id": "b15-vq5",
+        "bookId": 15,
+        "skill": "context",
+        "stemEn": "Ensign Wu says, “I was going to buy a map, but the shop was closed.” What do we know?",
+        "options": [
+          "He bought the map before the shop closed.",
+          "He never planned to buy a map.",
+          "He did not buy the map at that time.",
+          "He works at the shop."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Was going to” tells the plan, and “but” tells what really happened: the shop was closed, so he did not buy it then.",
+        "explanationZh": "was going to 說的是原本的打算，but 後面才是真正發生的事：店關了，所以當時沒有買成。"
+      }
+    ]
+  },
+  "16": {
+    "id": "b16-video",
+    "bookId": 16,
+    "titleEn": "Flight Deck Post-Sortie Debrief & Crew Health Check",
+    "titleZh": "飛行任務檢討與組員健康：should have、must have、had better 與 would rather",
+    "summaryZh": "先聽一次飛行任務檢討的全英文對話，再拆解 should have 檢討過去、must have／couldn’t have 推論過去、had better（not）強烈勸告，以及 would rather 的兩種偏好句型，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b16-vq1",
+        "bookId": 16,
+        "skill": "context",
+        "stemEn": "Think about the debrief. Why does the copilot need a medical check?",
+        "options": [
+          "He fell on the wet flight deck",
+          "He got a concussion during the flight",
+          "He looks pale and is short of water and rest",
+          "He did not come to the debrief on time"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "LTJG Hsu says the copilot looks pale from dehydration and fatigue.",
+        "explanationZh": "許中尉說副駕駛因為脫水和疲勞，臉色很蒼白（pale from dehydration and fatigue）。對話提到跌倒，是說「可能會發生」；頭盔有撞到，但沒有腦震盪；對話沒說他遲到。"
+      },
+      {
+        "id": "b16-vq2",
+        "bookId": 16,
+        "skill": "grammar",
+        "stemEn": "LT Ruiz got to the pier at 0530, but the ship had left at 0500. What can he say about it now?",
+        "options": [
+          "I should have left home earlier.",
+          "I must have left home earlier.",
+          "I shouldn’t have left home earlier.",
+          "I had to leave home earlier."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Leaving earlier was the right thing to do, but it did not happen, so use “should have + past participle.”",
+        "explanationZh": "該早點出門卻沒有，所以用 should have left。must have left 是推論「一定早就出門了」；shouldn’t have left 意思相反；had to leave 表示當時必須早出門，和事實不合。"
+      },
+      {
+        "id": "b16-vq3",
+        "bookId": 16,
+        "skill": "grammar",
+        "stemEn": "The logbook never leaves the ship’s bridge. ENS Park spent all of Tuesday in another city, with no way back to the ship. She _____ the logbook that day.",
+        "options": [
+          "must have signed",
+          "had to sign",
+          "might have signed",
+          "couldn’t have signed"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The clues show it was not possible, so use “couldn’t have + past participle.”",
+        "explanationZh": "簿子一直在艦橋上，她整天在別的城市，也回不了艦上，所以當天簽名「不可能發生過」，用 couldn’t have signed。must have 是「一定簽了」，might have 是「可能簽了」，had to 是「當時必須簽，也簽了」，都和線索不合。"
+      },
+      {
+        "id": "b16-vq4",
+        "bookId": 16,
+        "skill": "grammar",
+        "stemEn": "The handrail on this ladder is loose. You _____ it until someone fixes it, or you may get hurt.",
+        "options": [
+          "had better not to use",
+          "had better not use",
+          "had not better use",
+          "had better use"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Put “not” after “had better,” then use the base verb with no “to.”",
+        "explanationZh": "否定的勸告是 had better not＋原形動詞：not 放在 better 後面，後面不加 to。had better use 語序正確，但意思相反。"
+      },
+      {
+        "id": "b16-vq5",
+        "bookId": 16,
+        "skill": "grammar",
+        "stemEn": "I can give the tour myself, but I’m very tired. I’d rather the chief _____ it this afternoon.",
+        "options": [
+          "gives",
+          "to give",
+          "gave",
+          "giving"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The speaker wants someone else to do it, so “would rather” takes the past form, even though it is about this afternoon.",
+        "explanationZh": "希望「別人」去做，would rather 後面換了主詞，動詞用過去式 gave；形式是過去，說的是今天下午的事。"
+      }
+    ]
+  },
+  "17": {
+    "id": "b17-video",
+    "bookId": 17,
+    "titleEn": "Dry-Dock Overhaul Walkthrough & Watch Handover",
+    "titleZh": "乾塢大修與值更交接：附加問句、嵌入問句、-ing／-ed 與使役",
+    "summaryZh": "先聽一次乾塢大修與值更交接的全英文對話，再拆解附加問句、嵌入問句的語序、-ing 與 -ed 形容詞，以及「請人把事情做好」的 have／get 句型，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b17-vq1",
+        "bookId": 17,
+        "skill": "context",
+        "stemEn": "Think about the dry-dock talk. What are the speakers waiting for before they set up the hull painting?",
+        "options": [
+          "A new calibration checklist",
+          "Drier air",
+          "A second keel check",
+          "The end of the propeller shaft welding"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "Senior Chief Dawson wants the repainting scheduled as soon as the humidity drops.",
+        "explanationZh": "Dawson 士官長說濕度一降下來，就安排船體重新上漆（as soon as the humidity drops），所以在等空氣變乾。螺旋槳軸昨晚就焊好了，龍骨也已經檢查過；檢查表是要帶新人看的，和上漆無關。"
+      },
+      {
+        "id": "b17-vq2",
+        "bookId": 17,
+        "skill": "grammar",
+        "stemEn": "These pumps seldom fail, _____?",
+        "options": [
+          "don’t they",
+          "did they",
+          "are they",
+          "do they"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Seldom” makes the statement negative, so the tag is positive. “Fail” is a present main verb, so use “do.”",
+        "explanationZh": "seldom（很少）算否定，所以句尾用肯定。fail 是現在式的一般動詞，要借 do：do they。did 時態不合；are 用在前面是 be 動詞的句子。"
+      },
+      {
+        "id": "b17-vq3",
+        "bookId": 17,
+        "skill": "grammar",
+        "stemEn": "LT Reyes wants to know: “Does the crane operator need a radio?” You ask the dock office politely. Which sentence is correct?",
+        "options": [
+          "I’m wondering whether the crane operator needs a radio.",
+          "I’m wondering whether does the crane operator need a radio.",
+          "I’m wondering that the crane operator needs a radio.",
+          "I’m wondering whether the crane operator need a radio."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Add “whether,” drop “does,” and let the main verb show the tense: “needs.”",
+        "explanationZh": "是非問句接在 I’m wondering 後面，要補 whether 或 if，拿掉 does，由動詞自己變化：needs。that 沒有「是否」的意思。"
+      },
+      {
+        "id": "b17-vq4",
+        "bookId": 17,
+        "skill": "grammar",
+        "stemEn": "The wiring chart was so _____ that two _____ technicians called for help.",
+        "options": [
+          "confused / confusing",
+          "confusing / confusing",
+          "confusing / confused",
+          "confused / confused"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The chart causes the feeling, so it is “confusing.” The technicians have the feeling, so they are “confused.”",
+        "explanationZh": "圖表是讓人看不懂的來源，用 confusing；技師是感到困惑的人，用 confused。"
+      },
+      {
+        "id": "b17-vq5",
+        "bookId": 17,
+        "skill": "grammar",
+        "stemEn": "The team did not paint the locker themselves. A contractor did the job for them. What can the team say?",
+        "options": [
+          "We had painted the locker.",
+          "We had the locker painted.",
+          "We had to paint the locker.",
+          "We have painted the locker."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Had + thing + past participle” means someone else did the job for them.",
+        "explanationZh": "東西（the locker）夾在 had 和過去分詞中間，才是「請人漆好」。had painted、have painted 都是自己漆的；had to paint 是「當時必須漆」，也是自己漆。"
+      }
+    ]
+  },
+  "18": {
+    "id": "b18-video",
+    "bookId": 18,
+    "titleEn": "Multinational Bridge Simulator & Joint Interoperability Drill",
+    "titleZh": "多國艦橋模擬器演練：虛主詞 It、動名詞與不定詞、used to 與成對連接詞",
+    "summaryZh": "先聽一次艦橋模擬器多國演練的全英文對話，再拆解 It is … for … to …、動詞後面接 V-ing 或 to V、used to 與 be used to 的差別，以及 both … and、neither … nor、not only 倒裝，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b18-vq1",
+        "bookId": 18,
+        "skill": "context",
+        "stemEn": "Think about the simulator talk. Why does LT Wu convert yards in his head?",
+        "options": [
+          "The radar in the simulator shows only meters",
+          "The escort frigate asked him to do it",
+          "He wants to test the helmsman",
+          "Metric distances are more familiar to him"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "He says he is used to hearing metric distances back home.",
+        "explanationZh": "吳上尉說 I’m used to hearing metric distances back home，他在國內習慣聽公制距離，所以要在腦中換算碼數。對話沒有說雷達只顯示公尺，也沒有人要求他換算。"
+      },
+      {
+        "id": "b18-vq2",
+        "bookId": 18,
+        "skill": "grammar",
+        "stemEn": "The deck is wet this morning. It is important _____ slowly.",
+        "options": [
+          "for everyone to walk",
+          "for everyone walk",
+          "to everyone walk",
+          "everyone to walk"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "Use “It is + adjective + for + person + to + base verb.”",
+        "explanationZh": "句型是 It is ＋形容詞＋ for 人＋ to ＋原形動詞。這裡誰來做要用 for 帶出來，動作要用不定詞 to walk，兩個都不能少。"
+      },
+      {
+        "id": "b18-vq3",
+        "bookId": 18,
+        "skill": "grammar",
+        "stemEn": "The captain wants a quiet bridge during the next drill. Please avoid _____ on the phone, and remember _____ it off before the drill starts.",
+        "options": [
+          "to talk … turning",
+          "to talk … to turn",
+          "talking … to turn",
+          "talking … turning"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Avoid” takes the -ing form. “Remember to do” means you still need to do it.",
+        "explanationZh": "avoid 後面接動名詞 talking。關手機這件事還沒做，是「記得要去做」，所以用 remember to turn；remember turning 是「記得已經關過」，和 before the drill starts 不合。"
+      },
+      {
+        "id": "b18-vq4",
+        "bookId": 18,
+        "skill": "grammar",
+        "stemEn": "ENS Gao grew up in a warm place. Driving on snow was hard at first. Now, after three winters up north, she _____ on snow.",
+        "options": [
+          "used to drive",
+          "is used to driving",
+          "is used to drive",
+          "used to driving"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "It feels normal to her now, so use “is used to + -ing.”",
+        "explanationZh": "現在已經習慣，用 is used to ＋動名詞 driving。used to drive 是「以前常開、現在不開了」，意思不合；is used to drive 會變成「被用來開車」；used to driving 少了 be 動詞。"
+      },
+      {
+        "id": "b18-vq5",
+        "bookId": 18,
+        "skill": "grammar",
+        "stemEn": "Not only _____ the leak, but they also repaired the pump before noon.",
+        "options": [
+          "they found",
+          "did they found",
+          "did they find",
+          "they did find"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "When “Not only” opens the sentence and a full clause follows, put “did” before the subject and use the base verb.",
+        "explanationZh": "Not only 放在句首、後面是整個子句時，前半句要加助動詞，放到主詞前面。這裡說過去的事，用 did they ＋原形 find；did 已經表示過去，後面不能再用 found。"
+      }
+    ]
+  },
+  "19": {
+    "id": "b19-video",
+    "bookId": 19,
+    "titleEn": "After-Action Review: Strait Transit & Track Discrepancy",
+    "titleZh": "海峽通行航跡檢討：第三類條件句、懊悔、過去推測與倒裝",
+    "summaryZh": "先聽一次聯合行動中心事後檢討的全英文對話，再拆解第三類條件句、I wish 與 If only 的懊悔說法、依證據選字的過去推測，以及更正式的 Had 倒裝句，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b19-vq1",
+        "bookId": 19,
+        "skill": "context",
+        "stemEn": "In the review, why couldn’t the video from the drone show which ship it was?",
+        "options": [
+          "The drone was called back too early.",
+          "The ship had no markings on its hull.",
+          "Thick clouds hid the markings on the ship.",
+          "The watch team turned the video off."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The air liaison says the drone feed couldn’t have confirmed hull markings through the heavy cloud deck.",
+        "explanationZh": "空中聯絡官說，雲層太厚（heavy cloud deck），無人機影像不可能確認艦身編號。對話沒有說無人機被提早召回、船上沒有編號，或值更小組關掉影像。"
+      },
+      {
+        "id": "b19-vq2",
+        "bookId": 19,
+        "skill": "tense",
+        "stemEn": "A chief says, “If the relief crew had arrived on time, we would have sailed at dawn.” What really happened?",
+        "options": [
+          "The relief crew was late, and the ship did not sail at dawn.",
+          "The relief crew was on time, and the ship sailed at dawn.",
+          "The relief crew was late, but the ship sailed at dawn.",
+          "The relief crew is still on its way, and the ship may sail at dawn."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "This Type 3 conditional describes the opposite of the facts: the relief crew was late, and the ship did not sail at dawn.",
+        "explanationZh": "這句第三類條件句說的和事實相反：換班的人沒有準時到，船也沒有在黎明出航。最後一個選項說的是還沒發生的事，但句子談的是過去。"
+      },
+      {
+        "id": "b19-vq3",
+        "bookId": 19,
+        "skill": "grammar",
+        "stemEn": "Yesterday’s drill went badly because the wall map was out of date. I wish someone _____ it before we started.",
+        "options": [
+          "replaces",
+          "has replaced",
+          "would replace",
+          "had replaced"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The regret is about yesterday, so “wish” takes had + past participle.",
+        "explanationZh": "懊悔的是昨天的事，wish 後面用過去完成式 had replaced。would replace 說的是希望現在或以後有人去換，和 before we started 不合。"
+      },
+      {
+        "id": "b19-vq4",
+        "bookId": 19,
+        "skill": "grammar",
+        "stemEn": "Petty Officer Reed was in the dentist’s chair all morning. He _____ the morning run on the pier.",
+        "options": [
+          "must have led",
+          "couldn’t have led",
+          "must lead",
+          "would lead"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The evidence rules it out, so use couldn’t have + past participle.",
+        "explanationZh": "他整個早上都在看牙醫，證據排除了這個可能，用 couldn’t have led。must have led 是幾乎確定做過，意思相反；must lead、would lead 都不是對過去的推測。"
+      },
+      {
+        "id": "b19-vq5",
+        "bookId": 19,
+        "skill": "grammar",
+        "stemEn": "Which sentence means the same as “If the clerk had not saved the list, we would have lost it”?",
+        "options": [
+          "Did the clerk not save the list, we would have lost it.",
+          "Had the clerk saved the list, we would have lost it.",
+          "Had the clerk not saved the list, we would have lost it.",
+          "Had not the list saved the clerk, we would have lost it."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Drop “if,” put “had” before the subject, and keep “not” after the subject.",
+        "explanationZh": "拿掉 if，had 搬到主詞 the clerk 前面，not 留在主詞後面。第二個選項少了 not，意思相反；第一個用錯助動詞；最後一個把主詞和受詞對調了。"
+      }
+    ]
+  },
+  "20": {
+    "id": "b20-video",
+    "bookId": 20,
+    "titleEn": "Dry-Dock Propulsion Inspection & Shaft Alignment Brief",
+    "titleZh": "乾塢推進系統檢查：分詞簡化、使役被動語序與動詞單複數",
+    "summaryZh": "先聽一次乾塢檢修簡報的全英文對話，再拆解主動與被動的關係子句簡化、把分詞片語括起來找主要動詞、用語序判斷是誰動手，以及數量詞的動詞單複數，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b20-vq1",
+        "bookId": 20,
+        "skill": "context",
+        "stemEn": "In the inspection brief, what happened to the pipes that had early salt corrosion?",
+        "options": [
+          "They were replaced with new pipes.",
+          "The old coating was taken off, and a new one was put on.",
+          "They were left alone until after sea trials.",
+          "They passed a pressure check without any repairs."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The chief engineer says, “we got those sections stripped and recoated.” Someone took the old coating off and put a new one on.",
+        "explanationZh": "輪機長說 we got those sections stripped and recoated，也就是安排人把那些管段的舊塗層和鏽除掉，再重新塗裝。對話沒有說換新管、等到海試之後才處理，或不修理就通過壓力測試。"
+      },
+      {
+        "id": "b20-vq2",
+        "bookId": 20,
+        "skill": "grammar",
+        "stemEn": "Trucks _____ fuel must stop at the second gate.",
+        "options": [
+          "carry",
+          "carried",
+          "are carrying",
+          "carrying"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Trucks which carry fuel” is shortened to “trucks carrying fuel.” The main verb is “must stop.”",
+        "explanationZh": "原本是 Trucks which carry fuel，拿掉 which，動詞換成現在分詞 carrying。主要動詞是 must stop，所以 carry 和 are carrying 會多出一個動詞；carried 是被動，和後面的 fuel 接不起來。"
+      },
+      {
+        "id": "b20-vq3",
+        "bookId": 20,
+        "skill": "context",
+        "stemEn": "Read the report: “The boats painted last month returned to the harbor this morning.” What does it say?",
+        "options": [
+          "Someone painted the boats last month, and they came back this morning.",
+          "The boats came back last month, and someone painted them this morning.",
+          "The crew painted the harbor last month and returned this morning.",
+          "The boats will be painted after they come back."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Painted last month” only describes the boats. The main verb is “returned.”",
+        "explanationZh": "painted last month 是修飾 the boats 的分詞片語，括起來之後，主要動詞是 returned：船是上個月上漆的，今天早上回港。"
+      },
+      {
+        "id": "b20-vq4",
+        "bookId": 20,
+        "skill": "grammar",
+        "stemEn": "The captain says, “I had the letter translated on Tuesday.” What do we know?",
+        "options": [
+          "The captain translated the letter alone on Tuesday.",
+          "The captain will translate the letter next Tuesday.",
+          "The captain arranged for someone to translate the letter.",
+          "The captain asked someone to write a new letter."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Here, had + object + past participle means the captain arranged for someone else to do the work. The sentence does not say who.",
+        "explanationZh": "had＋東西（the letter）＋過去分詞（translated），表示艦長安排別人翻譯，但沒有說是誰。自己翻譯要說 I translated the letter；這句談的是過去，也沒有提到寫新的信。"
+      },
+      {
+        "id": "b20-vq5",
+        "bookId": 20,
+        "skill": "grammar",
+        "stemEn": "Which sentence is correct in formal written English?",
+        "options": [
+          "The number of visitors at the gate are growing.",
+          "A number of visitors are waiting at the gate.",
+          "Neither of the visitors have a badge.",
+          "Half of the coffee were served before noon."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“A number of” means “several,” so it takes a plural verb. The other subjects take singular verbs: the number is, neither has, half of the coffee was.",
+        "explanationZh": "a number of 是「好幾個」，用複數動詞 are。其他三句在正式書面都要用單數：the number … is growing、Neither … has、Half of the coffee … was（coffee 在這裡不可數）。"
+      }
+    ]
+  },
+  "21": {
+    "id": "b21-video",
+    "bookId": 21,
+    "titleEn": "Fleet Modernization & Budget Authorization Briefing",
+    "titleZh": "艦隊現代化與預算授權簡報：原形假設語氣與未來完成式",
+    "summaryZh": "先聽一次艦隊現代化簡報的全英文對話，再拆解要求與建議動詞後的原形、It is vital that 句型、期限前完成的未來完成式，以及到某個時點已持續多久的說法，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b21-vq1",
+        "bookId": 21,
+        "skill": "context",
+        "stemEn": "In the briefing, what must every regional command send in without delay?",
+        "options": [
+          "A list of ships that will be retired",
+          "What it needs to defend its coastal waters",
+          "The training records of its crews",
+          "A draft of the minister’s speech"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The plans director says each regional command must submit its littoral defense requirements. “Littoral” means near the shore.",
+        "explanationZh": "計畫處長說，各區域指揮部要立即提交 littoral defense requirements，也就是濱海防衛需求。對話沒有要求各指揮部交除役名單、訓練紀錄或演講稿。"
+      },
+      {
+        "id": "b21-vq2",
+        "bookId": 21,
+        "skill": "grammar",
+        "stemEn": "In a formal report: Last week the safety board required that the night crew _____ the fire pump before every shift.",
+        "options": [
+          "tests",
+          "tested",
+          "test",
+          "testing"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "In formal English, “require that” is followed by the base form, even when the main verb is in the past.",
+        "explanationZh": "require that 表示要求，正式寫法用原形 test，不加 s。主要動詞 required 是過去式，也不影響後面的動詞，所以不用 tested；testing 不能單獨當這個子句的動詞。"
+      },
+      {
+        "id": "b21-vq3",
+        "bookId": 21,
+        "skill": "grammar",
+        "stemEn": "Which sentence tells you what the chief believes is true, not what he wants someone to do?",
+        "options": [
+          "The chief insisted that the valve was closed.",
+          "The chief insisted that the valve be closed.",
+          "The chief recommended that the valve be closed.",
+          "The chief required that the valve be closed."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "With a normal tense (“was closed”), “insist” means to say firmly that something is true. With the base form (“be closed”), it is a demand.",
+        "explanationZh": "insisted that the valve was closed 用一般時態，意思是「堅稱閥門是關著的」。其他三句都用原形 be，說的是要求或建議把閥門關上。"
+      },
+      {
+        "id": "b21-vq4",
+        "bookId": 21,
+        "skill": "tense",
+        "stemEn": "By the time the supply truck _____ on Sunday, we will have emptied the old storeroom.",
+        "options": [
+          "will arrive",
+          "arrived",
+          "would arrive",
+          "arrives"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The “by the time” clause talks about the future, but its verb stays in the simple present.",
+        "explanationZh": "by the time 帶出的時間子句雖然談未來，動詞仍用現在簡單式 arrives；未來完成式 will have emptied 放在主句。"
+      },
+      {
+        "id": "b21-vq5",
+        "bookId": 21,
+        "skill": "tense",
+        "stemEn": "An engineer says, “By May, we will have been testing the new radar for a year.” What does this sentence tell you?",
+        "options": [
+          "The testing will begin in May.",
+          "The testing ended a year ago.",
+          "In May, the testing will reach the one-year mark.",
+          "The testing will be finished in May."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Will have been testing … for a year” tells how long the work will have lasted by May. It does not say the testing begins or ends then.",
+        "explanationZh": "will have been testing … for a year 說的是算到五月已經測試多久：滿一年。句子沒有說五月才開始，也沒有說五月就會測試完畢。"
       }
     ]
   }
