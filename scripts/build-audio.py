@@ -9,7 +9,7 @@
   build-audio.py --book 1 --dry      只列出讀法，不產生
 
 輸出 public/audio/<編號>.mp3 與 manifest.json；紀錄在倉庫外的 ../audio_build/log.json。
-不含 ALCPT 官方題本。「好女聲」為複製聲線，公開上線前須由使用者確認有權使用。
+不含 ALCPT 官方題本。「好女聲」為複製聲線，使用者 2026-12-25 確認可公開用於航向雙語配音。
 """
 import argparse, difflib, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from pathlib import Path
