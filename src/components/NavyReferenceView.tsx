@@ -122,7 +122,7 @@ export function NavyReferenceView({
                   <td data-label="美軍英文軍階">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-bold text-[var(--accent-navy)]">{rank.usTitleEn}</p>
+                        <p lang="en" className="font-bold text-[var(--accent-navy)]">{rank.usTitleEn}</p>
                         <p className="font-mono text-[11px] text-[var(--text-muted)]">
                           {rank.pronunciationHint}
                         </p>
@@ -137,7 +137,7 @@ export function NavyReferenceView({
                       </button>
                     </div>
                   </td>
-                  <td data-label="正確稱呼" className="text-xs font-medium">
+                  <td lang="en" data-label="正確稱呼" className="text-xs font-medium">
                     {rank.addressAs}
                   </td>
                   <td data-label="職務簡介" className="text-xs text-[var(--text-secondary)]">
@@ -183,12 +183,12 @@ export function NavyReferenceView({
                   {ac.domain}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-[var(--text-primary)]">{ac.fullEn}</p>
+              <p lang="en" className="text-xs font-semibold text-[var(--text-primary)]">{ac.fullEn}</p>
               {!immersionMode && (
                 <p className="text-xs text-[var(--text-secondary)]">{ac.meaningZh}</p>
               )}
               <div className="flex items-start justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 text-[11px] italic text-[var(--text-muted)]">
-                <span>{ac.exampleEn}</span>
+                <span lang="en">{ac.exampleEn}</span>
                 <button
                   type="button"
                   onClick={() => speakText(ac.exampleEn, speechRate)}
@@ -215,7 +215,7 @@ export function NavyReferenceView({
               className="surface-card flex items-start justify-between gap-3 rounded-xl p-4 shadow-sm"
             >
               <div className="space-y-1">
-                <p className="text-sm font-extrabold text-[var(--text-primary)]">
+                <p lang="en" className="text-sm font-extrabold text-[var(--text-primary)]">
                   “{item.phraseEn}”
                 </p>
                 {!immersionMode && (

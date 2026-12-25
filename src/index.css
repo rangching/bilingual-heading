@@ -319,6 +319,7 @@ body {
   }
 
   .alc-table tbody tr {
+    width: auto;
     margin: 0.75rem;
     border: 1px solid var(--border-strong);
     border-radius: 0.75rem;
@@ -365,7 +366,7 @@ dialog.app-dialog {
   box-shadow: 0 24px 64px -12px rgba(6, 19, 39, 0.55);
   max-width: min(720px, calc(100vw - 2rem));
   width: 100%;
-  max-height: calc(100vh - 3rem);
+  max-height: calc(100dvh - 3rem);
   margin: auto;
 }
 
@@ -391,7 +392,7 @@ dialog.app-dialog::backdrop {
 }
 
 .flashcard-inner {
-  position: relative;
+  display: grid;
   width: 100%;
   min-height: 360px;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -402,9 +403,10 @@ dialog.app-dialog::backdrop {
   transform: rotateY(180deg);
 }
 
+/* 正反面疊在同一格，高度跟著內容較長的那一面，窄螢幕才不會超出卡片 */
 .flashcard-face {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
+  min-width: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -497,5 +499,22 @@ dialog.app-dialog::backdrop {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* iOS Safari 點到小於 16px 的欄位會放大整頁。寫在圖層外才能蓋過 text-xs／text-sm */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* 手機橫向：播放器縮到一個畫面放得下（扣掉只剩導覽列的頁首） */
+@media (max-height: 500px) {
+  .video-frame {
+    width: min(100%, calc((100dvh - 4rem) * 16 / 9));
+    margin-inline: auto;
   }
 }

@@ -1462,7 +1462,7 @@
         ],
         "correctIndex": 0,
         "explanationEn": "This Type 3 conditional describes the opposite of the facts: the relief crew was late, and the ship did not sail at dawn.",
-        "explanationZh": "這句第三類條件句說的和事實相反：換班的人沒有準時到，船也沒有在黎明出航。最後一個選項說的是還沒發生的事，但句子談的是過去。"
+        "explanationZh": "這句第三類條件句說的和事實相反：換班的人沒有準時到，船也沒有在黎明出航。The relief crew is still on its way 說的是還沒發生的事，但句子談的是過去。"
       },
       {
         "id": "b19-vq3",
@@ -1507,7 +1507,7 @@
         ],
         "correctIndex": 2,
         "explanationEn": "Drop “if,” put “had” before the subject, and keep “not” after the subject.",
-        "explanationZh": "拿掉 if，had 搬到主詞 the clerk 前面，not 留在主詞後面。第二個選項少了 not，意思相反；第一個用錯助動詞；最後一個把主詞和受詞對調了。"
+        "explanationZh": "拿掉 if，had 搬到主詞 the clerk 前面，not 留在主詞後面。Had the clerk saved the list 少了 not，意思相反；Did the clerk not save 用錯助動詞；Had not the list saved the clerk 把主詞和受詞對調了。"
       }
     ]
   },
@@ -1676,6 +1676,762 @@
         "correctIndex": 2,
         "explanationEn": "“Will have been testing … for a year” tells how long the work will have lasted by May. It does not say the testing begins or ends then.",
         "explanationZh": "will have been testing … for a year 說的是算到五月已經測試多久：滿一年。句子沒有說五月才開始，也沒有說五月就會測試完畢。"
+      }
+    ]
+  },
+  "22": {
+    "id": "b22-video",
+    "bookId": 22,
+    "titleEn": "Heavy-Weather Hull Breach & Damage Control Central",
+    "titleZh": "惡劣海象破口搶救：混合條件句、三種倒裝與讓步對比",
+    "summaryZh": "先聽一次損管中心在強風大雨中處理艙間進水的全英文對話，再拆解「過去原因、現在結果」的混合條件句，Should、Were … to、Had … not 三種省略 if 的倒裝句，以及 despite、although、whereas 的用法，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b22-vq1",
+        "bookId": 22,
+        "skill": "context",
+        "stemEn": "In the dialogue, why will the sailor with mild hypothermia stay in sickbay until morning?",
+        "options": [
+          "He needs to help pump out the water.",
+          "Strong winds are keeping the helicopter from taking him.",
+          "The doctor says he is completely well.",
+          "There are no blankets left on the ship."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The medical officer says helicopter medevac remains suspended in forty-knot gusts, so sickbay will monitor him until daylight.",
+        "explanationZh": "醫官說四十節的強陣風讓直升機醫療後送暫停（suspended），所以先由醫務室監護到天亮。對話說他有輕微失溫，不是完全沒事；保溫毯有備妥；也沒有說他要去幫忙抽水。"
+      },
+      {
+        "id": "b22-vq2",
+        "bookId": 22,
+        "skill": "tense",
+        "stemEn": "A cook says, “If we had ordered more rice last month, we would not be eating noodles again today.” What is true?",
+        "options": [
+          "They ordered more rice, so they are not eating noodles today.",
+          "They ordered more rice, but they are eating noodles today.",
+          "They did not order more rice, but they are not eating noodles today.",
+          "They did not order more rice, and they are eating noodles today."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The past condition and the present result are both the opposite of the facts.",
+        "explanationZh": "這是混合條件句：過去的條件（上個月多訂米）和現在的結果（今天不必吃麵）都和事實相反，所以事實是上個月沒有多訂，今天又在吃麵。"
+      },
+      {
+        "id": "b22-vq3",
+        "bookId": 22,
+        "skill": "grammar",
+        "stemEn": "Should your new badge _____ at the gate, show the guard your old one.",
+        "options": [
+          "not work",
+          "not works",
+          "does not work",
+          "not worked"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "After “Should” + subject, use the base verb. Put “not” before it: should your badge not work.",
+        "explanationZh": "Should 倒裝句的主詞後面用原形動詞，否定的 not 放在主詞後、動詞前，所以是 not work。works、worked 都不是原形；前面已經有助動詞 should，不能再加 does。"
+      },
+      {
+        "id": "b22-vq4",
+        "bookId": 22,
+        "skill": "grammar",
+        "stemEn": "_____ the coast road to close, our trucks would need two more hours.",
+        "options": [
+          "Should",
+          "Had",
+          "Were",
+          "Did"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“To close” after the subject shows that the opener is “Were.”",
+        "explanationZh": "主詞 the coast road 後面是不定詞 to close，開頭要用 Were（= If the coast road were to close）。Should 後面接原形 close；Had 後面接過去分詞 closed；Did 不能這樣代替 if。"
+      },
+      {
+        "id": "b22-vq5",
+        "bookId": 22,
+        "skill": "grammar",
+        "stemEn": "Which sentence is correct?",
+        "options": [
+          "Despite of the icy road, the driver arrived on time.",
+          "Although the road was icy, the driver arrived on time.",
+          "Although the icy road, the driver arrived on time.",
+          "Despite the road was icy, the driver arrived on time."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Although” takes a clause here: the road was icy. “Despite” takes a noun and no “of.”",
+        "explanationZh": "although 後面接完整子句 the road was icy。despite 後面接名詞，不加 of；要接句子時，改成 despite the fact that the road was icy。"
+      }
+    ]
+  },
+  "23": {
+    "id": "b23-video",
+    "bookId": 23,
+    "titleEn": "Naval Attaché Roundtable: UNCLOS & Port Call Protocol",
+    "titleZh": "海洋法與靠港訪問圓桌會談：完成式分詞、彷彿與否定倒裝",
+    "summaryZh": "先聽一次海軍外交圓桌會談的全英文對話，再拆解完成式分詞構句、as if 與 as though 的弦外之音，以及 Not only、Seldom、Under no circumstances 放句首的倒裝，最後跟讀海洋法與外交用詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b23-vq1",
+        "bookId": 23,
+        "skill": "context",
+        "stemEn": "What two problems does the foreign service officer find in the neighbor’s statement?",
+        "options": [
+          "It arrived too late, and it was sent to the wrong office.",
+          "It asked for new talks, and it blamed the destroyer crew.",
+          "It got the law of the sea wrong, and it hinted at an illegal power.",
+          "It used very weak language, and it left out the port call."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The officer says the statement misstated UNCLOS precedent and implied an unlawful interdiction authority on the high seas.",
+        "explanationZh": "外交官說，聲明曲解了公約先例（misstate UNCLOS precedent），還暗示可以在公海非法攔截（unlawful interdiction authority）。對話沒有說聲明太晚送到、要求重開會談，或漏掉靠港訪問。"
+      },
+      {
+        "id": "b23-vq2",
+        "bookId": 23,
+        "skill": "tense",
+        "stemEn": "“Having refueled the trucks, the drivers went to lunch.” Who refueled the trucks, and when?",
+        "options": [
+          "The drivers did, before lunch.",
+          "The drivers did, after lunch.",
+          "Someone else did, before lunch.",
+          "Someone else did, during lunch."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Having refueled” has no subject of its own, so it shares the main subject, “the drivers,” and it happened first.",
+        "explanationZh": "Having refueled 沒有自己的主詞，做的人就是主句的主詞 the drivers；完成式分詞表示先做完，所以是午餐之前加的油。"
+      },
+      {
+        "id": "b23-vq3",
+        "bookId": 23,
+        "skill": "tense",
+        "stemEn": "A petty officer says, “The new clerk answers the phone as if he were the base commander.” What does the petty officer mean?",
+        "options": [
+          "The clerk used to be the base commander.",
+          "The clerk will soon be the base commander.",
+          "The clerk is speaking to the base commander.",
+          "The clerk is not the base commander, but he sounds like one."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The past form “were” after “as if” shows that the speaker does not think it is true.",
+        "explanationZh": "as if 後面用 were，表示說話者認為不是事實：這位文書不是基地指揮官，只是口氣像。句子沒有說他以前當過、以後會當，也沒有說他正在和指揮官通話。"
+      },
+      {
+        "id": "b23-vq4",
+        "bookId": 23,
+        "skill": "grammar",
+        "stemEn": "Not only _____ the lights, but it also damaged the radio mast.",
+        "options": [
+          "the storm knocked out",
+          "did the storm knock out",
+          "did the storm knocked out",
+          "knocked the storm out"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Not only” opens the sentence, so add “did” before the subject and use the base verb “knock.”",
+        "explanationZh": "Not only 放句首要倒裝：補上 did、放在主詞前面，動詞回原形 knock。the storm knocked out 沒有倒裝；did the storm knocked out 的動詞沒有回原形；knocked the storm out 沒有補助動詞。"
+      },
+      {
+        "id": "b23-vq5",
+        "bookId": 23,
+        "skill": "grammar",
+        "stemEn": "Which sentence correctly gives the same rule as “You must not use this ladder under any circumstances”?",
+        "options": [
+          "Under no circumstances you must use this ladder.",
+          "Under no circumstances must you not use this ladder.",
+          "Under no circumstances must you use this ladder.",
+          "Under no circumstances do you must use this ladder."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Put the negative phrase first, move “must” before the subject, and do not add “not,” which would reverse the meaning.",
+        "explanationZh": "否定片語放到句首，must 搬到主詞 you 前面，後面不再加 not。you must use 沒有倒裝；must you not use 多了 not，意思就反了（變成一定要用）；do you must use 已經有 must，不能再補 do。"
+      }
+    ]
+  },
+  "24": {
+    "id": "b24-video",
+    "bookId": 24,
+    "titleEn": "Pre-Deployment Readiness Review & Executive Sign-Off",
+    "titleZh": "啟航前戰備會議：片語動詞、海上習語與推論",
+    "summaryZh": "先聽一次啟航前戰備會議的全英文對話，再練片語動詞的代名詞位置、batten down the hatches 等海上習語、靠前後文猜習語，以及不過頭的推論，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b24-vq1",
+        "bookId": 24,
+        "skill": "context",
+        "stemEn": "In the meeting, what did the operations officer do about the two software freezes?",
+        "options": [
+          "He asked the vendor to pay for them.",
+          "He kept them secret from the captain.",
+          "He recorded them in the joint tracker.",
+          "He turned off the backup console."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "He logged both freezes in the joint tracker to keep everything above board.",
+        "explanationZh": "作戰官說 I logged both freezes in the joint tracker，把兩次當機都登錄下來，保持公開透明。對話沒有提到要廠商付錢，也沒有關掉備用顯控台。"
+      },
+      {
+        "id": "b24-vq2",
+        "bookId": 24,
+        "skill": "grammar",
+        "stemEn": "The fog got worse before the boat race, so the coach _____.",
+        "options": [
+          "called off it",
+          "called it off",
+          "it called off",
+          "called off them"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Call off” is separable, so the pronoun “it” must go in the middle.",
+        "explanationZh": "call off 可拆，受詞是代名詞 it 時只能放中間：called it off。比賽是單數，也不能用 them。"
+      },
+      {
+        "id": "b24-vq3",
+        "bookId": 24,
+        "skill": "vocabulary",
+        "stemEn": "Two pumps failed at the same time, but the chief kept an even keel. What did the chief do?",
+        "options": [
+          "He stayed calm.",
+          "He repaired the bottom of the ship.",
+          "He steered in a straight line.",
+          "He asked to go ashore."
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Keep an even keel” means to stay calm and steady under pressure.",
+        "explanationZh": "keep an even keel 說的是人在壓力下保持沉著。修船底、直線航行都是照字面猜的意思。"
+      },
+      {
+        "id": "b24-vq4",
+        "bookId": 24,
+        "skill": "vocabulary",
+        "stemEn": "The camera shows an empty road at 0900, so the driver’s claim that he was at the gate then doesn’t _____.",
+        "options": [
+          "draw a blank",
+          "steer clear",
+          "stand down",
+          "hold water"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The camera evidence goes against his claim, so it doesn’t hold water.",
+        "explanationZh": "監視畫面和他說的不一樣，說法站不住腳，用 doesn’t hold water。draw a blank 是一無所獲，steer clear 是避開，stand down 是解除戒備。"
+      },
+      {
+        "id": "b24-vq5",
+        "bookId": 24,
+        "skill": "context",
+        "stemEn": "Read: “Visitors may board only after the safety brief. At 1300, the brief had not begun.” What must be true?",
+        "options": [
+          "The brief was canceled.",
+          "No visitors will ever board the ship.",
+          "At 1300, visitors were not yet allowed to board.",
+          "The visitors were late for the brief."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Boarding depends on the brief, and at 1300 it had not begun. The text says nothing about a cancellation or late visitors.",
+        "explanationZh": "only after 是限制條件：簡報後才能登艦。1300 時簡報還沒開始，所以當時還不能登艦。取消、遲到原文都沒說；ever 說得太絕對。"
+      }
+    ]
+  },
+  "25": {
+    "id": "b25-video",
+    "bookId": 25,
+    "titleEn": "Submerged Reactor Cooling & Thermal Layer Safety Brief",
+    "titleZh": "潛航冷卻系統安全簡報：must have been、因果連接、過去分詞縮短與四個時間副詞",
+    "summaryZh": "先聽一次潛艦模擬艙的全英文安全簡報，再拆解 must have been＋過去分詞的兩種意思、consequently／therefore 與 due to／as a result of 的接法、用過去分詞縮短句子，以及 already、yet、still、anymore 的位置，最後跟讀重點軍詞並重聽對話。影片只教英文用語，不是作業指引。",
+    "quizzes": [
+      {
+        "id": "b25-vq1",
+        "bookId": 25,
+        "skill": "context",
+        "stemEn": "A duty sheet says, “Before the guests board, every locker must have been emptied.” What does the sentence mean?",
+        "options": [
+          "The writer guesses that someone emptied the lockers last week.",
+          "The guests have to empty the lockers after they board.",
+          "The lockers have to be empty by the time the guests board.",
+          "The lockers were emptied, so nobody needs to check them."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The deadline “before the guests board” shows a requirement: the job must already be done by then.",
+        "explanationZh": "句首有期限 before the guests board，而且寫在值勤表上，這裡是要求：客人上船前，置物櫃必須已經清空。它不是在推測過去，也沒有說由客人來清。"
+      },
+      {
+        "id": "b25-vq2",
+        "bookId": 25,
+        "skill": "grammar",
+        "stemEn": "Which sentence has the correct punctuation for formal writing?",
+        "options": [
+          "The printer broke, therefore, we wrote the list by hand.",
+          "The printer broke; therefore, we wrote the list by hand.",
+          "The printer broke therefore; we wrote the list by hand.",
+          "The printer, broke therefore we wrote the list by hand."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Therefore” is an adverb. Put a semicolon before it and a comma after it when it links two complete sentences.",
+        "explanationZh": "therefore 是副詞，連接兩個完整的句子時，前面用分號、後面加逗號。broke, therefore, 只靠逗號連接兩句，正式寫作不接受；broke therefore; 和 printer, broke 的標點位置不對。"
+      },
+      {
+        "id": "b25-vq3",
+        "bookId": 25,
+        "skill": "grammar",
+        "stemEn": "The ferry left an hour late _____ thick fog in the harbor.",
+        "options": [
+          "because",
+          "consequently",
+          "therefore",
+          "due to"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Thick fog in the harbor” is a noun phrase, so use “due to.”",
+        "explanationZh": "空格後面的 thick fog in the harbor 是名詞片語，用 due to。because 後面要接有主詞和動詞的子句；consequently、therefore 是副詞，不能直接帶出原因名詞。"
+      },
+      {
+        "id": "b25-vq4",
+        "bookId": 25,
+        "skill": "grammar",
+        "stemEn": "Choose the best ending: “Stored in a dry locker, _____.”",
+        "options": [
+          "the life jackets stayed in good condition",
+          "we kept the life jackets in good condition",
+          "the crew found the life jackets in good condition",
+          "it was easy to keep the life jackets in good condition"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "The life jackets were stored in the locker, so they must be the subject of the main clause.",
+        "explanationZh": "被收進置物櫃的是救生衣，所以主要子句的主詞要是 the life jackets。用 we 或 the crew 當主詞，會變成人被收進櫃子；用 it 也對不上。"
+      },
+      {
+        "id": "b25-vq5",
+        "bookId": 25,
+        "skill": "grammar",
+        "stemEn": "The new uniforms were due last Monday, but they _____ arrived.",
+        "options": [
+          "haven’t still",
+          "already haven’t",
+          "still haven’t",
+          "haven’t anymore"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Still” goes before the negative auxiliary and stresses that the uniforms are overdue.",
+        "explanationZh": "still 放在否定助動詞 haven’t 前面，強調早該到了卻還沒到。haven’t still 的順序不對；already 說的是已經完成；anymore 表示不再，而且放句尾。"
+      }
+    ]
+  },
+  "26": {
+    "id": "b26-video",
+    "bookId": 26,
+    "titleEn": "Defense Budget Audit, Public Release & Airspace Clearance",
+    "titleZh": "國防預算審計、新聞發布與空域許可：時態先後、被打斷的動作、讓步與媒體識讀",
+    "summaryZh": "先聽一次國防預算審計與媒體應對的全英文對話，再拆解三種時態的先後關係、被打斷的動作與「幾乎不」、讓步與對比的接法，以及怎麼分辨事實和立場，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b26-vq1",
+        "bookId": 26,
+        "skill": "context",
+        "stemEn": "In the dialogue, why was it hard for the safety legal officer to hear the reporter?",
+        "options": [
+          "The phone line was cut off.",
+          "There was loud test noise in the hangar.",
+          "The reporter spoke too quietly.",
+          "A test flight was passing overhead."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "He could scarcely hear her questions over the hangar test noise.",
+        "explanationZh": "飛安法規官說，棚廠測試噪音太大（over the hangar test noise），他幾乎聽不到提問。對話沒有提到電話斷線、記者聲音太小或飛機飛過。"
+      },
+      {
+        "id": "b26-vq2",
+        "bookId": 26,
+        "skill": "tense",
+        "stemEn": "By the time the inspectors arrived at noon, the clerk _____ every receipt.",
+        "options": [
+          "has sorted",
+          "sorts",
+          "is sorting",
+          "had sorted"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The sorting was finished before another past action (arrived), so use the past perfect.",
+        "explanationZh": "整理收據比「督察中午抵達」更早完成，更早的過去用過去完成式 had sorted。has sorted 是連到現在的現在完成式，和過去的 arrived at noon 不合。"
+      },
+      {
+        "id": "b26-vq3",
+        "bookId": 26,
+        "skill": "grammar",
+        "stemEn": "The engine was so loud that the crew _____ the radio.",
+        "options": [
+          "could barely hear",
+          "couldn’t barely hear",
+          "could not hardly hear",
+          "could barely heard"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "“Barely” is already negative in meaning, so standard English does not add “not.”",
+        "explanationZh": "barely、hardly、scarcely 本身就帶否定，標準英文不再加 not，所以 couldn’t barely 和 could not hardly 都是雙重否定。could 後面要用原形 hear，不用 heard。"
+      },
+      {
+        "id": "b26-vq4",
+        "bookId": 26,
+        "skill": "grammar",
+        "stemEn": "_____ the pump failed twice, the repair team met the deadline.",
+        "options": [
+          "Despite",
+          "In spite of",
+          "Even though",
+          "Because of"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "A full clause (the pump failed twice) follows, so use “Even though.”",
+        "explanationZh": "空格後面是完整句子 the pump failed twice，用 Even though。Despite 和 In spite of 後面接名詞；Because of 也接名詞，而且意思不對。"
+      },
+      {
+        "id": "b26-vq5",
+        "bookId": 26,
+        "skill": "context",
+        "stemEn": "Which sentence is an opinion, not a fact that can be checked?",
+        "options": [
+          "The base spent two million dollars on fuel last year.",
+          "The new hangar opened on March 3.",
+          "The new budget is a shameful waste of public money.",
+          "The committee met for three hours on Monday."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“Shameful” and “waste” are judgments. The other three can be checked against records.",
+        "explanationZh": "shameful、waste 是評價字眼，這是立場。其他三句有金額、日期或時間，都能拿紀錄查證。"
+      }
+    ]
+  },
+  "27": {
+    "id": "b27-video",
+    "bookId": 27,
+    "titleEn": "High-Voltage Switchboard Lockout & Readiness Directive",
+    "titleZh": "高壓配電盤上鎖斷電：正式命令、wouldn’t、just as 與 whoever",
+    "summaryZh": "先聽一次配電盤上鎖斷電的全英文對話，再拆解 be to 加原形動詞的正式命令、wouldn’t／won’t 說機器不肯動、just as 照手冊做，以及 whoever 與 one another，最後跟讀重點軍詞並重聽對話。只教英文用語，實際作業請依單位規定。",
+    "quizzes": [
+      {
+        "id": "b27-vq1",
+        "bookId": 27,
+        "skill": "context",
+        "stemEn": "In the dialogue, why wouldn’t the aft circuit breaker latch?",
+        "options": [
+          "The warning tag was still on it.",
+          "The technicians had no gloves.",
+          "The mechanical interlock did not engage properly.",
+          "The master log was not signed."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The chief electrician says the breaker wouldn’t latch “because the mechanical interlock refused to engage properly.”",
+        "explanationZh": "電工士官長說，斷路器扣不上，是因為機械安全連鎖裝置沒有正確接合。警示牌、手套和主日誌在對話裡都有提到，但不是扣不上的原因。"
+      },
+      {
+        "id": "b27-vq2",
+        "bookId": 27,
+        "skill": "grammar",
+        "stemEn": "The notice at the gate is a formal order: “Visitors _____ take photos on the pier.”",
+        "options": [
+          "are not to",
+          "are to not to",
+          "must not to",
+          "not are to"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "A formal order that forbids something uses be + not + to + base verb.",
+        "explanationZh": "正式禁止用 be not to 加原形動詞，主詞 Visitors 是複數，所以用 are not to。must not 後面不接 to。"
+      },
+      {
+        "id": "b27-vq3",
+        "bookId": 27,
+        "skill": "tense",
+        "stemEn": "We pushed the storeroom window for ten minutes last night, but it _____ move.",
+        "options": [
+          "won’t",
+          "doesn’t",
+          "mustn’t",
+          "wouldn’t"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The window failed to move at a time in the past, so use “wouldn’t.”",
+        "explanationZh": "昨晚怎麼推都推不動，是過去的事，用 wouldn’t。won’t 說的是現在或以後；mustn’t 是禁止。"
+      },
+      {
+        "id": "b27-vq4",
+        "bookId": 27,
+        "skill": "grammar",
+        "stemEn": "Please pack your seabag _____ the list shows.",
+        "options": [
+          "such as",
+          "just as",
+          "so that",
+          "even as"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Just as” means “in exactly the way that,” and a subject and a verb can follow it.",
+        "explanationZh": "just as 表示完全照著某個方式，後面可以接主詞加動詞 the list shows。such as 是舉例，so that 表示目的，even as 表示同一時間。"
+      },
+      {
+        "id": "b27-vq5",
+        "bookId": 27,
+        "skill": "grammar",
+        "stemEn": "_____ borrows the van must fill the tank before returning it.",
+        "options": [
+          "Whomever",
+          "No matter whoever",
+          "Whoever",
+          "Each other"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "The word is the subject of “borrows,” so use “Whoever.” Do not add “no matter” in front of it.",
+        "explanationZh": "空格是 borrows 的主詞，用 Whoever。Whomever 是受格；no matter 和 whoever 不能疊在一起；Each other 不能當主詞。"
+      }
+    ]
+  },
+  "28": {
+    "id": "b28-video",
+    "bookId": 28,
+    "titleEn": "Typhoon-Skirt Rendezvous & Coalition Weather Brief",
+    "titleZh": "颱風外圍會合與聯軍氣象簡報：未來完成進行式、介係詞關係子句、倒裝與正式假設法",
+    "summaryZh": "先聽一段戰情室氣象簡報的全英文對話，再拆解「到那時累積多久」的未來完成進行式、介係詞放在 which／whom 前面的關係子句、否定副詞移到句首的倒裝，以及正式建議用的原形動詞，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b28-vq1",
+        "bookId": 28,
+        "skill": "tense",
+        "stemEn": "A dispatcher says, “By 0900 tomorrow, the pilot will have been flying for five straight hours.” What does this sentence tell us?",
+        "options": [
+          "The pilot takes off at 0900 tomorrow.",
+          "The pilot will fly for five more hours after 0900.",
+          "The pilot starts flying at about 0400 tomorrow.",
+          "The pilot starts flying at about 0500 tomorrow."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "“By 0900” is the cutoff and “for five straight hours” is the total up to that point, so the flight starts at about 0400.",
+        "explanationZh": "by 0900 是截止點，for five straight hours 是到那一刻累積的時間，往回推五個小時，大約 0400 開始飛。句子沒有說 0900 起飛，也沒有說 0900 之後還要再飛多久；0500 是把「五小時」誤當成時刻。"
+      },
+      {
+        "id": "b28-vq2",
+        "bookId": 28,
+        "skill": "grammar",
+        "stemEn": "The technician ______ we spoke this morning has already fixed the radio.",
+        "options": [
+          "to whom",
+          "to who",
+          "to which",
+          "to that"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "We spoke to the technician. The antecedent is a person, and the preposition comes first, so use “to whom.”",
+        "explanationZh": "還原成 We spoke to the technician.，介係詞是 to，先行詞是人，移到前面要用 to whom。介係詞後面不用 who 或 that；which 指物。"
+      },
+      {
+        "id": "b28-vq3",
+        "bookId": 28,
+        "skill": "grammar",
+        "stemEn": "Choose the correct sentence.",
+        "options": [
+          "Not only the team found the leak, but it also repaired the pump.",
+          "Not only did the team find the leak, but it also repaired the pump.",
+          "Not only did the team found the leak, but it also repaired the pump.",
+          "Not only did the team find the leak, but did it also repair the pump."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "With “Not only” at the front, add “did” before the subject and use the base verb “find.” The second half keeps its normal order.",
+        "explanationZh": "Not only 移到句首修飾整句時，前半句要倒裝：補 did，動詞還原成 find；but 後面的語序不變。Not only the team found 沒有倒裝，did the team found 動詞沒有還原，but did it also repair 把後半句也倒裝了。"
+      },
+      {
+        "id": "b28-vq4",
+        "bookId": 28,
+        "skill": "grammar",
+        "stemEn": "Complete this sentence for a formal written report: “The safety officer recommended that the flight deck ______ cleared before the landing.”",
+        "options": [
+          "was",
+          "is",
+          "being",
+          "be"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "In formal writing, a that-clause after “recommend” takes the base form, even when the main verb is past.",
+        "explanationZh": "正式文書中，recommend 表示建議，後面的 that 子句用原形動詞；主句是過去式 recommended，子句仍然用 be，不用 is 或 was。being 不能當這個子句的主要動詞。"
+      },
+      {
+        "id": "b28-vq5",
+        "bookId": 28,
+        "skill": "context",
+        "stemEn": "In the weather brief, why does the meteorologist recommend shifting Waypoint Delta?",
+        "options": [
+          "The partner frigates have cancelled their drills.",
+          "The high-pressure ridge guiding the storm is losing strength.",
+          "The gyrocompass on one ship has failed.",
+          "The satellite feeds have already stopped working."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "She says the barometric ridge along which the storm tracks is weakening, so she recommends moving the waypoint east.",
+        "explanationZh": "氣象官說，風暴沿著移動的那道氣壓脊正在減弱（is weakening），所以建議把航路點往東移。對話沒有說演練取消或電羅經故障；衛星訊號只是提到「萬一」會衰減。"
+      }
+    ]
+  },
+  "29": {
+    "id": "b29-video",
+    "bookId": 29,
+    "titleEn": "Underway Replenishment & Deck Trauma Stabilization Drill",
+    "titleZh": "海上整補與救護演練：使役動詞、to＋V-ing、間接引述與比較級加強",
+    "summaryZh": "先聽一次海上整補協調會的全英文對話，再拆解 have／make／get 使役動詞、介系詞後面接 V-ing、把話、問題與命令轉述出來的方法，以及用 much、far 加強比較級，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b29-vq1",
+        "bookId": 29,
+        "skill": "context",
+        "stemEn": "In the meeting, what does the medical officer say the corpsmen practiced yesterday?",
+        "options": [
+          "Checking supply pallets on the pier",
+          "Running through a narrow passageway with medical kits",
+          "Swimming from one ship to the other",
+          "Repairing pumps below the main deck"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "The medical officer says they practiced running down the narrow passageway with tourniquet kits and hemostatic dressings.",
+        "explanationZh": "醫療官說，醫護兵昨天練習帶著止血帶包與止血敷料快速跑過狹窄通道。檢查棧板是甲板組員的工作；對話沒有說醫護兵游泳或修理幫浦。"
+      },
+      {
+        "id": "b29-vq2",
+        "bookId": 29,
+        "skill": "grammar",
+        "stemEn": "The mess hall needed help last night. Which sentence is correct?",
+        "options": [
+          "We got the new cook wash the dishes.",
+          "We made the new cook to wash the dishes.",
+          "We had the dishes wash by the new cook.",
+          "We had the new cook wash the dishes."
+        ],
+        "correctIndex": 3,
+        "explanationEn": "“Have” + the person doing the work + base verb. “Get” + a person needs “to,” “make” + a person does not, and dishes are “washed.”",
+        "explanationZh": "廚師是做事的人，have＋人＋原形動詞。get＋人要加 to；make＋人不加 to；盤子是被洗的物品，要用過去分詞 washed。"
+      },
+      {
+        "id": "b29-vq3",
+        "bookId": 29,
+        "skill": "grammar",
+        "stemEn": "After six months aboard, the new ensign is accustomed to _____ before dawn.",
+        "options": [
+          "waking up",
+          "wake up",
+          "woke up",
+          "be waking up"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "In “be accustomed to,” “to” is a preposition, so the verb takes the -ing form.",
+        "explanationZh": "be accustomed to 的 to 是介系詞，後面放得進名詞（accustomed to the noise），所以動詞用 waking up。"
+      },
+      {
+        "id": "b29-vq4",
+        "bookId": 29,
+        "skill": "grammar",
+        "stemEn": "Yesterday the guard asked me, “Have you locked the gate?” Which sentence reports this question correctly?",
+        "options": [
+          "The guard asked me whether had I locked the gate.",
+          "The guard asked me did I have locked the gate.",
+          "The guard asked me whether I had locked the gate.",
+          "The guard asked me that I had locked the gate."
+        ],
+        "correctIndex": 2,
+        "explanationEn": "Use “whether,” put the subject before the verb, and move “have locked” back to “had locked.”",
+        "explanationZh": "轉述是非問句用 whether，後面用直述語序 I had locked；昨天問的，have locked 退成 had locked。that 用來轉述陳述句，不用來轉述問題。"
+      },
+      {
+        "id": "b29-vq5",
+        "bookId": 29,
+        "skill": "grammar",
+        "stemEn": "The bus costs two dollars, but the train costs ten. Which sentence is correct?",
+        "options": [
+          "The train is very more expensive than the bus.",
+          "The train is far more expensive than the bus.",
+          "The train is far expensive than the bus.",
+          "The train is more far expensive than the bus."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Far” can make a comparative stronger: far more expensive. “Very” cannot go directly before a comparative.",
+        "explanationZh": "加強比較級用 far more expensive。very 不能直接放在比較級前面；far expensive 少了 more；more far expensive 的字序不對。"
+      }
+    ]
+  },
+  "30": {
+    "id": "b30-video",
+    "bookId": 30,
+    "titleEn": "Hydrofoil Sea-Trial, Strategic Option & Civic Accountability",
+    "titleZh": "水翼艇試航與憲政問責：先說評語、whether to、主詞動詞一致與完成式",
+    "summaryZh": "先聽一次輪機教授、戰略教官與憲政課講師的全英文討論，再拆解 It is … to …、whether to …、長句的主詞與動詞一致，以及表示先發生的 having 與 to have，最後跟讀重點軍詞並重聽對話。",
+    "quizzes": [
+      {
+        "id": "b30-vq1",
+        "bookId": 30,
+        "skill": "context",
+        "stemEn": "In the talk, what does the engineering professor tell the team to pay attention to while the crew is praising the new test team?",
+        "options": [
+          "The weight of the hull",
+          "The radio on the bridge",
+          "The sound coming from the right side of the craft",
+          "The names of the new team members"
+        ],
+        "correctIndex": 2,
+        "explanationEn": "He says, “Keep an eye on the starboard microphone feed.” Starboard is the right side of a ship when you face the front.",
+        "explanationZh": "教授說要留意 starboard microphone feed，starboard 是面向船頭時的右舷，所以是右側麥克風傳回的聲音。艦體重量在另一句談優勢時才出現。"
+      },
+      {
+        "id": "b30-vq2",
+        "bookId": 30,
+        "skill": "grammar",
+        "stemEn": "The cooks could not agree on _____ the old oven or buy a new one.",
+        "options": [
+          "if to repair",
+          "whether repair",
+          "that to repair",
+          "whether to repair"
+        ],
+        "correctIndex": 3,
+        "explanationEn": "The choice is still open, so use whether + to + verb. “If” cannot go directly before “to.”",
+        "explanationZh": "還沒決定要做哪一個，用 whether＋to＋動詞。if 雖然也能表示「是否」，但不能直接接 to。"
+      },
+      {
+        "id": "b30-vq3",
+        "bookId": 30,
+        "skill": "grammar",
+        "stemEn": "Choose the best word for formal English: Neither the ropes nor the anchor _____ on the list.",
+        "options": [
+          "is",
+          "are",
+          "were",
+          "have been"
+        ],
+        "correctIndex": 0,
+        "explanationEn": "With neither … nor …, the verb agrees with the closest subject, “the anchor,” which is singular.",
+        "explanationZh": "neither … nor … 在正式英文裡看離動詞最近的主詞；最近的是單數的 the anchor，所以用 is。"
+      },
+      {
+        "id": "b30-vq4",
+        "bookId": 30,
+        "skill": "grammar",
+        "stemEn": "Which sentence gives the comment first in correct English?",
+        "options": [
+          "Is dangerous to swim near the propeller.",
+          "It is dangerous to swim near the propeller.",
+          "It is dangerous swim near the propeller.",
+          "It dangerous is to swim near the propeller."
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“It” holds the subject place, the comment “dangerous” comes next, and “to swim” is the real subject.",
+        "explanationZh": "It 先占主詞的位置，接著說評語 dangerous，真正的主詞 to swim … 放後面。Is dangerous 開頭少了 It；dangerous swim 少了 to；It dangerous is 的順序錯了。"
+      },
+      {
+        "id": "b30-vq5",
+        "bookId": 30,
+        "skill": "tense",
+        "stemEn": "The galley is dark and the chairs are up on the tables. The cooks seem _____ an hour ago.",
+        "options": [
+          "to leave",
+          "to have left",
+          "leaving",
+          "having left"
+        ],
+        "correctIndex": 1,
+        "explanationEn": "“Seem” is about now, but the leaving happened earlier (an hour ago), so use to have + past participle.",
+        "explanationZh": "seem 是現在的判斷，離開發生在一小時前，比較早，所以用 to have left。to leave 只說現在或以後的事，和 an hour ago 不合。"
       }
     ]
   }

@@ -4,6 +4,7 @@
 用法：
   build-video-unit.py --book 1 --unit <影片單元資料夾>                    只更新小節與逐字稿
   build-video-unit.py --book 1 --unit <影片單元資料夾> --youtube <影片ID>  同時上線（影片須為不公開或公開）
+  build-video-unit.py --book 22 --youtube <影片ID> --duration <秒>       網頁資料已備好時只上線，不重建逐字稿與小測驗
   build-video-unit.py --book 1 --unpublish                              下架，隱藏全站入口
 
 讀取 *_chapters.json（小節）與 *_bilingual.srt（中英字幕，每段第一行中文、第二行英文；
@@ -85,22 +86,27 @@ def main() -> None:
     if a.unpublish:
         published.pop(str(a.book), None)
     else:
-        if not a.unit:
-            sys.exit("✗ 請用 --unit 指定影片單元資料夾")
+        if not a.unit and not a.youtube:
+            sys.exit("✗ 請用 --unit 指定影片單元資料夾，或用 --youtube 直接上線已備好的冊別")
         if a.youtube and not re.fullmatch(r"[\w-]{11}", a.youtube):
             sys.exit(f"✗ YouTube 編號應為 11 碼：{a.youtube}")
-        lesson = a.unit / "web/lesson.json"
-        if lesson.exists():
-            write_lesson(a.book, lesson)
-        elif a.book != 1:
-            sys.exit(f"✗ 找不到 {lesson}")
-        chapters = json.loads(one(a.unit, "*_chapters.json").read_text())
-        segments = [{"t": round(c["t"], 2), "title": c["title"]} for c in chapters]
-        lines = parse_srt(one(a.unit, "*_bilingual.srt"))
         out = ROOT / f"public/video/b{a.book:02d}.json"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps({"segments": segments, "lines": lines}, ensure_ascii=False, separators=(",", ":")) + "\n")
-        print(f"✓ {out.relative_to(ROOT)}：{len(segments)} 個小節、{len(lines)} 句")
+        if a.unit:
+            lesson = a.unit / "web/lesson.json"
+            if lesson.exists():
+                write_lesson(a.book, lesson)
+            elif a.book != 1:
+                sys.exit(f"✗ 找不到 {lesson}")
+            chapters = json.loads(one(a.unit, "*_chapters.json").read_text())
+            segments = [{"t": round(c["t"], 2), "title": c["title"]} for c in chapters]
+            lines = parse_srt(one(a.unit, "*_bilingual.srt"))
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps({"segments": segments, "lines": lines}, ensure_ascii=False, separators=(",", ":")) + "\n")
+            print(f"✓ {out.relative_to(ROOT)}：{len(segments)} 個小節、{len(lines)} 句")
+        elif not out.exists():
+            sys.exit(f"✗ 還沒有 {out.relative_to(ROOT)}，請加上 --unit 先產生")
+        else:
+            lines = json.loads(out.read_text())["lines"]
         if a.youtube:
             duration = round(a.duration or lines[-1]["end"])
             published[str(a.book)] = {"youtubeId": a.youtube, "durationSec": duration}

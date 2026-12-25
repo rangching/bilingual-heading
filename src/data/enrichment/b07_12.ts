@@ -1640,7 +1640,7 @@ export const ENRICHMENT_B07_12: BookEnrichment[] = [
         id: 'b11-dr1',
         bookId: 11,
         drillType: 'fill-blank',
-        promptZh: '填入現在完成進行式：醫務士從早上六點就一直在整理體檢病歷。',
+        promptZh: '填入現在完成進行式：醫護兵從早上六點就一直在整理體檢病歷。',
         sentenceEn: 'The corpsman _____ medical charts since 0600 hours.',
         acceptedAnswers: ['has been organizing'],
         hintEn: 'Use "has been + V-ing" for an action continuing from 0600.',

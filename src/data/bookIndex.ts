@@ -24,5 +24,7 @@ export interface BookSummary {
 
 export const BOOK_SUMMARIES = raw.books as BookSummary[];
 export const CURRICULUM_STATS: typeof FullStats = raw.stats;
+/** 全站課數（30 冊各 4 課）。 */
+export const TOTAL_LESSONS = raw.stats.totalLessons;
 /** 有影片可看的冊別；導覽、首頁與網址都以此判斷要不要顯示影片入口。 */
 export const VIDEO_BOOKS = BOOK_SUMMARIES.filter((b) => b.videoId);

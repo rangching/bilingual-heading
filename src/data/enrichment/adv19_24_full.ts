@@ -1260,14 +1260,14 @@ export const UPGRADE_B19_24: AdvancedBookUpgrade[] = [
         roleZh: '副艦長',
         lineEn:
           'Well executed. Should the squall worsen before 0400, shift non-essential lighting off immediately so steering retains full priority.',
-        lineZh: '幹得好。若 0400 時前暴風颮進一步惡化，立即切斷非必要照明，確保舵機保有最高供電優先權。',
+        lineZh: '幹得好。若 0400 前暴風颮進一步惡化，立即切斷非必要照明，確保舵機保有最高供電優先權。',
       },
       {
         speaker: 'Medical Officer',
         roleZh: '醫官',
         lineEn:
           'One sailor pulled from the wet passageway is showing mild hypothermia, whereas the other two crew members have only minor bruises.',
-        lineZh: '一名從積水走道救出的水兵出現輕微失溫症狀，而另外兩名官兵則僅有輕微擦傷。',
+        lineZh: '一名從積水走道救出的水兵出現輕微失溫症狀，而另外兩名官兵則僅有輕微瘀傷。',
       },
       {
         speaker: 'DCA',

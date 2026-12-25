@@ -162,6 +162,16 @@ assert(TENSE_MATRIX.length >= 12 && TENSE_CONTRASTS.length >= 6 && NAVY_RANKS.le
 assert(MILITARY_ACRONYMS.length >= 24 && NAVAL_COMMAND_PHRASES.length >= 12, '縮寫與口令數量異常');
 
 const quizIds = new Set(ALL_QUIZZES.map((q) => q.id));
+
+// 測驗會打亂選項順序，解說不能用位置或字母指稱選項
+const OPTION_POSITION = /選項 ?[A-D]|第[一二三四]個選項|[前後]兩個選項|最後一個選項|第[一二三四][個句](?:沒有|少了|多了|的|動詞|用錯)|\bOption [A-D]\b/;
+for (const q of [...ALL_QUIZZES, ...VIDEO_UNITS.flatMap((v) => v.quizzes)]) {
+  assert(
+    !OPTION_POSITION.test(`${q.explanationEn} ${q.explanationZh}`),
+    `${q.id} 解說用位置或字母指稱選項，請改成引用選項原文`
+  );
+}
+
 const videoBookIds = new Set<number>();
 for (const v of VIDEO_UNITS) {
   assert(v.bookId >= 1 && v.bookId <= 30 && !videoBookIds.has(v.bookId), `${v.id} 冊別無效或重複`);

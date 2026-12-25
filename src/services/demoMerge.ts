@@ -19,7 +19,10 @@ export function getDemoMergedAnalytics(
 } {
   const config = loadLocalSchoolConfig();
   const profiles: StudentProfileRecord[] = [...DEMO_PROFILES];
-  const submissions: ExamSubmissionRecord[] = [...loadLocalSubmissions(), ...DEMO_SUBMISSIONS];
+  const submissions: ExamSubmissionRecord[] = [
+    ...loadLocalSubmissions().map((s) => ({ ...s, source: 'local' as const })),
+    ...DEMO_SUBMISSIONS,
+  ];
 
   if (localIdentity) {
     const built = buildProfilePayload(localIdentity, localProgress);

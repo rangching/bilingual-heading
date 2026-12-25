@@ -121,7 +121,7 @@ export function TenseMatrixView({
                   </div>
                 </th>
                 <td data-label="時態 / 核心結構">
-                  <p className="font-bold text-[var(--text-primary)]">{entry.tenseNameEn}</p>
+                  <p lang="en" className="font-bold text-[var(--text-primary)]">{entry.tenseNameEn}</p>
                   {!immersionMode && (
                     <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                       {entry.tenseNameZh}
@@ -129,12 +129,12 @@ export function TenseMatrixView({
                   )}
                 </td>
                 <td data-label="公式">
-                  <code className="block rounded bg-[var(--bg-elevated)] px-2 py-1 font-mono text-[11px] text-[var(--accent-navy)]">
+                  <code lang="en" className="block rounded bg-[var(--bg-elevated)] px-2 py-1 font-mono text-[11px] text-[var(--accent-navy)]">
                     {entry.formula}
                   </code>
                 </td>
                 <td data-label="訊號詞">
-                  <div className="flex flex-wrap gap-1">
+                  <div lang="en" className="flex flex-wrap gap-1">
                     {entry.signalWords.map((sw) => (
                       <span
                         key={sw}
@@ -148,7 +148,7 @@ export function TenseMatrixView({
                 <td data-label="軍事／海軍例句">
                   <div className="flex items-start gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[var(--text-primary)]">
+                      <p lang="en" className="text-xs font-semibold text-[var(--text-primary)]">
                         {entry.militaryExampleEn}
                       </p>
                       {!immersionMode && (
@@ -202,7 +202,7 @@ export function TenseMatrixView({
             <article key={pair.id} className="surface-card rounded-2xl p-5 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-base font-extrabold text-[var(--text-primary)]">
+                  <h3 lang="en" className="text-base font-extrabold text-[var(--text-primary)]">
                     {pair.titleEn}
                   </h3>
                   {!immersionMode && (
@@ -246,7 +246,7 @@ export function TenseMatrixView({
                       </p>
                     )}
                     <div className="flex items-start justify-between gap-1.5 pt-1">
-                      <p className="text-xs font-semibold text-[var(--text-primary)]">{side.ex}</p>
+                      <p lang="en" className="text-xs font-semibold text-[var(--text-primary)]">{side.ex}</p>
                       <button
                         type="button"
                         onClick={() => speakText(side.ex, speechRate)}
@@ -257,7 +257,7 @@ export function TenseMatrixView({
                       </button>
                     </div>
                     <p className="font-mono text-[11px] text-[var(--text-muted)]">
-                      訊號：{side.sig}
+                      訊號：<span lang="en">{side.sig}</span>
                     </p>
                   </div>
                 ))}

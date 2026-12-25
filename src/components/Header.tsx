@@ -79,12 +79,19 @@ export function Header({
   useEffect(() => {
     const header = headerRef.current;
     if (!header) return;
-    const update = () =>
-      document.documentElement.style.setProperty('--app-header-h', `${header.offsetHeight}px`);
+    // 小螢幕的 top 是負值：第一列會捲走，只算固定住的部分
+    const update = () => {
+      const top = Math.min(0, parseFloat(getComputedStyle(header).top) || 0);
+      document.documentElement.style.setProperty('--app-header-h', `${header.offsetHeight + top}px`);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(header);
-    return () => observer.disconnect();
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   // 小螢幕導覽列可左右捲動，換頁後把目前頁面的標籤捲進畫面
@@ -96,7 +103,7 @@ export function Header({
   }, [activeView]);
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-40 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
+    <header ref={headerRef} className="sticky top-0 z-40 max-sm:-top-16 [@media(max-height:500px)]:-top-16 border-b border-gold-500/40 bg-[#0a1e3d] text-slate-100 shadow-lg">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6">
         {/* Top Row: Brand Mark + Action Utilities */}
         <div className="flex h-16 items-center justify-between gap-3">

@@ -1943,9 +1943,9 @@ export const LEVEL_V_BOOKS: AdvancedBook[] = [
         ],
         correctIndex: 0,
         explanationEn:
-          'Only Option A directly reflects a formal subjunctive requirement anchored prior to sailing.',
+          'Only “It was essential that the liaison officer approve…” directly reflects a formal subjunctive requirement anchored prior to sailing.',
         explanationZh:
-          '選項 A 使用正式假設法（It was essential that S + approve）清楚表達啟航前必須核准附件的規範。',
+          '正解使用正式假設法（It was essential that S + approve）清楚表達啟航前必須核准附件的規範。',
       },
     ],
   },

@@ -472,7 +472,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         roleZh: '新聞聯絡官',
         lineEn:
           'I will finalize the Q&A sheet before 1600 so leadership can brief the press accurately.',
-        lineZh: '我會在 1600 時前定稿問答資料，好讓長官們能精準向媒體說明。',
+        lineZh: '我會在 1600 前定稿問答資料，好讓長官們能精準向媒體說明。',
       },
     ],
     lessons: [
@@ -831,7 +831,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         roleZh: '戰備督導官',
         lineEn:
           'Attention on deck. Per fleet headquarters, all electrical divisions are to complete high-voltage grounding tests before 1500 tomorrow.',
-        lineZh: '甲板注意。依據艦隊司令部指示，所有電機部門須於明日 1500 時前完成高壓接地測試。',
+        lineZh: '全體注意。依據艦隊司令部指示，所有電機部門須於明日 1500 前完成高壓接地測試。',
       },
       {
         speaker: 'Chief Elec',
@@ -2069,7 +2069,7 @@ export const UPGRADE_B25_30: AdvancedBookUpgrade[] = [
         roleZh: '輪機教授',
         lineEn:
           'High-speed mobility, rather than sheer hull weight, gives the hydrofoil a decisive edge over conventional patrol craft—but not without strict intake pressure limits.',
-        lineZh: '高速機動力而非單純的艦體重量，賦予水翼艇勝過傳統巡邏艦的決定性優勢——但前提是不能超出嚴格的進水口壓力限制。',
+        lineZh: '高速機動力而非單純的艦體重量，賦予水翼艇勝過傳統巡邏艇的決定性優勢——但前提是不能超出嚴格的進水口壓力限制。',
       },
       {
         speaker: 'Civic Lecturer',

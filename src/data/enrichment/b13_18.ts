@@ -180,7 +180,7 @@ export const ENRICHMENT_B13_18: BookEnrichment[] = [
           {
             speaker: 'Quarterdeck',
             textEn: 'Attention on deck. All personnel who checked out wet-weather gear for the replenishment drill must turn it in to Supply Locker B no later than 1700 today.',
-            textZh: '甲板注意。所有在海上整補演練中借出防雨裝備的人員，必須於今日 1700 前將裝備繳回 B 號補給櫃。',
+            textZh: '全體注意。所有在海上整補演練中借出防雨裝備的人員，必須於今日 1700 前將裝備繳回 B 號補給櫃。',
           },
         ],
         questionEn: 'What must personnel do before 1700?',

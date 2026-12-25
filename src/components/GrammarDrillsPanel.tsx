@@ -87,19 +87,25 @@ export function GrammarDrillsPanel({
               </p>
             )}
 
-            <p className="rounded-lg bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
+            <p lang="en" className="rounded-lg bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-sm font-semibold text-[var(--text-primary)]">
               {item.sentenceEn}
             </p>
 
             {showHints[item.id] && (
               <p className="badge-gold rounded-lg px-3 py-1.5 text-xs">
-                提示：{item.hintEn}
+                提示：<span lang="en">{item.hintEn}</span>
               </p>
             )}
 
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
+                autoCapitalize="none"
+                autoCorrect="off"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="done"
+                lang="en"
                 value={inputs[item.id] ?? ''}
                 onChange={(e) => setInputs((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 onKeyDown={(e) => {
@@ -133,7 +139,7 @@ export function GrammarDrillsPanel({
                   ) : (
                     <>
                       <XCircle className="h-4 w-4" />
-                      <span>再試試看！參考答案：{item.acceptedAnswers[0]}</span>
+                      <span>再試試看！參考答案：<span lang="en">{item.acceptedAnswers[0]}</span></span>
                     </>
                   )}
                 </div>

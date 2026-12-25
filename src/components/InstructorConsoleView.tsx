@@ -19,7 +19,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
-import { VIDEO_BOOKS } from '../data/bookIndex';
+import { TOTAL_LESSONS, VIDEO_BOOKS } from '../data/bookIndex';
 import { ALL_QUIZZES } from '../data/books';
 import { VIDEO_QUIZZES } from '../data/videos';
 import { DEFAULT_SCHOOL_CONFIG } from '../data/schoolConfig';
@@ -253,7 +253,7 @@ export function InstructorConsoleView({
   const isAtRisk = (p: StudentProfileRecord) => {
     const lowEcl = p.latestEclEstimate !== null && p.latestEclEstimate < schoolConfig.eclPassThreshold;
     const inactive = daysSince(p.lastActiveAt) >= 7;
-    const lowProgress = p.completedLessonsCount < 12; // < 25% of 48 lessons
+    const lowProgress = p.completedLessonsCount < TOTAL_LESSONS * 0.25;
     return lowEcl || inactive || lowProgress;
   };
 
@@ -264,7 +264,7 @@ export function InstructorConsoleView({
     }
     const d = daysSince(p.lastActiveAt);
     if (d >= 7) reasons.push(`${d} 天未活躍`);
-    if (p.completedLessonsCount < 12) reasons.push('進度 < 25%');
+    if (p.completedLessonsCount < TOTAL_LESSONS * 0.25) reasons.push('進度 < 25%');
     return reasons;
   };
 
@@ -280,7 +280,7 @@ export function InstructorConsoleView({
     const active7d = profiles.filter((p) => daysSince(p.lastActiveAt) < 7).length;
     const avgLessonPct = totalStudents
       ? Math.round(
-          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * 120)) * 100
+          (profiles.reduce((s, p) => s + p.completedLessonsCount, 0) / (totalStudents * TOTAL_LESSONS)) * 100
         )
       : 0;
     const tested = profiles.filter((p) => p.latestEclEstimate !== null);
@@ -324,7 +324,7 @@ export function InstructorConsoleView({
           (p) => (p.latestEclEstimate ?? 0) >= schoolConfig.eclPassThreshold
         ).length;
         const avgProg = Math.round(
-          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * 120)) * 100
+          (list.reduce((s, p) => s + p.completedLessonsCount, 0) / (list.length * TOTAL_LESSONS)) * 100
         );
         const avgVocab = Math.round(
           list.reduce((s, p) => s + p.masteredVocabCount, 0) / list.length
@@ -584,6 +584,11 @@ export function InstructorConsoleView({
 
   return (
     <div className="space-y-6">
+      {!isFirebaseConfigured && (
+        <p role="note" className="badge-danger rounded-xl px-4 py-3 text-sm font-bold">
+          示範資料，非真實學員：以下姓名、學號與成績都是虛構，只有標「本機實測」的是這台裝置的登記資料。匯出的 CSV 也會標明資料來源。
+        </p>
+      )}
       {/* Header Banner */}
       <section className="rounded-2xl border border-gold-500/45 bg-gradient-to-br from-[#061327] via-[#0a1e3d] to-[#163a6e] p-6 text-white shadow-lg">
         <div className="flex flex-wrap items-start justify-between gap-4">
@@ -591,7 +596,7 @@ export function InstructorConsoleView({
             <div className="inline-flex items-center gap-1.5 rounded-full border border-gold-400/40 bg-gold-500/15 px-3 py-0.5 text-xs font-semibold text-gold-300">
               <ShieldCheck className="h-3.5 w-3.5" />
               <span>
-                {isFirebaseConfigured ? 'Firebase Cloud Live Analytics' : 'Interactive Demo Mode · 含 18 名示範學員'}
+                {isFirebaseConfigured ? 'Firebase Cloud Live Analytics' : '本機示範模式'}
               </span>
             </div>
             <h1 className="text-2xl font-extrabold sm:text-3xl">
@@ -928,7 +933,7 @@ export function InstructorConsoleView({
                   <th scope="col">姓名 / 學號</th>
                   <th scope="col">班隊</th>
                   <th scope="col">分級班別</th>
-                  <th scope="col">修課 (120)</th>
+                  <th scope="col">修課 ({TOTAL_LESSONS})</th>
                   <th scope="col">實作操練</th>
                   {VIDEO_BOOKS.length > 0 && <th scope="col">影片</th>}
                   <th scope="col">精通單字</th>
@@ -959,6 +964,11 @@ export function InstructorConsoleView({
                             <div>
                               <div className="flex items-center gap-1.5">
                                 <span className="font-bold">{p.displayName}</span>
+                                {p.source === 'demo' && (
+                                  <span className="rounded bg-[var(--bg-elevated)] px-1.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+                                    示範
+                                  </span>
+                                )}
                                 {p.source === 'local' && (
                                   <span className="badge-gold rounded px-1.5 py-0.5 text-[11px] font-bold">
                                     本機實測
@@ -986,7 +996,8 @@ export function InstructorConsoleView({
                           )}
                         </td>
                         <td data-label="修課進度" className="font-mono text-xs">
-                          {p.completedLessonsCount}/120 ({Math.round((p.completedLessonsCount / 120) * 100)}%)
+                          {p.completedLessonsCount}/{TOTAL_LESSONS} (
+                          {Math.round((p.completedLessonsCount / TOTAL_LESSONS) * 100)}%)
                         </td>
                         <td data-label="實作操練" className="font-mono text-xs font-semibold text-[var(--teal-accent)]">
                           {p.practiceCompletedCount} 項
@@ -1177,7 +1188,7 @@ export function InstructorConsoleView({
               </h2>
               <button
                 type="button"
-                onClick={() => exportWeakQuestionsCsv(weaknessData.topWeak)}
+                onClick={() => exportWeakQuestionsCsv(weaknessData.topWeak, !isFirebaseConfigured)}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/50 px-3 min-h-9 py-1.5 text-xs font-bold text-[var(--accent-gold)] hover:bg-[var(--gold-badge-bg)] cursor-pointer"
               >
                 <Download className="h-3.5 w-3.5" />
@@ -1204,7 +1215,7 @@ export function InstructorConsoleView({
                       錯 {w.wrongCount} 次 · {w.affectedStudents} 人
                     </span>
                   </div>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{w.stemEn}</p>
+                  <p lang="en" className="text-sm font-bold text-[var(--text-primary)]">{w.stemEn}</p>
                   <p className="text-xs text-[var(--success-text)] font-semibold">
                     正解：{w.correctOptionText}
                   </p>
@@ -1262,7 +1273,7 @@ export function InstructorConsoleView({
 
               <button
                 type="button"
-                onClick={() => exportWeakQuestionsCsv(weaknessData.topWeak)}
+                onClick={() => exportWeakQuestionsCsv(weaknessData.topWeak, !isFirebaseConfigured)}
                 className="surface-elevated flex w-full items-center justify-between rounded-xl p-4 text-left transition hover:border-gold-500 cursor-pointer"
               >
                 <div className="flex items-center gap-3">

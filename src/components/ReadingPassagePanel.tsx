@@ -124,7 +124,7 @@ export function ReadingPassagePanel({
                 </span>
               )}
             </div>
-            <h2 className="text-xl font-extrabold text-[var(--text-primary)]">
+            <h2 lang="en" className="text-xl font-extrabold text-[var(--text-primary)]">
               {reading.titleEn}
             </h2>
             {!immersionMode && (
@@ -175,7 +175,7 @@ export function ReadingPassagePanel({
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-lg font-extrabold text-gold-300">
+                  <span lang="en" className="text-lg font-extrabold text-gold-300">
                     {selectedTerm.term}
                   </span>
                   <span className="font-mono text-xs text-slate-300">{selectedTerm.ipa}</span>
@@ -212,7 +212,7 @@ export function ReadingPassagePanel({
         <div className="space-y-4">
           {reading.paragraphs.map((p, idx) => (
             <div key={idx} className="space-y-1.5">
-              <p className="text-sm leading-8 text-[var(--text-primary)] sm:text-base">
+              <p lang="en" className="text-sm leading-8 text-[var(--text-primary)] sm:text-base">
                 {renderHighlightedText(p.en)}
               </p>
               {!immersionMode && showParagraphZh && (
@@ -234,6 +234,7 @@ export function ReadingPassagePanel({
               <button
                 key={g.term}
                 type="button"
+                lang="en"
                 onClick={() => setSelectedTerm(g)}
                 className="badge-gold rounded-full px-2.5 min-h-9 py-1 text-xs font-semibold hover:opacity-90 cursor-pointer"
               >
@@ -265,7 +266,7 @@ export function ReadingPassagePanel({
                 <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold">
                   Q{idx + 1} · {QUESTION_TYPE_LABELS[q.type] ?? q.type}
                 </span>
-                <p className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>
+                <p lang="en" className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {q.options.map((opt, optIdx) => {
@@ -284,7 +285,7 @@ export function ReadingPassagePanel({
                       <span className="mr-2 font-mono font-bold">
                         {String.fromCharCode(65 + optIdx)}.
                       </span>
-                      {opt}
+                      <span lang="en">{opt}</span>
                     </button>
                   );
                 })}

@@ -713,7 +713,7 @@ export const BOOK_09: Book = {
       ],
       correctIndex: 3,
       explanationEn: '"Ought to + base verb" is the only grammatically correct option giving safe advice.',
-      explanationZh: '唯有選項 D（ought to + 原形動詞）文法正確且符合濕滑甲板的安全建議語境。',
+      explanationZh: '唯有 You ought to walk slowly…（ought to + 原形動詞）文法正確且符合濕滑甲板的安全建議語境。',
     },
     {
       id: 'b09-q07',

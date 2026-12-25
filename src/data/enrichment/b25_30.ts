@@ -210,7 +210,7 @@ export const ENRICHMENT_B25_30: BookEnrichment[] = [
           {
             speaker: 'Port Control',
             textEn: 'Attention all pierside maintenance teams at Berth Four: due to an upcoming radiological monitoring drill, all unauthorized personnel are to be evacuated from the staging zone by 0930. Exhausted sensors are currently being swapped out.',
-            textZh: '四號碼頭所有靠岸維修小組請注意：由於即將舉行輻射監測演練，所有未獲授權人員須於 0930 時前撤離整備區。耗損的感測器目前正在更換中。',
+            textZh: '四號碼頭所有靠岸維修小組請注意：由於即將舉行輻射監測演練，所有未獲授權人員須於 0930 前撤離整備區。耗損的感測器目前正在更換中。',
           },
         ],
         questionEn: 'What must unauthorized personnel do by 0930?',
@@ -222,7 +222,7 @@ export const ENRICHMENT_B25_30: BookEnrichment[] = [
         ],
         correctIndex: 0,
         keySignal: 'are to be evacuated from the staging zone by 0930',
-        explanationZh: '公告使用 due to 表原因與 are to be evacuated 表正式被動命令，要求非授權人員在 0930 時前撤離整備區。',
+        explanationZh: '公告使用 due to 表原因與 are to be evacuated 表正式被動命令，要求非授權人員在 0930 前撤離整備區。',
       },
       {
         id: 'b25-ls5',
@@ -924,7 +924,7 @@ export const ENRICHMENT_B25_30: BookEnrichment[] = [
           {
             speaker: 'Quarterdeck 1MC',
             textEn: 'Attention all engineering divisions: updated technical manuals have arrived in the ship\'s library. Whichever section holds Revision C must exchange it for Revision D before 1600 today.',
-            textZh: '全體輪機部門請注意：更新版技術手冊已送達艦上圖書室。無論哪個單位仍持有 C 版，都必須在今日 1600 時前更換為 D 版。',
+            textZh: '全體輪機部門請注意：更新版技術手冊已送達艦上圖書室。無論哪個單位仍持有 C 版，都必須在今日 1600 前更換為 D 版。',
           },
         ],
         questionEn: 'What must sections holding Revision C do?',
@@ -936,7 +936,7 @@ export const ENRICHMENT_B25_30: BookEnrichment[] = [
         ],
         correctIndex: 1,
         keySignal: 'Whichever section holds Revision C must exchange it for Revision D',
-        explanationZh: '複合關係詞 Whichever 在特定範圍內指「無論哪一個單位」，明確指示在 1600 時前換領新版 D 版技令。',
+        explanationZh: '複合關係詞 Whichever 在特定範圍內指「無論哪一個單位」，明確指示在 1600 前換領新版 D 版技令。',
       },
       {
         id: 'b27-ls5',

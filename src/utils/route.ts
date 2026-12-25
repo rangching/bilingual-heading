@@ -27,7 +27,8 @@ const SITE_TITLE = `${SITE_NAME}｜${SITE_TAGLINE}`;
 
 /**
  * `#/vocab`、`#/book/13/2`（第 13 冊第 2 課）、`#/videos/1`（第 1 冊影片）；
- * 無法辨識的網址一律回首頁，還沒上線的影片回影片列表。
+ * 無法辨識的網址一律回首頁。還沒上線的冊別（如 `#/videos/25`）保留冊號，
+ * 由影片列表說明尚未上線；之後影片上線，同一個連結就能直接看。
  */
 export function parseHash(hash: string): Route {
   const [name, book, lesson] = hash.replace(/^#\/?/, '').split('/');
@@ -44,7 +45,9 @@ export function parseHash(hash: string): Route {
   }
   if (name === 'videos') {
     if (!VIDEO_BOOKS.length) return { view: 'dashboard' };
-    return { view: 'videos', bookId: VIDEO_BOOKS.find((b) => String(b.id) === book)?.id ?? null };
+    const bookId = Number(book);
+    const known = Number.isInteger(bookId) && bookId >= 1 && bookId <= TOTAL_BOOKS;
+    return { view: 'videos', bookId: known ? bookId : null };
   }
   const view = SIMPLE_VIEWS.find((v) => v === name);
   if (!view || (view === 'alcpt' && !HAS_ALCPT)) return { view: 'dashboard' };

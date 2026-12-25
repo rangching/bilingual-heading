@@ -22,6 +22,8 @@ export interface StudentIdentity {
   mode: 'firebase' | 'local-demo';
 }
 
+export type RecordSource = 'cloud' | 'local' | 'demo';
+
 export interface StudentProfileRecord {
   ownerUid: string;
   classCohort: string;
@@ -41,7 +43,7 @@ export interface StudentProfileRecord {
   completedVideos: string[];
   skillStats: SkillStatsMap;
   lastActiveAt: string;
-  source?: 'cloud' | 'local' | 'demo';
+  source?: RecordSource;
 }
 
 export interface ExamSubmissionRecord {
@@ -58,7 +60,7 @@ export interface ExamSubmissionRecord {
   skillBreakdown: SkillStatsMap;
   wrongQuestionIds: string[];
   submittedAt: string;
-  source?: 'cloud' | 'local' | 'demo';
+  source?: RecordSource;
 }
 
 export interface WeakQuestionStat {

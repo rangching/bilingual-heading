@@ -29,6 +29,7 @@ import {
   getBookById,
   getBookEnrichment,
 } from '../data/books';
+import { VIDEO_BOOKS } from '../data/bookIndex';
 import { getPublishedVideo } from '../data/videos';
 import type { AppProgressState, SpeechRate } from '../types/curriculum';
 import { speakDialogue, speakText, stopSpeaking, vocabParts } from '../utils/speech';
@@ -332,7 +333,7 @@ export function CurriculumView({
                   ECL Target {activeBook.eclTarget}
                 </span>
               </div>
-              <h1 className="text-xl font-extrabold sm:text-2xl">{activeBook.titleEn}</h1>
+              <h1 lang="en" className="text-xl font-extrabold sm:text-2xl">{activeBook.titleEn}</h1>
               {!immersionMode && (
                 <p className="text-sm font-medium text-gold-200">{activeBook.titleZh}</p>
               )}
@@ -366,6 +367,12 @@ export function CurriculumView({
             </div>
           )}
         </section>
+
+        {VIDEO_BOOKS.length > 0 && !videoUnit && (
+          <p className="surface-elevated rounded-xl px-4 py-3 text-xs font-semibold text-[var(--text-secondary)]">
+            Book {activeBook.id} 影片尚未上線，可先用課文、聽力與操練學習。
+          </p>
+        )}
 
         {/* 7 Unified Sub-tabs inside every Book 1–30 */}
         <div
@@ -425,7 +432,7 @@ export function CurriculumView({
                           <Circle className="h-4 w-4 text-[var(--text-muted)]" />
                         )}
                       </div>
-                      <p className="mt-1 text-xs font-bold text-[var(--text-primary)] line-clamp-1">
+                      <p lang="en" className="mt-1 text-xs font-bold text-[var(--text-primary)] line-clamp-1">
                         {lesson.titleEn}
                       </p>
                       {!immersionMode && (
@@ -447,7 +454,7 @@ export function CurriculumView({
                       <span className="badge-gold rounded-md px-2 py-0.5 font-mono text-[11px] font-bold">
                         Book {activeBook.id} · Lesson {currentLesson.lessonNumber}
                       </span>
-                      <h2 className="mt-2 text-xl font-extrabold text-[var(--text-primary)]">
+                      <h2 lang="en" className="mt-2 text-xl font-extrabold text-[var(--text-primary)]">
                         {currentLesson.titleEn}
                       </h2>
                       {showZh(currentLesson.id) && (
@@ -475,7 +482,7 @@ export function CurriculumView({
                     <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
                       DLIELC Lesson Objectives
                     </p>
-                    <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-[var(--text-primary)] sm:text-sm">
+                    <ul lang="en" className="mt-2 list-disc space-y-1 pl-5 text-xs text-[var(--text-primary)] sm:text-sm">
                       {currentLesson.objectivesEn.map((obj, idx) => (
                         <li key={idx}>{obj}</li>
                       ))}
@@ -497,7 +504,7 @@ export function CurriculumView({
                           <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-semibold">
                             {pattern.tenseTag}
                           </span>
-                          <h3 className="mt-1.5 text-base font-extrabold text-[var(--text-primary)]">
+                          <h3 lang="en" className="mt-1.5 text-base font-extrabold text-[var(--text-primary)]">
                             {pattern.titleEn}
                           </h3>
                           {zhVisible && (
@@ -518,7 +525,7 @@ export function CurriculumView({
                         )}
                       </div>
 
-                      <div className="rounded-lg border border-gold-500/30 bg-[#0a1e3d] px-4 py-2.5 font-mono text-xs font-semibold text-gold-300 sm:text-sm">
+                      <div lang="en" className="rounded-lg border border-gold-500/30 bg-[#0a1e3d] px-4 py-2.5 font-mono text-xs font-semibold text-gold-300 sm:text-sm">
                         {pattern.formula}
                       </div>
 
@@ -537,7 +544,7 @@ export function CurriculumView({
                               <p className="text-[11px] font-bold text-[var(--text-muted)]">
                                 {row.label}
                               </p>
-                              <p className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
+                              <p lang="en" className="mt-0.5 text-sm font-medium text-[var(--text-primary)]">
                                 {row.text}
                               </p>
                             </div>
@@ -627,7 +634,7 @@ export function CurriculumView({
           <section className="surface-card rounded-2xl p-5 shadow-sm sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
               <div>
-                <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                <h2 lang="en" className="text-lg font-extrabold text-[var(--text-primary)]">
                   {dialogueTitle}
                 </h2>
                 {!immersionMode && (
@@ -685,7 +692,7 @@ export function CurriculumView({
                             </span>
                           )}
                         </div>
-                        <p className="text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
+                        <p lang="en" className="text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
                           {turn.lineEn}
                         </p>
                         {zhVisible && (
@@ -735,7 +742,7 @@ export function CurriculumView({
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-base font-extrabold text-[var(--text-primary)]">
+                          <span lang="en" className="text-base font-extrabold text-[var(--text-primary)]">
                             {item.word}
                           </span>
                           <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -789,7 +796,7 @@ export function CurriculumView({
                       <p className="text-sm font-bold text-[var(--accent-navy)]">{item.meaningZh}</p>
                     ) : (
                       <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs italic text-[var(--text-secondary)]">
+                        <p lang="en" className="text-xs italic text-[var(--text-secondary)]">
                           {item.definitionEn}
                         </p>
                         <button
@@ -802,7 +809,7 @@ export function CurriculumView({
                       </div>
                     )}
 
-                    <div className="flex flex-wrap gap-1.5">
+                    <div lang="en" className="flex flex-wrap gap-1.5">
                       {item.collocations.map((col) => (
                         <span
                           key={col}
@@ -814,7 +821,7 @@ export function CurriculumView({
                     </div>
 
                     <div className="mt-auto border-t border-[var(--border-subtle)] pt-2 text-xs">
-                      <p className="font-medium text-[var(--text-primary)]">{item.exampleEn}</p>
+                      <p lang="en" className="font-medium text-[var(--text-primary)]">{item.exampleEn}</p>
                       {zhVisible && (
                         <p className="mt-0.5 text-[var(--text-secondary)]">{item.exampleZh}</p>
                       )}
@@ -838,7 +845,7 @@ export function CurriculumView({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="text-sm font-extrabold text-[var(--accent-navy)]">
+                          <p lang="en" className="text-sm font-extrabold text-[var(--accent-navy)]">
                             {idCard.phrase}
                           </p>
                           {!immersionMode && (
@@ -863,14 +870,14 @@ export function CurriculumView({
                       </div>
                       <div className="flex flex-wrap gap-1.5 text-[11px]">
                         <span className="badge-teal rounded px-2 py-0.5">
-                          同義：{idCard.synonyms.join(' / ')}
+                          同義：<span lang="en">{idCard.synonyms.join(' / ')}</span>
                         </span>
                         <span className="surface-elevated rounded px-2 py-0.5 font-mono">
-                          詞族：{idCard.wordFamily.join(' · ')}
+                          詞族：<span lang="en">{idCard.wordFamily.join(' · ')}</span>
                         </span>
                       </div>
                       <div className="text-xs pt-1 border-t border-[var(--border-subtle)]">
-                        <p className="font-medium text-[var(--text-primary)]">{idCard.exampleEn}</p>
+                        <p lang="en" className="font-medium text-[var(--text-primary)]">{idCard.exampleEn}</p>
                         {!immersionMode && (
                           <p className="mt-0.5 text-[var(--text-secondary)]">{idCard.exampleZh}</p>
                         )}
@@ -911,7 +918,7 @@ export function CurriculumView({
                       <span className="badge-teal rounded px-2 py-0.5 font-mono text-[11px] font-bold uppercase">
                         Q{idx + 1} · {q.skill}
                       </span>
-                      <p className="text-sm font-bold leading-relaxed text-[var(--text-primary)] sm:text-base">
+                      <p lang="en" className="text-sm font-bold leading-relaxed text-[var(--text-primary)] sm:text-base">
                         {q.stemEn}
                       </p>
                     </div>
@@ -947,7 +954,7 @@ export function CurriculumView({
                           <span className="mr-2 font-mono font-bold">
                             {String.fromCharCode(65 + optIdx)}.
                           </span>
-                          {opt}
+                          <span lang="en">{opt}</span>
                         </button>
                       );
                     })}
@@ -964,7 +971,7 @@ export function CurriculumView({
                           ? '答對了！'
                           : `答錯了，正確答案為 ${String.fromCharCode(65 + q.correctIndex)}。`}
                       </p>
-                      <p className="mt-1">{q.explanationEn}</p>
+                      <p lang="en" className="mt-1">{q.explanationEn}</p>
                       {!immersionMode && <p className="mt-1">{q.explanationZh}</p>}
                     </div>
                   )}

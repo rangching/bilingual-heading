@@ -16,6 +16,7 @@ import type {
   SpeechRate,
   SrsStatus,
   VocabCategory,
+  VocabItem,
 } from '../types/curriculum';
 import { checkUserAnswer } from '../utils/grader';
 import { speakText, vocabParts } from '../utils/speech';
@@ -55,6 +56,10 @@ export function VocabFlashcardsView({
   const [searchTerm, setSearchTerm] = useState('');
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+  /** 手機把三個下拉選單收起來，讓卡片往上移；桌機一律顯示。 */
+  const [showFilters, setShowFilters] = useState(false);
+  /** 聽寫答對後先留住這一題：評分會讓它離開「新詞」清單，畫面不能直接跳到下一題。 */
+  const [solvedCard, setSolvedCard] = useState<VocabItem | null>(null);
 
   const filtered = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -78,6 +83,17 @@ export function VocabFlashcardsView({
 
   const safeIndex = filtered.length ? cardIndex % filtered.length : 0;
   const activeCard = filtered[safeIndex];
+  const dictCard = solvedCard ?? activeCard;
+
+  const resetPosition = () => {
+    setCardIndex(0);
+    setIsFlipped(false);
+    setDictInput('');
+    setDictResult(null);
+    setSolvedCard(null);
+  };
+
+  const activeFilterCount = [bookFilter, catFilter, statusFilter].filter((f) => f !== 'all').length;
 
   const stats = useMemo(() => {
     let mastered = 0;
@@ -94,7 +110,30 @@ export function VocabFlashcardsView({
     if (!activeCard) return;
     onRateVocab(activeCard.id, status);
     setIsFlipped(false);
-    setCardIndex((prev) => (prev + 1 < filtered.length ? prev + 1 : 0));
+    // 評分後不符合熟練度篩選的卡會離開清單，下一張自動遞補到同一個位置，不能再加 1
+    const leavesList = statusFilter !== 'all' && status !== statusFilter;
+    setCardIndex(leavesList ? safeIndex : (safeIndex + 1) % filtered.length);
+  };
+
+  const checkDictation = () => {
+    if (!dictInput.trim() || !dictCard || solvedCard) return;
+    const ok = checkUserAnswer(dictInput, [dictCard.word]);
+    setDictResult(ok);
+    if (ok) {
+      setSolvedCard(dictCard);
+      onRateVocab(dictCard.id, 'learning');
+    }
+  };
+
+  const moveDictation = (step: 1 | -1) => {
+    const solvedLeft = solvedCard !== null && !filtered.some((v) => v.id === solvedCard.id);
+    setDictInput('');
+    setDictResult(null);
+    setSolvedCard(null);
+    if (!filtered.length) return;
+    // 答對的題目已離開清單時，下一題就在原位置
+    const next = solvedLeft && step === 1 ? safeIndex : safeIndex + step;
+    setCardIndex((next + filtered.length) % filtered.length);
   };
 
   return (
@@ -131,6 +170,7 @@ export function VocabFlashcardsView({
                 setMode('dictation');
                 setDictInput('');
                 setDictResult(null);
+                setSolvedCard(null);
               }}
               className={`inline-flex items-center gap-1 rounded-lg px-3 min-h-9 py-1.5 text-xs font-bold transition cursor-pointer ${
                 mode === 'dictation'
@@ -164,7 +204,7 @@ export function VocabFlashcardsView({
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
-                setCardIndex(0);
+                resetPosition();
               }}
               placeholder="搜尋單字或中文..."
               aria-label="搜尋單字"
@@ -172,14 +212,24 @@ export function VocabFlashcardsView({
             />
           </div>
 
+          <button
+            type="button"
+            aria-expanded={showFilters}
+            onClick={() => setShowFilters((prev) => !prev)}
+            className="min-h-11 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-left text-sm font-semibold text-[var(--text-primary)] sm:hidden cursor-pointer"
+          >
+            篩選冊別、分類與熟練度{activeFilterCount > 0 ? `（已選 ${activeFilterCount} 項）` : ''}
+            <span aria-hidden="true" className="float-right">{showFilters ? '▴' : '▾'}</span>
+          </button>
+
           <select
             value={bookFilter}
             onChange={(e) => {
               setBookFilter(e.target.value === 'all' ? 'all' : Number(e.target.value));
-              setCardIndex(0);
+              resetPosition();
             }}
             aria-label="依冊別篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className={`${showFilters ? '' : 'max-sm:hidden'} rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]`}
           >
             <option value="all">全部冊別 (Books 1–30)</option>
             <optgroup label="初級班（Books 1–12）">
@@ -202,10 +252,10 @@ export function VocabFlashcardsView({
             value={catFilter}
             onChange={(e) => {
               setCatFilter(e.target.value as 'all' | 'navy' | VocabCategory);
-              setCardIndex(0);
+              resetPosition();
             }}
             aria-label="依主題分類篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className={`${showFilters ? '' : 'max-sm:hidden'} rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]`}
           >
             <option value="all">全部分類</option>
             <option value="navy">⚓ 僅看海軍特化詞彙</option>
@@ -220,10 +270,10 @@ export function VocabFlashcardsView({
             value={statusFilter}
             onChange={(e) => {
               setStatusFilter(e.target.value as 'all' | SrsStatus);
-              setCardIndex(0);
+              resetPosition();
             }}
             aria-label="依熟練度篩選"
-            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]"
+            className={`${showFilters ? '' : 'max-sm:hidden'} rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 min-h-9 py-2 text-xs font-semibold text-[var(--text-primary)]`}
           >
             <option value="all">全部熟練度</option>
             <option value="new">新詞（未評分）</option>
@@ -233,7 +283,7 @@ export function VocabFlashcardsView({
         </div>
       </section>
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && !(mode === 'dictation' && solvedCard) ? (
         <div className="surface-card rounded-2xl py-16 text-center text-sm text-[var(--text-muted)]">
           目前篩選條件下沒有符合的單字，請調整冊別或分類。
         </div>
@@ -243,25 +293,24 @@ export function VocabFlashcardsView({
             <span className="font-mono">
               CARD {safeIndex + 1} / {filtered.length}
             </span>
-            <span>點擊卡片翻面 · 評分自動記錄至 Leitner SRS</span>
+            <button
+              type="button"
+              onClick={() => setIsFlipped((prev) => !prev)}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-bold text-[var(--accent-navy)] hover:underline cursor-pointer"
+            >
+              <RotateCw className="h-4 w-4" />
+              {isFlipped ? '翻回單字面' : '翻面看解釋'}
+            </button>
           </div>
 
           <div className="flashcard-scene">
+            {/* 點卡片也能翻面；鍵盤與報讀軟體用上方的翻面按鈕。背對使用者的那一面設為 inert。 */}
             <div
-              role="button"
-              tabIndex={0}
               onClick={() => setIsFlipped((prev) => !prev)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  setIsFlipped((prev) => !prev);
-                }
-              }}
-              aria-label="翻轉單字卡"
               className={`flashcard-inner cursor-pointer ${isFlipped ? 'is-flipped' : ''}`}
             >
               {/* Front Face */}
-              <div className="flashcard-face surface-card flex flex-col justify-between rounded-2xl border-2 border-gold-500/40 p-7 shadow-lg">
+              <div inert={isFlipped} className="flashcard-face surface-card flex flex-col justify-between rounded-2xl border-2 border-gold-500/40 p-5 shadow-lg sm:p-7">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="rounded-md bg-[#0a1e3d] px-2 py-0.5 font-mono text-xs font-bold text-gold-300">
@@ -288,7 +337,7 @@ export function VocabFlashcardsView({
                 </div>
 
                 <div className="my-auto text-center space-y-2 py-6">
-                  <p className="text-4xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl">
+                  <p lang="en" className="text-4xl font-extrabold tracking-tight break-words text-[var(--text-primary)] sm:text-5xl">
                     {activeCard.word}
                   </p>
                   <p className="font-mono text-base font-semibold text-[var(--accent-gold)]">
@@ -306,10 +355,10 @@ export function VocabFlashcardsView({
               </div>
 
               {/* Back Face */}
-              <div className="flashcard-face flashcard-back flex flex-col justify-between rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-[#0a1e3d] to-[#13325f] p-7 text-slate-100 shadow-xl">
+              <div inert={!isFlipped} className="flashcard-face flashcard-back flex flex-col justify-between rounded-2xl border-2 border-gold-400 bg-gradient-to-br from-[#0a1e3d] to-[#13325f] p-5 text-slate-100 shadow-xl sm:p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-gold-300">
-                    {activeCard.word} ({activeCard.pos})
+                    <span lang="en">{activeCard.word}</span> ({activeCard.pos})
                   </span>
                   <div className="flex items-center gap-2">
                     {!immersionMode && (
@@ -345,10 +394,10 @@ export function VocabFlashcardsView({
                       {activeCard.meaningZh}
                     </p>
                   )}
-                  <p className="text-sm leading-relaxed text-slate-200">
+                  <p lang="en" className="text-sm leading-relaxed text-slate-200">
                     {activeCard.definitionEn}
                   </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
+                  <div lang="en" className="flex flex-wrap gap-1.5 pt-1">
                     {activeCard.collocations.map((c) => (
                       <span
                         key={c}
@@ -359,7 +408,7 @@ export function VocabFlashcardsView({
                     ))}
                   </div>
                   <div className="rounded-xl border border-white/15 bg-black/25 p-3.5 text-sm">
-                    <p className="font-semibold text-white">{activeCard.exampleEn}</p>
+                    <p lang="en" className="font-semibold text-white">{activeCard.exampleEn}</p>
                     {!immersionMode && (
                       <p className="mt-1 text-xs text-slate-300">{activeCard.exampleZh}</p>
                     )}
@@ -374,38 +423,39 @@ export function VocabFlashcardsView({
           </div>
 
           {/* Navigation + SRS Rating Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => {
                 setIsFlipped(false);
                 setCardIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
               }}
-              className="surface-card inline-flex items-center gap-1 rounded-xl px-3.5 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              className="surface-card inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-3.5 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
               <span>上一張</span>
             </button>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {/* 手機：三顆評分等寬放第一列，上一張／下一張放第二列 */}
+            <div className="order-first col-span-2 grid grid-cols-3 gap-2 sm:order-none sm:flex sm:items-center">
               <button
                 type="button"
                 onClick={() => handleRate('new')}
-                className="badge-danger rounded-xl px-4 py-2.5 text-xs font-bold hover:opacity-90 cursor-pointer"
+                className="badge-danger min-h-12 rounded-xl px-1.5 py-2 text-xs font-bold hover:opacity-90 sm:min-h-11 sm:px-4 cursor-pointer"
               >
                 生疏（重排）
               </button>
               <button
                 type="button"
                 onClick={() => handleRate('learning')}
-                className="badge-teal rounded-xl px-4 py-2.5 text-xs font-bold hover:opacity-90 cursor-pointer"
+                className="badge-teal min-h-12 rounded-xl px-1.5 py-2 text-xs font-bold hover:opacity-90 sm:min-h-11 sm:px-4 cursor-pointer"
               >
                 複習中（+1天）
               </button>
               <button
                 type="button"
                 onClick={() => handleRate('mastered')}
-                className="badge-success rounded-xl px-4 py-2.5 text-xs font-bold hover:opacity-90 cursor-pointer"
+                className="badge-success min-h-12 rounded-xl px-1.5 py-2 text-xs font-bold hover:opacity-90 sm:min-h-11 sm:px-4 cursor-pointer"
               >
                 已精通（+7天）
               </button>
@@ -417,32 +467,32 @@ export function VocabFlashcardsView({
                 setIsFlipped(false);
                 setCardIndex((prev) => (prev + 1) % filtered.length);
               }}
-              className="surface-card inline-flex items-center gap-1 rounded-xl px-3.5 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
+              className="surface-card inline-flex min-h-11 items-center justify-center gap-1 rounded-xl px-3.5 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
             >
               <span>下一張</span>
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
-      ) : mode === 'dictation' && activeCard ? (
+      ) : mode === 'dictation' && dictCard ? (
         <div className="mx-auto max-w-xl surface-card rounded-2xl border-2 border-gold-500/40 p-6 shadow-lg space-y-5">
           <div className="flex items-center justify-between">
             <span className="rounded-md bg-[#0a1e3d] px-2.5 py-0.5 font-mono text-xs font-bold text-gold-300">
-              DICTATION {safeIndex + 1} / {filtered.length} · B{activeCard.bookId}
+              DICTATION {filtered.length ? safeIndex + 1 : 0} / {filtered.length} · B{dictCard.bookId}
             </span>
             <span className="badge-teal rounded px-2 py-0.5 text-[11px] font-bold">
-              {activeCard.pos}
+              {dictCard.pos}
             </span>
           </div>
 
           <div className="text-center space-y-3 py-2">
             <p className="text-sm font-bold text-[var(--text-primary)]">
-              {immersionMode ? activeCard.definitionEn : activeCard.meaningZh}
+              {immersionMode ? <span lang="en">{dictCard.definitionEn}</span> : dictCard.meaningZh}
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <button
                 type="button"
-                onClick={() => speakText(activeCard.word, speechRate)}
+                onClick={() => speakText(dictCard.word, speechRate)}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0a1e3d] px-5 py-2.5 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
               >
                 <Volume2 className="h-4 w-4" />
@@ -450,7 +500,7 @@ export function VocabFlashcardsView({
               </button>
               <button
                 type="button"
-                onClick={() => speakText(activeCard.exampleEn, speechRate)}
+                onClick={() => speakText(dictCard.exampleEn, speechRate)}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 text-xs font-bold hover:border-gold-500 cursor-pointer"
               >
                 <Headphones className="h-4 w-4 text-[var(--accent-gold)]" />
@@ -462,27 +512,24 @@ export function VocabFlashcardsView({
           <div className="flex gap-2">
             <input
               type="text"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="done"
+              lang="en"
               value={dictInput}
               onChange={(e) => setDictInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && dictInput.trim()) {
-                  const ok = checkUserAnswer(dictInput, [activeCard.word]);
-                  setDictResult(ok);
-                  if (ok) onRateVocab(activeCard.id, 'learning');
-                }
+                if (e.key === 'Enter') checkDictation();
               }}
               placeholder="聽音拼寫出英文單字..."
               aria-label="輸入聽寫單字"
-              className="flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-sm"
+              className="min-w-0 flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono text-sm"
             />
             <button
               type="button"
-              onClick={() => {
-                if (!dictInput.trim()) return;
-                const ok = checkUserAnswer(dictInput, [activeCard.word]);
-                setDictResult(ok);
-                if (ok) onRateVocab(activeCard.id, 'learning');
-              }}
+              onClick={checkDictation}
               className="rounded-xl bg-gold-400 px-5 py-2.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
             >
               檢查拼字
@@ -494,33 +541,25 @@ export function VocabFlashcardsView({
               <div className="flex items-center gap-1.5 font-bold">
                 {dictResult ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                 <span>
-                  {dictResult ? '拼寫正確！' : `拼寫有誤，正確拼法：${activeCard.word}`}
+                  {dictResult ? '拼寫正確！' : `拼寫有誤，正確拼法：${dictCard.word}`}
                 </span>
               </div>
-              <p className="font-mono">{activeCard.word} {activeCard.ipa}</p>
-              <p>{activeCard.exampleEn}</p>
+              <p className="font-mono"><span lang="en">{dictCard.word}</span> {dictCard.ipa}</p>
+              <p lang="en">{dictCard.exampleEn}</p>
             </div>
           )}
 
           <div className="flex justify-between border-t border-[var(--border-subtle)] pt-3">
             <button
               type="button"
-              onClick={() => {
-                setDictInput('');
-                setDictResult(null);
-                setCardIndex((prev) => (prev - 1 + filtered.length) % filtered.length);
-              }}
+              onClick={() => moveDictation(-1)}
               className="rounded-lg border border-[var(--border-strong)] px-3.5 min-h-9 py-2 text-xs font-bold cursor-pointer"
             >
               ← 上一題
             </button>
             <button
               type="button"
-              onClick={() => {
-                setDictInput('');
-                setDictResult(null);
-                setCardIndex((prev) => (prev + 1) % filtered.length);
-              }}
+              onClick={() => moveDictation(1)}
               className="rounded-lg bg-[#0a1e3d] px-3.5 min-h-9 py-2 text-xs font-bold text-gold-300 cursor-pointer"
             >
               下一題 →
@@ -553,7 +592,7 @@ export function VocabFlashcardsView({
                   <tr key={v.id}>
                     <th scope="row">
                       <div className="flex items-center gap-1.5">
-                        <span>{v.word}</span>
+                        <span lang="en">{v.word}</span>
                         {v.isNavySpecial && (
                           <Anchor className="h-3.5 w-3.5 text-[var(--accent-gold)]" aria-label="海軍特化" />
                         )}
@@ -567,11 +606,11 @@ export function VocabFlashcardsView({
                       <span className="ml-1.5 text-[var(--text-muted)]">{v.pos}</span>
                     </td>
                     <td data-label="釋義" className="text-xs font-semibold">
-                      {immersionMode ? v.definitionEn : v.meaningZh}
+                      {immersionMode ? <span lang="en">{v.definitionEn}</span> : v.meaningZh}
                     </td>
                     <td data-label="例句" className="text-xs">
                       <div className="flex items-start gap-2">
-                        <span>{v.exampleEn}</span>
+                        <span lang="en">{v.exampleEn}</span>
                         <button
                           type="button"
                           onClick={() => speakText(vocabParts(v), speechRate)}

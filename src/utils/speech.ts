@@ -9,6 +9,8 @@ export interface SpeechPart {
 }
 
 const AUDIO_BASE = `${import.meta.env.BASE_URL}audio/`;
+/** 建置時有沒有 public/audio/（見 vite.config.ts）。線上版沒有音檔，就不去抓對照表。 */
+export const HAS_AUDIO = __HAS_AUDIO__;
 const MANIFEST_WAIT_MS = 1500;
 const START_TIMEOUT_MS = 6000;
 
@@ -19,15 +21,17 @@ let finishCurrent: (() => void) | null = null;
 // 全站共用一個播放器：iOS 只要使用者點過一次，後續接續播放就不會被擋
 let player: HTMLAudioElement | null = null;
 
-let audioIds: Set<string> | null = null;
+let audioIds: Set<string> | null = HAS_AUDIO ? null : new Set();
 let manifestRequest: Promise<void> | null = null;
 
-/** 載入音檔對照表。失敗時先用瀏覽器語音，下次播放再重試。 */
+/** 載入音檔對照表。連線失敗時先用瀏覽器語音，下次播放再重試；檔案不存在就不再重試。 */
 export function preloadAudioManifest(): Promise<void> {
+  if (audioIds) return Promise.resolve();
   manifestRequest ??= fetch(`${AUDIO_BASE}manifest.json`)
-    .then((res) => {
+    .then(async (res): Promise<Partial<Record<VoiceRole, string[]>>> => {
+      if (res.status === 404) return {};
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json() as Promise<Partial<Record<VoiceRole, string[]>>>;
+      return res.json();
     })
     .then((data) => {
       audioIds = new Set(

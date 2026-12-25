@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Award,
   CheckCircle2,
+  CirclePlay,
   Clock,
   Eye,
   EyeOff,
@@ -29,7 +30,7 @@ import {
   buildPlacementExam,
   getQuestionTrack,
 } from '../data/books';
-import { VIDEO_QUIZZES } from '../data/videos';
+import { VIDEO_QUIZZES, getPublishedVideo } from '../data/videos';
 import { ConfirmDialog } from './ConfirmDialog';
 import { ListeningLabPanel } from './ListeningLabPanel';
 import type { SchoolPublicConfig } from '../types/analytics';
@@ -42,6 +43,7 @@ import type {
   SpeechRate,
   TrackTier,
 } from '../types/curriculum';
+import { isVideoQuiz, shuffle, shuffleOptions } from '../utils/quizOptions';
 import { speakText, stopSpeaking } from '../utils/speech';
 
 interface ExamCenterViewProps {
@@ -75,13 +77,23 @@ const SKILL_LABELS: Record<QuizSkill, string> = {
   context: '實戰語境 Context',
 };
 
-function shuffle<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+/** 標示題目來自影片課，並連回影片。作答中開新分頁，避免離開測驗。 */
+function VideoSource({ bookId, newTab = false }: { bookId: number; newTab?: boolean }) {
+  return (
+    <>
+      <span className="badge-teal rounded px-2 py-0.5 text-[11px] font-bold">影片課題目</span>
+      {getPublishedVideo(bookId) && (
+        <a
+          href={`#/videos/${bookId}`}
+          {...(newTab ? { target: '_blank', rel: 'noopener' } : {})}
+          className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-[var(--accent-navy)] underline underline-offset-2 sm:min-h-0"
+        >
+          <CirclePlay className="h-3.5 w-3.5" />
+          重看 Book {bookId} 影片{newTab ? '（新分頁）' : ''}
+        </a>
+      )}
+    </>
+  );
 }
 
 export function ExamCenterView({
@@ -121,6 +133,9 @@ export function ExamCenterView({
   const [hideStemTranscript, setHideStemTranscript] = useState(false);
   const [stemRevealed, setStemRevealed] = useState(false);
   const [confirmingSubmit, setConfirmingSubmit] = useState(false);
+  /** 手機把自動朗讀與盲聽收起來，讓題目往上移；桌機一律顯示。 */
+  const [showSettings, setShowSettings] = useState(false);
+  const questionRef = useRef<HTMLElement>(null);
 
   const startExam = (
     title: string,
@@ -131,7 +146,7 @@ export function ExamCenterView({
     if (!pool.length) return;
     setExamTitle(title);
     setIsPlacementRun(placement);
-    setQuestions(pool);
+    setQuestions(pool.map(shuffleOptions));
     setAnswers({});
     setCurrentIdx(0);
     setTotalSeconds(limitMinutes * 60);
@@ -257,6 +272,14 @@ export function ExamCenterView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, currentIdx, autoPlayAudio]);
 
+  // 換題後，題幹如果已經捲到固定列後面，就捲回題目開頭
+  useEffect(() => {
+    const article = questionRef.current;
+    if (stage !== 'taking' || !article) return;
+    const offset = parseFloat(getComputedStyle(article).scrollMarginTop) || 0;
+    if (article.getBoundingClientRect().top < offset) article.scrollIntoView({ block: 'start' });
+  }, [stage, currentIdx]);
+
   useEffect(() => {
     if (stage !== 'taking') stopSpeaking();
   }, [stage]);
@@ -314,6 +337,9 @@ export function ExamCenterView({
     const wrongPool = [...ALL_QUIZZES, ...VIDEO_QUIZZES].filter((q) =>
       progress.wrongQuestionIds.includes(q.id)
     );
+    const wrongVideoQuizzes = wrongPool.filter(isVideoQuiz);
+    const wrongVideoCount = wrongVideoQuizzes.length;
+    const wrongVideoBooks = [...new Set(wrongVideoQuizzes.map((q) => q.bookId))].filter(getPublishedVideo);
     const assignedMeta = progress.assignedTrack ? TRACK_META[progress.assignedTrack] : null;
 
     return (
@@ -625,6 +651,20 @@ export function ExamCenterView({
               <p className="text-xs text-[var(--text-secondary)]">
                 集中重測歷次錯題，答對後系統將自動移除。
               </p>
+              {wrongVideoBooks.length > 0 && (
+                <p className="flex flex-wrap items-center gap-x-2 text-xs text-[var(--text-secondary)]">
+                  其中 {wrongVideoCount} 題來自影片課，可先重看：
+                  {wrongVideoBooks.map((id) => (
+                    <a
+                      key={id}
+                      href={`#/videos/${id}`}
+                      className="inline-flex min-h-11 items-center font-bold text-[var(--accent-navy)] underline underline-offset-2"
+                    >
+                      Book {id}
+                    </a>
+                  ))}
+                </p>
+              )}
             </div>
             <button
               type="button"
@@ -696,7 +736,7 @@ export function ExamCenterView({
     const answeredCount = Object.keys(answers).length;
     const unansweredCount = questions.length - answeredCount;
     return (
-      <div className="mx-auto max-w-3xl space-y-5">
+      <div className="mx-auto max-w-3xl space-y-3 sm:space-y-5">
         {confirmingSubmit && (
           <ConfirmDialog
             title="確定要交卷嗎？"
@@ -716,18 +756,21 @@ export function ExamCenterView({
             <p>交卷後不能再修改答案；確認期間仍在計時。</p>
           </ConfirmDialog>
         )}
-        <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-xl p-4">
-          <div>
-            <p className="text-xs font-bold text-[var(--accent-gold)]">{examTitle}</p>
-            <p className="font-mono text-sm font-extrabold text-[var(--text-primary)]">
-              第 {currentIdx + 1} / {questions.length} 題（已答 {answeredCount} 題）
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-bold text-[var(--accent-gold)]">{examTitle}</p>
+          <button
+            type="button"
+            aria-expanded={showSettings}
+            onClick={() => setShowSettings((prev) => !prev)}
+            className="min-h-11 rounded-lg px-2 text-xs font-bold text-[var(--accent-navy)] hover:underline sm:hidden cursor-pointer"
+          >
+            {showSettings ? '收起設定' : '朗讀設定'}
+          </button>
+          <div className={`${showSettings ? '' : 'max-sm:hidden'} flex flex-wrap items-center gap-2`}>
             <button
               type="button"
               onClick={() => setAutoPlayAudio((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-11 sm:min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                 autoPlayAudio
                   ? 'border-emerald-500/60 bg-emerald-500/15 text-[var(--success-text)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
@@ -740,7 +783,7 @@ export function ExamCenterView({
             <button
               type="button"
               onClick={() => setHideStemTranscript((prev) => !prev)}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 min-h-11 sm:min-h-9 py-1.5 text-[11px] font-bold transition cursor-pointer ${
                 hideStemTranscript
                   ? 'border-gold-500/70 bg-[var(--gold-badge-bg)] text-[var(--text-primary)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]'
@@ -750,8 +793,18 @@ export function ExamCenterView({
               {hideStemTranscript ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
               <span>盲聽模式：{hideStemTranscript ? '開' : '關'}</span>
             </button>
+          </div>
+        </div>
+
+        {/* 題號、計時與交卷固定在頁首下方，捲動時也看得到剩餘時間 */}
+        <div className="surface-card sticky top-[var(--app-header-h,7rem)] z-20 flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 shadow-md sm:px-4 sm:py-2.5">
+          <p className="font-mono text-sm font-extrabold text-[var(--text-primary)]">
+            第 {currentIdx + 1} / {questions.length} 題
+            <span className="ml-1 max-sm:hidden">（已答 {answeredCount} 題）</span>
+          </p>
+          <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-mono text-sm font-extrabold ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-mono text-sm font-extrabold ${
                 secondsLeft < 60 ? 'badge-danger' : 'bg-[#0a1e3d] text-gold-300'
               }`}
             >
@@ -761,14 +814,17 @@ export function ExamCenterView({
             <button
               type="button"
               onClick={() => setConfirmingSubmit(true)}
-              className="rounded-lg bg-gold-400 px-3.5 min-h-9 py-1.5 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+              className="min-h-11 rounded-lg border border-[var(--border-strong)] px-3 text-xs font-bold text-[var(--text-primary)] hover:border-gold-500 cursor-pointer"
             >
-              立即交卷
+              交卷
             </button>
           </div>
         </div>
 
-        <article className="surface-card rounded-2xl p-6 shadow-md space-y-5">
+        <article
+          ref={questionRef}
+          className="surface-card scroll-mt-[calc(var(--app-header-h,7rem)+4.5rem)] rounded-2xl p-4 shadow-md space-y-4 sm:p-6 sm:space-y-5"
+        >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -779,6 +835,7 @@ export function ExamCenterView({
                   {TRACK_META[qTrack].labelZh}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">Book {q.bookId}</span>
+                {isVideoQuiz(q) && <VideoSource bookId={q.bookId} newTab />}
                 {hideStemTranscript && (
                   <button
                     type="button"
@@ -795,7 +852,7 @@ export function ExamCenterView({
                   盲聽作答中 — 請點擊右側喇叭聆聽題目，或按上方「顯示題幹逐字稿」查看原文。
                 </div>
               ) : (
-                <h2 className="text-base font-bold leading-relaxed text-[var(--text-primary)] sm:text-lg">
+                <h2 lang="en" className="text-base font-bold leading-relaxed text-[var(--text-primary)] sm:text-lg">
                   {q.stemEn}
                 </h2>
               )}
@@ -811,7 +868,7 @@ export function ExamCenterView({
             </button>
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-2 sm:gap-3">
             {q.options.map((opt, idx) => {
               const selected = answers[q.id] === idx;
               return (
@@ -819,7 +876,7 @@ export function ExamCenterView({
                   key={idx}
                   type="button"
                   onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: idx }))}
-                  className={`flex items-center gap-3 rounded-xl border p-4 text-left text-sm font-semibold transition cursor-pointer ${
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm font-semibold transition sm:p-4 cursor-pointer ${
                     selected
                       ? 'border-gold-500 bg-[var(--gold-badge-bg)] text-[var(--text-primary)] ring-2 ring-gold-400/50'
                       : 'surface-elevated hover:border-[var(--border-strong)]'
@@ -834,18 +891,19 @@ export function ExamCenterView({
                   >
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  <span>{opt}</span>
+                  <span lang="en">{opt}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-4">
+          {/* 題目比畫面長時，上一題／下一題固定在畫面底部 */}
+          <div className="sticky bottom-0 z-10 -mx-4 -mb-4 flex items-center justify-between rounded-b-2xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:-mb-6 sm:px-6 sm:pt-3 sm:pb-3">
             <button
               type="button"
               disabled={currentIdx === 0}
               onClick={() => setCurrentIdx((prev) => Math.max(0, prev - 1))}
-              className="rounded-lg border border-[var(--border-strong)] px-4 min-h-9 py-2 text-xs font-bold disabled:opacity-40 cursor-pointer"
+              className="min-h-11 rounded-lg border border-[var(--border-strong)] px-5 text-sm font-bold disabled:opacity-40 cursor-pointer"
             >
               上一題
             </button>
@@ -853,7 +911,7 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() => setCurrentIdx((prev) => prev + 1)}
-                className="rounded-lg bg-[#0a1e3d] px-4 min-h-9 py-2 text-xs font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
+                className="min-h-11 rounded-lg bg-[#0a1e3d] px-5 text-sm font-bold text-gold-300 hover:bg-[#143566] cursor-pointer"
               >
                 下一題 →
               </button>
@@ -861,7 +919,7 @@ export function ExamCenterView({
               <button
                 type="button"
                 onClick={() => setConfirmingSubmit(true)}
-                className="rounded-lg bg-gold-400 px-5 min-h-9 py-2 text-xs font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
+                className="min-h-11 rounded-lg bg-gold-400 px-5 text-sm font-extrabold text-navy-950 hover:bg-gold-300 cursor-pointer"
               >
                 完成並查看結果
               </button>
@@ -1102,7 +1160,7 @@ export function ExamCenterView({
               return (
                 <article key={q.id} className="surface-card rounded-xl p-5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {ok ? (
                         <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
                       ) : (
@@ -1111,6 +1169,7 @@ export function ExamCenterView({
                       <span className="font-mono text-xs text-[var(--text-muted)]">
                         Book {q.bookId} · {TRACK_META[getQuestionTrack(q.bookId)].labelZh} · {q.skill}
                       </span>
+                      {isVideoQuiz(q) && <VideoSource bookId={q.bookId} />}
                     </div>
                     <button
                       type="button"
@@ -1121,22 +1180,26 @@ export function ExamCenterView({
                       <Volume2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <p className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>
+                  <p lang="en" className="text-sm font-bold text-[var(--text-primary)]">{q.stemEn}</p>
                   <p className="text-xs text-[var(--text-secondary)]">
                     你的答案：
                     <strong className={ok ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'}>
-                      {picked !== undefined
-                        ? `${String.fromCharCode(65 + picked)}. ${q.options[picked]}`
-                        : '未作答'}
+                      {picked !== undefined ? (
+                        <span lang="en">
+                          {String.fromCharCode(65 + picked)}. {q.options[picked]}
+                        </span>
+                      ) : (
+                        '未作答'
+                      )}
                     </strong>
                     {' · '}
                     正確答案：
-                    <strong className="text-[var(--success-text)]">
+                    <strong lang="en" className="text-[var(--success-text)]">
                       {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
                     </strong>
                   </p>
                   <div className="surface-elevated rounded-lg p-3 text-xs leading-relaxed">
-                    <p>{q.explanationEn}</p>
+                    <p lang="en">{q.explanationEn}</p>
                     {!immersionMode && <p className="mt-1 font-medium">{q.explanationZh}</p>}
                   </div>
                 </article>

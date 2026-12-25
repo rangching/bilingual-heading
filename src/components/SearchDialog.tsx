@@ -19,6 +19,7 @@ export function SearchDialog({
   onJumpToBook,
 }: SearchDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export function SearchDialog({
     if (!dialog) return;
     if (isOpen && !dialog.open) {
       dialog.showModal();
+      // showModal 會把焦點給第一個按鈕（關閉鈕），所以自己移到輸入框
+      inputRef.current?.focus();
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }
@@ -161,8 +164,8 @@ export function SearchDialog({
 
       <div className="border-b border-[var(--border-subtle)] p-4">
         <input
+          ref={inputRef}
           type="search"
-          autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="輸入關鍵字，例如：galley、Present Perfect、would you mind、OOD..."
@@ -221,7 +224,7 @@ export function SearchDialog({
                     className="flex-1 text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-[var(--text-primary)]">{item.word}</span>
+                      <span lang="en" className="font-bold text-[var(--text-primary)]">{item.word}</span>
                       <span className="font-mono text-[11px] text-[var(--text-muted)]">
                         {item.ipa}
                       </span>
@@ -257,7 +260,7 @@ export function SearchDialog({
                 <div key={ac.abbr} className="surface-elevated rounded-lg p-3 text-xs">
                   <span className="font-mono font-bold text-[var(--accent-navy)]">{ac.abbr}</span>
                   <span className="mx-2 text-[var(--text-muted)]">—</span>
-                  <span className="font-medium text-[var(--text-primary)]">{ac.fullEn}</span>
+                  <span lang="en" className="font-medium text-[var(--text-primary)]">{ac.fullEn}</span>
                   <p className="mt-1 text-[var(--text-secondary)]">{ac.meaningZh}</p>
                 </div>
               ))}
@@ -269,7 +272,7 @@ export function SearchDialog({
           results.vocab.length === 0 &&
           results.lessons.length === 0 &&
           results.acronyms.length === 0 && (
-            <div className="py-10 text-center text-sm text-[var(--text-muted)]">
+            <div role="status" className="py-10 text-center text-sm text-[var(--text-muted)]">
               找不到與「{query}」相符的課程或單字，請嘗試其他關鍵字。
             </div>
           )}

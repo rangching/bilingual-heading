@@ -29,7 +29,7 @@ import type {
 } from './types/curriculum';
 import { lazyPage } from './utils/lazyPage';
 import { pageTitle, parseHash, scrollToTop, toHash, type LessonNumber, type Route } from './utils/route';
-import { preloadAudioManifest, stopSpeaking } from './utils/speech';
+import { HAS_AUDIO, preloadAudioManifest, stopSpeaking } from './utils/speech';
 import {
   DEFAULT_PROGRESS,
   loadProgress,
@@ -202,6 +202,10 @@ export function App() {
       setVideoBookId(videoBookOf(route));
       setActiveView(route.view);
     };
+    // 直接開啟無法辨識的網址時，也改成實際顯示頁面的網址
+    if (window.location.hash && window.location.hash !== currentHashRef.current) {
+      window.history.replaceState(null, '', currentHashRef.current);
+    }
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -468,7 +472,11 @@ export function App() {
         <p className="mt-1 px-4 font-semibold text-[var(--text-secondary)]">
           本站為個人製作的自學網站，與任何學校、軍事機構及 DLIELC 均無隸屬或授權關係，內容不代表其立場。
         </p>
-        <p className="mt-1">教材朗讀由 AI 合成語音錄製，無法播放時改用瀏覽器內建語音。</p>
+        <p className="mt-1">
+          {HAS_AUDIO
+            ? '教材朗讀由 AI 合成語音錄製，無法播放時改用瀏覽器內建語音。'
+            : '教材朗讀使用瀏覽器內建語音，音色依裝置而異。'}
+        </p>
       </footer>
 
       <PageErrorBoundary>

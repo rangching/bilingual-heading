@@ -227,7 +227,7 @@ export function ListeningLabPanel({
                   {isPlaying
                     ? '正在以美式語音朗讀對話與問題…請專心聆聽'
                     : revealResult
-                    ? `問題：${item.questionEn}`
+                    ? <>問題：<span lang="en">{item.questionEn}</span></>
                     : '題目逐字稿已隱藏（模擬 ALCPT 聽力），請點擊「播放聽力」後直接選出正確答案。'}
                 </span>
               </div>
@@ -252,7 +252,7 @@ export function ListeningLabPanel({
                       <span className="mr-2 font-mono font-bold">
                         {String.fromCharCode(65 + optIdx)}.
                       </span>
-                      {opt}
+                      <span lang="en">{opt}</span>
                     </button>
                   );
                 })}
@@ -272,7 +272,7 @@ export function ListeningLabPanel({
                       {picked === item.correctIndex
                         ? '答對了！'
                         : `正解為 ${String.fromCharCode(65 + item.correctIndex)}。`}
-                      {' · '}關鍵訊號詞：<code className="badge-gold rounded px-1.5 py-0.5 font-mono">{item.keySignal}</code>
+                      {' · '}關鍵訊號詞：<code lang="en" className="badge-gold rounded px-1.5 py-0.5 font-mono">{item.keySignal}</code>
                     </span>
                     <button
                       type="button"
@@ -297,13 +297,13 @@ export function ListeningLabPanel({
                       {item.scriptTurns.map((t, i) => (
                         <div key={i}>
                           <span className="font-bold text-[var(--accent-navy)]">{t.speaker}: </span>
-                          <span className="font-medium text-[var(--text-primary)]">{t.textEn}</span>
+                          <span lang="en" className="font-medium text-[var(--text-primary)]">{t.textEn}</span>
                           {!immersionMode && (
                             <p className="pl-2 text-[var(--text-secondary)]">{t.textZh}</p>
                           )}
                         </div>
                       ))}
-                      <div className="border-t border-[var(--border-subtle)] pt-2 font-bold text-[var(--accent-gold)]">
+                      <div lang="en" className="border-t border-[var(--border-subtle)] pt-2 font-bold text-[var(--accent-gold)]">
                         Q: {item.questionEn}
                       </div>
                     </div>

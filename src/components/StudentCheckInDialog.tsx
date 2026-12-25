@@ -63,6 +63,8 @@ export function StudentCheckInDialog({
       setStudentId(identity?.studentId || '');
       setDisplayName(identity?.displayName || '');
       dialog.showModal();
+      // showModal 會把焦點給第一個按鈕（關閉鈕），所以自己移到第一個欄位
+      dialog.querySelector<HTMLElement>('#checkin-cohort')?.focus();
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }

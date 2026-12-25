@@ -1,9 +1,11 @@
 import type {
   ExamSubmissionRecord,
+  RecordSource,
   StudentProfileRecord,
   WeakQuestionStat,
 } from '../types/analytics';
 import type { AppProgressState, VocabItem } from '../types/curriculum';
+import { TOTAL_LESSONS } from '../data/bookIndex';
 import { SITE_NAME, SITE_NAME_EN, SITE_SLUG } from '../data/site';
 import {
   ALL_ADVANCED_BOOKS,
@@ -12,6 +14,13 @@ import {
   CURRICULUM_STATS,
   getAdvancedUpgrade,
 } from '../data/books';
+
+const SOURCE_LABELS = { cloud: '雲端', local: '本機', demo: '示範（虛構）' } as const;
+
+/** 含示範學員時，檔名加上 DEMO，避免流出後被當成真實資料。 */
+function demoTag(rows: Array<{ source?: RecordSource }>): string {
+  return rows.some((r) => r.source === 'demo') ? 'DEMO-' : '';
+}
 
 function downloadFile(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -25,8 +34,13 @@ function downloadFile(filename: string, content: string, mimeType: string): void
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * 姓名、班隊等欄位由使用者自行輸入，開頭是 = + - @ 時 Excel 會當成公式執行，
+ * 所以前面補一個單引號變成純文字；純數字不處理。
+ */
 function escapeCsvCell(value: string): string {
-  const cleaned = value.replace(/\r?\n/g, ' ');
+  let cleaned = value.replace(/[\r\n\t]+/g, ' ');
+  if (/^\s*[=+\-@＝＋－＠]/.test(cleaned) && !/^[+-]?\d+(\.\d+)?$/.test(cleaned)) cleaned = `'${cleaned}`;
   if (cleaned.includes(',') || cleaned.includes('"')) {
     return `"${cleaned.replace(/"/g, '""')}"`;
   }
@@ -141,12 +155,13 @@ export function exportSchoolRosterCsv(
   const trackLabel = (t: StudentProfileRecord['assignedTrack']) =>
     t === 'advanced' ? '精進班' : t === 'reserve' ? '儲備班' : t === 'basic' ? '初級班' : '未分級';
   const header = [
+    '資料來源',
     '班隊',
     '學號',
     '姓名',
     '分級班別',
     '前測分數',
-    '已修課數(滿120)',
+    `已修課數(滿${TOTAL_LESSONS})`,
     '修課完成率(%)',
     '實作操練完成數',
     '影片完成數',
@@ -165,13 +180,14 @@ export function exportSchoolRosterCsv(
   const pct = (c: number, t: number) => (t > 0 ? Math.round((c / t) * 100) : '');
   const rows = profiles.map((p) =>
     [
+      SOURCE_LABELS[p.source ?? 'cloud'],
       p.classCohort,
       p.studentId,
       p.displayName,
       trackLabel(p.assignedTrack),
       p.placementScore ?? '',
       p.completedLessonsCount,
-      Math.round((p.completedLessonsCount / 120) * 100),
+      Math.round((p.completedLessonsCount / TOTAL_LESSONS) * 100),
       p.practiceCompletedCount,
       p.completedVideos.length,
       p.masteredVocabCount,
@@ -196,7 +212,7 @@ export function exportSchoolRosterCsv(
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `${SITE_SLUG}-roster-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${demoTag(profiles)}${SITE_SLUG}-roster-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );
@@ -207,6 +223,7 @@ export function exportExamSubmissionsCsv(
   cohortLabel = 'all'
 ): void {
   const header = [
+    '資料來源',
     '提交時間',
     '班隊',
     '學號',
@@ -224,6 +241,7 @@ export function exportExamSubmissionsCsv(
   ];
   const rows = submissions.map((s) =>
     [
+      SOURCE_LABELS[s.source ?? 'cloud'],
       s.submittedAt.slice(0, 19).replace('T', ' '),
       s.classCohort,
       s.studentId,
@@ -245,16 +263,18 @@ export function exportExamSubmissionsCsv(
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `${SITE_SLUG}-exam-records-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${demoTag(submissions)}${SITE_SLUG}-exam-records-${cohortLabel}-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );
 }
 
-export function exportWeakQuestionsCsv(weakRows: WeakQuestionStat[]): void {
-  const header = ['題號', '冊別', '題型', '錯誤次數', '受影響人數', '題幹', '正確答案', '解析'];
+export function exportWeakQuestionsCsv(weakRows: WeakQuestionStat[], includesDemo: boolean): void {
+  const source = includesDemo ? '含示範（虛構）學員' : '雲端';
+  const header = ['資料來源', '題號', '冊別', '題型', '錯誤次數', '受影響人數', '題幹', '正確答案', '解析'];
   const rows = weakRows.map((w) =>
     [
+      source,
       w.questionId,
       `Book ${w.bookId}`,
       w.skill,
@@ -270,7 +290,7 @@ export function exportWeakQuestionsCsv(weakRows: WeakQuestionStat[]): void {
 
   const csvContent = `\uFEFF${[header.join(','), ...rows].join('\r\n')}`;
   downloadFile(
-    `${SITE_SLUG}-weak-questions-${new Date().toISOString().slice(0, 10)}.csv`,
+    `${includesDemo ? 'DEMO-' : ''}${SITE_SLUG}-weak-questions-${new Date().toISOString().slice(0, 10)}.csv`,
     csvContent,
     'text/csv;charset=utf-8'
   );

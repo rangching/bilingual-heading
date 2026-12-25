@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import type { QuizQuestion } from '../types/curriculum';
+import { shuffleOptions } from '../utils/quizOptions';
 
 interface VideoQuizProps {
   quizzes: QuizQuestion[];
@@ -8,7 +9,9 @@ interface VideoQuizProps {
   onSubmit: (wrongIds: string[], correctIds: string[]) => void;
 }
 
-export function VideoQuiz({ quizzes, immersionMode, onSubmit }: VideoQuizProps) {
+export function VideoQuiz({ quizzes: source, immersionMode, onSubmit }: VideoQuizProps) {
+  // 同一次作答選項順序固定，按「再做一次」才重排
+  const [quizzes, setQuizzes] = useState(() => source.map(shuffleOptions));
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -40,7 +43,7 @@ export function VideoQuiz({ quizzes, immersionMode, onSubmit }: VideoQuizProps) 
           <legend className="sr-only">第 {idx + 1} 題</legend>
           <p className="text-sm font-bold leading-relaxed text-[var(--text-primary)] sm:text-base">
             <span className="mr-2 font-mono text-[var(--accent-gold)]">{idx + 1}.</span>
-            {q.stemEn}
+            <span lang="en">{q.stemEn}</span>
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {q.options.map((opt, optIdx) => {
@@ -65,7 +68,7 @@ export function VideoQuiz({ quizzes, immersionMode, onSubmit }: VideoQuizProps) 
                   } ${style}`}
                 >
                   <span className="mr-2 font-mono font-bold">{String.fromCharCode(65 + optIdx)}.</span>
-                  {opt}
+                  <span lang="en">{opt}</span>
                 </button>
               );
             })}
@@ -75,7 +78,7 @@ export function VideoQuiz({ quizzes, immersionMode, onSubmit }: VideoQuizProps) 
               <p className={`font-bold ${isRight(q) ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'}`}>
                 {isRight(q) ? '答對了' : `答錯了，正確答案是 ${String.fromCharCode(65 + q.correctIndex)}`}
               </p>
-              <p className="mt-1">{q.explanationEn}</p>
+              <p lang="en" className="mt-1">{q.explanationEn}</p>
               {!immersionMode && <p className="mt-1">{q.explanationZh}</p>}
             </div>
           )}
@@ -91,6 +94,7 @@ export function VideoQuiz({ quizzes, immersionMode, onSubmit }: VideoQuizProps) 
           <button
             type="button"
             onClick={() => {
+              setQuizzes(source.map(shuffleOptions));
               setAnswers({});
               setSubmitted(false);
             }}

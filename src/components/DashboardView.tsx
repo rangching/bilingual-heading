@@ -143,7 +143,7 @@ export function DashboardView({
               <p className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
                 ECL {book.eclTarget}
               </p>
-              <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
+              <h3 lang="en" className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
                 {book.titleEn}
               </h3>
             </div>
@@ -209,7 +209,7 @@ export function DashboardView({
               <p className="font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-gold)] uppercase">
                 ECL {book.eclTarget} · {isReserve ? '儲備班' : book.level === 5 ? '精進班 L5' : '精進班 L4'}
               </p>
-              <h3 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
+              <h3 lang="en" className="text-sm font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-navy)]">
                 {book.titleEn}
               </h3>
             </div>

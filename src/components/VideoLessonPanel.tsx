@@ -203,7 +203,7 @@ export function VideoLessonPanel({
           格線項目只能在自己那一列內固定，所以單欄時用 flex 而不是 grid。 */}
       <div className="flex flex-col gap-5 xl:grid xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 max-lg:contents lg:space-y-4">
-          <div className="relative aspect-video overflow-hidden rounded-xl bg-[#061327] max-lg:portrait:sticky max-lg:portrait:top-[var(--app-header-h,7rem)] max-lg:portrait:z-10 max-lg:portrait:shadow-lg">
+          <div className="video-frame relative aspect-video overflow-hidden rounded-xl bg-[#061327] max-lg:portrait:sticky max-lg:portrait:top-[var(--app-header-h,7rem)] max-lg:portrait:z-10 max-lg:portrait:shadow-lg">
             <div ref={hostRef} className="absolute inset-0 [&>iframe]:h-full [&>iframe]:w-full" />
             {status === 'idle' && (
               <button
@@ -344,7 +344,7 @@ export function VideoLessonPanel({
                     </span>
                     <span className="min-w-0">
                       {line.en && (
-                        <span className="block text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
+                        <span lang="en" className="block text-sm font-semibold leading-relaxed text-[var(--text-primary)]">
                           {line.en}
                         </span>
                       )}
