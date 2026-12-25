@@ -30,7 +30,7 @@ import {
   getBookEnrichment,
 } from '../data/books';
 import { VIDEO_BOOKS } from '../data/bookIndex';
-import { getPublishedVideo } from '../data/videos';
+import { bookTranscriptPath, getPublishedVideo } from '../data/videos';
 import type { AppProgressState, SpeechRate } from '../types/curriculum';
 import { speakDialogue, speakText, stopSpeaking, vocabParts } from '../utils/speech';
 import { GrammarDrillsPanel } from './GrammarDrillsPanel';
@@ -589,6 +589,7 @@ export function CurriculumView({
           <VideoLessonPanel
             key={videoUnit.id}
             unit={videoUnit}
+            transcriptPath={bookTranscriptPath(videoUnit.bookId)}
             completed={progress.completedVideos.includes(videoUnit.id)}
             immersionMode={immersionMode}
             onComplete={onCompleteVideo}

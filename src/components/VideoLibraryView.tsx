@@ -1,7 +1,7 @@
 import { ArrowLeft, BookOpen, CheckCircle2, Play } from 'lucide-react';
 import { BOOK_SUMMARIES, VIDEO_BOOKS } from '../data/bookIndex';
 import { TRACK_META } from '../data/trackMeta';
-import { VIDEO_UNITS, getPublishedVideo } from '../data/videos';
+import { VIDEO_UNITS, bookTranscriptPath, getPublishedVideo } from '../data/videos';
 import type { AppProgressState } from '../types/curriculum';
 import { formatClock } from '../utils/videoWatch';
 import { VideoLessonPanel } from './VideoLessonPanel';
@@ -79,6 +79,7 @@ export function VideoLibraryView({
         <VideoLessonPanel
           key={unit.id}
           unit={unit}
+          transcriptPath={bookTranscriptPath(unit.bookId)}
           completed={progress.completedVideos.includes(unit.id)}
           immersionMode={immersionMode}
           onComplete={onCompleteVideo}

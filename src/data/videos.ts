@@ -93,6 +93,10 @@ export const VIDEO_UNITS: VideoUnit[] = LESSONS.map((lesson) => ({
 /** 影片小測驗題，供錯題本與後台查題；不併入 390 題題庫，也不進前測與模擬考抽題。 */
 export const VIDEO_QUIZZES: QuizQuestion[] = VIDEO_UNITS.flatMap((v) => v.quizzes);
 
+export function bookTranscriptPath(bookId: number): string {
+  return `video/b${String(bookId).padStart(2, '0')}.json`;
+}
+
 export function getPublishedVideo(bookId: number): VideoUnit | undefined {
   return VIDEO_UNITS.find((v) => v.bookId === bookId && v.youtubeId);
 }

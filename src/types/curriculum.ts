@@ -24,6 +24,7 @@ export type AppView =
   | 'dashboard'
   | 'curriculum'
   | 'videos'
+  | 'news'
   | 'tenses'
   | 'vocab'
   | 'exam'
@@ -297,10 +298,58 @@ export interface VideoUnit {
   quizzes: QuizQuestion[];
 }
 
-/** 小節與逐字稿，放在 public/video/，由 scripts/build-video-unit.py 從影片輸出產生。 */
+/** 小節與逐字稿，放在 public/video/，由 scripts/build-video-unit.py 從影片輸出產生；時事週報的在 public/news/。 */
 export interface VideoTranscript {
   segments: Array<{ t: number; title: string }>;
   lines: Array<{ t: number; end: number; zh: string; en: string }>;
+}
+
+/** 看完影片的小測驗。時事週報的題目不屬於任何一冊，也沒有英文解說。 */
+export type VideoQuizQuestion = Pick<
+  QuizQuestion,
+  'id' | 'stemEn' | 'options' | 'correctIndex' | 'explanationZh'
+> & { explanationEn?: string };
+
+export type NewsTopic = 'ship' | 'ally' | 'strait' | 'law' | 'protocol';
+
+/** 時事週報列表用的摘要（src/data/news.json），由 scripts/build-news-unit.py 寫入。 */
+export interface NewsItem {
+  /** 週次＋主題，例如 2027-W01-law；也是網址與詳細資料的檔名 */
+  id: string;
+  /** ISO 週次，例如 2027-W01 */
+  week: string;
+  topic: NewsTopic;
+  titleEn: string;
+  titleZh: string;
+  summaryZh: string;
+  /** 資料期間；periodEnd 就是資料截止日（YYYY-MM-DD） */
+  periodStart: string;
+  periodEnd: string;
+  youtubeId: string;
+  durationSec: number;
+}
+
+export interface NewsSource {
+  name: string;
+  title: string;
+  url: string;
+  date: string;
+  /** 只支援背景說明，不是本週新聞 */
+  background: boolean;
+}
+
+/** 單支時事影片的詳細資料，放在 public/news/<id>.json，打開該頁才下載。 */
+export interface NewsDetail extends VideoTranscript {
+  id: string;
+  /** 截止日的補充，例如「航線統計至 12/6」；沒有就是空字串 */
+  dataNoteZh: string;
+  terms: Array<{ en: string; zh: string }>;
+  /** 重點句型與影片中的例句 */
+  patterns: Array<{ en: string; zh: string; exampleEn: string; exampleZh: string }>;
+  /** 「換你簡報」：依提示填空，再對照示範句 */
+  briefs: Array<{ pattern: string; hint: string; answerEn: string; answerZh: string }>;
+  quizzes: VideoQuizQuestion[];
+  sources: NewsSource[];
 }
 
 export interface AdvancedBookUpgrade {

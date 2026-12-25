@@ -14,7 +14,7 @@ export function shuffle<T>(items: T[]): T[] {
  * 打亂選項順序，正解編號一起換。作答期間要保存同一份結果，不要每次算圖重新呼叫。
  * 解說文字因此不能寫「選項 A」「第二個選項」，要引用選項原文；`npm run verify:data` 會檢查。
  */
-export function shuffleOptions(q: QuizQuestion): QuizQuestion {
+export function shuffleOptions<Q extends Pick<QuizQuestion, 'options' | 'correctIndex'>>(q: Q): Q {
   const order = shuffle(q.options.map((_, i) => i));
   return {
     ...q,

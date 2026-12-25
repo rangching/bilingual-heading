@@ -54,6 +54,9 @@ const CurriculumView = lazyPage(() =>
 const VideoLibraryView = lazyPage(() =>
   import('./components/VideoLibraryView').then((m) => ({ default: m.VideoLibraryView }))
 );
+const NewsView = lazyPage(() =>
+  import('./components/NewsView').then((m) => ({ default: m.NewsView }))
+);
 const TenseMatrixView = lazyPage(() =>
   import('./components/TenseMatrixView').then((m) => ({ default: m.TenseMatrixView }))
 );
@@ -95,6 +98,10 @@ function videoBookOf(route: Route): number | null {
   return route.view === 'videos' ? route.bookId : null;
 }
 
+function newsIdOf(route: Route): string | null {
+  return route.view === 'news' ? route.newsId : null;
+}
+
 function withRoute(progress: AppProgressState, route: Route): AppProgressState {
   if (route.view !== 'curriculum') return progress;
   if (progress.lastBookId === route.bookId && progress.lastLessonNumber === route.lessonNumber) {
@@ -107,6 +114,9 @@ export function App() {
   const [activeView, setActiveView] = useState<AppView>(() => parseHash(window.location.hash).view);
   const [videoBookId, setVideoBookId] = useState<number | null>(() =>
     videoBookOf(parseHash(window.location.hash))
+  );
+  const [newsId, setNewsId] = useState<string | null>(() =>
+    newsIdOf(parseHash(window.location.hash))
   );
   const [progress, setProgress] = useState<AppProgressState>(() =>
     withRoute(loadProgress(), parseHash(window.location.hash))
@@ -200,6 +210,7 @@ export function App() {
       stopSpeaking();
       setProgress((prev) => withRoute(prev, route));
       setVideoBookId(videoBookOf(route));
+      setNewsId(newsIdOf(route));
       setActiveView(route.view);
     };
     // 直接開啟無法辨識的網址時，也改成實際顯示頁面的網址
@@ -216,9 +227,11 @@ export function App() {
         ? { view: activeView, bookId: progress.lastBookId, lessonNumber: progress.lastLessonNumber }
         : activeView === 'videos'
         ? { view: activeView, bookId: videoBookId }
+        : activeView === 'news'
+        ? { view: activeView, newsId }
         : { view: activeView }
     );
-  }, [activeView, videoBookId, progress.lastBookId, progress.lastLessonNumber]);
+  }, [activeView, videoBookId, newsId, progress.lastBookId, progress.lastLessonNumber]);
 
   // 首頁顯示後趁閒置預先下載教材；省流量模式不預載
   useEffect(() => {
@@ -255,6 +268,8 @@ export function App() {
         ? { view, bookId: progress.lastBookId, lessonNumber: progress.lastLessonNumber }
         : view === 'videos'
         ? { view, bookId: null }
+        : view === 'news'
+        ? { view, newsId: null }
         : { view }
     );
   };
@@ -403,6 +418,14 @@ export function App() {
                 onOpenBook={(bookId) => handleOpenBook(bookId)}
                 onCompleteVideo={handleCompleteVideo}
                 onSubmitQuiz={handleSubmitVideoQuiz}
+              />
+            )}
+
+            {activeView === 'news' && (
+              <NewsView
+                newsId={newsId}
+                immersionMode={immersionMode}
+                onOpenNews={(id) => navigate({ view: 'news', newsId: id })}
               />
             )}
 

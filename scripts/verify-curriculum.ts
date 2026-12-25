@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import {
   ALL_ADVANCED_BOOKS,
   ALL_BOOKS,
@@ -20,8 +20,10 @@ import {
 } from '../src/data/books/index.ts';
 import { TENSE_CONTRASTS, TENSE_MATRIX } from '../src/data/tenseMatrix.ts';
 import { MILITARY_ACRONYMS, NAVAL_COMMAND_PHRASES, NAVY_RANKS } from '../src/data/navyReference.ts';
+import newsData from '../src/data/news.json';
+import { NEWS_TOPICS } from '../src/data/newsTopics.ts';
 import { VIDEO_UNITS } from '../src/data/videos.ts';
-import type { VideoTranscript } from '../src/types/curriculum.ts';
+import type { NewsDetail, NewsItem, VideoTranscript } from '../src/types/curriculum.ts';
 import { computeBookIndex } from './book-index.ts';
 
 function assert(condition: boolean, message: string): void {
@@ -172,6 +174,20 @@ for (const q of [...ALL_QUIZZES, ...VIDEO_UNITS.flatMap((v) => v.quizzes)]) {
   );
 }
 
+function checkTranscript(id: string, durationSec: number, { segments, lines }: VideoTranscript): void {
+  assert(segments.length >= 2 && lines.length >= 1, `${id} 小節或逐字稿是空的`);
+  for (const [name, items] of [['小節', segments], ['逐字稿', lines]] as const) {
+    items.forEach((item, i) => {
+      assert(i === 0 || item.t > items[i - 1].t, `${id} ${name}第 ${i + 1} 項時間沒有遞增`);
+      assert(item.t >= 0 && item.t < durationSec, `${id} ${name}第 ${i + 1} 項超出片長`);
+    });
+  }
+  lines.forEach((l, i) => {
+    assert(l.end > l.t, `${id} 逐字稿第 ${i + 1} 句結束時間早於開始`);
+    assert(Boolean(l.zh || l.en), `${id} 逐字稿第 ${i + 1} 句沒有文字`);
+  });
+}
+
 const videoBookIds = new Set<number>();
 for (const v of VIDEO_UNITS) {
   assert(v.bookId >= 1 && v.bookId <= 30 && !videoBookIds.has(v.bookId), `${v.id} 冊別無效或重複`);
@@ -188,18 +204,55 @@ for (const v of VIDEO_UNITS) {
   assert(/^[\w-]{11}$/.test(v.youtubeId), `${v.id} YouTube 編號格式錯誤：${v.youtubeId}`);
   assert(v.durationSec > 0, `${v.id} 缺少片長`);
   assert(existsSync(file), `${v.id} 已上線但缺少逐字稿檔，請執行 scripts/build-video-unit.py`);
-  const { segments, lines } = JSON.parse(readFileSync(file, 'utf-8')) as VideoTranscript;
-  assert(segments.length >= 2 && lines.length >= 1, `${v.id} 小節或逐字稿是空的`);
-  for (const [name, items] of [['小節', segments], ['逐字稿', lines]] as const) {
-    items.forEach((item, i) => {
-      assert(i === 0 || item.t > items[i - 1].t, `${v.id} ${name}第 ${i + 1} 項時間沒有遞增`);
-      assert(item.t >= 0 && item.t < v.durationSec, `${v.id} ${name}第 ${i + 1} 項超出片長`);
-    });
+  checkTranscript(v.id, v.durationSec, JSON.parse(readFileSync(file, 'utf-8')) as VideoTranscript);
+}
+
+// 時事週報：列出的每一支都要能播放、有測驗與出處
+const newsIds = new Set<string>();
+for (const n of newsData as NewsItem[]) {
+  assert(!newsIds.has(n.id), `重複的時事影片：${n.id}`);
+  newsIds.add(n.id);
+  assert(/^\d{4}-W\d{2}$/.test(n.week) && n.id === `${n.week}-${n.topic}`, `${n.id} 代號與週次、主題不符`);
+  assert(NEWS_TOPICS.some((t) => t.id === n.topic), `${n.id} 主題無效：${n.topic}`);
+  assert(Boolean(n.titleEn && n.titleZh && n.summaryZh), `${n.id} 缺少標題或摘要`);
+  assert(/^[\w-]{11}$/.test(n.youtubeId ?? ''), `${n.id} 缺少影片編號或格式錯誤：${n.youtubeId}`);
+  assert(n.durationSec > 0, `${n.id} 缺少片長`);
+  assert(
+    [n.periodStart, n.periodEnd].every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) && n.periodStart <= n.periodEnd,
+    `${n.id} 資料期間無效`
+  );
+
+  const file = new URL(`../public/news/${n.id}.json`, import.meta.url);
+  assert(existsSync(file), `${n.id} 缺少逐字稿檔，請執行 scripts/build-news-unit.py`);
+  const raw = readFileSync(file, 'utf-8');
+  assert(!/官校|海官|校徽|ROCNA/i.test(raw + JSON.stringify(n)), `${n.id} 出現不可使用的校名字詞`);
+  const d = JSON.parse(raw) as NewsDetail;
+  assert(d.id === n.id, `${n.id} 詳細資料的代號不符：${d.id}`);
+  checkTranscript(n.id, n.durationSec, d);
+  assert(d.terms.length >= 1 && d.patterns.length >= 1, `${n.id} 缺少術語或句型`);
+  assert(d.quizzes.length === 3, `${n.id} 測驗應為 3 題，實際 ${d.quizzes.length}`);
+  for (const q of d.quizzes) {
+    assert(!quizIds.has(q.id), `重複的 quizId: ${q.id}`);
+    quizIds.add(q.id);
+    assert(
+      new Set(q.options).size === 4 && q.options.length === 4 && [0, 1, 2, 3].includes(q.correctIndex),
+      `${q.id} 選項重複或索引無效`
+    );
+    assert(!OPTION_POSITION.test(q.explanationZh), `${q.id} 解說用位置或字母指稱選項，請改成引用選項原文`);
   }
-  lines.forEach((l, i) => {
-    assert(l.end > l.t, `${v.id} 逐字稿第 ${i + 1} 句結束時間早於開始`);
-    assert(Boolean(l.zh || l.en), `${v.id} 逐字稿第 ${i + 1} 句沒有文字`);
-  });
+  assert(d.sources.length >= 1, `${n.id} 至少要有 1 個出處`);
+  for (const src of d.sources) {
+    assert(
+      src.url.startsWith('https://') && Boolean(src.name && src.title) && /^\d{4}-\d{2}-\d{2}$/.test(src.date),
+      `${n.id} 出處缺少單位、標題、日期或 https 網址：${src.url}`
+    );
+  }
+}
+// public/ 會整個公開，沒列在網站上的影片不能留下資料檔
+const newsDir = new URL('../public/news/', import.meta.url);
+for (const name of existsSync(newsDir) ? readdirSync(newsDir) : []) {
+  if (name.startsWith('.')) continue;
+  assert(newsIds.has(name.replace(/\.json$/, '')), `public/news/${name} 沒有列在 news.json，請刪除或重新產生`);
 }
 
 assert(

@@ -1,22 +1,24 @@
 import { useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
-import type { QuizQuestion } from '../types/curriculum';
+import type { VideoQuizQuestion } from '../types/curriculum';
 import { shuffleOptions } from '../utils/quizOptions';
 
 interface VideoQuizProps {
-  quizzes: QuizQuestion[];
+  quizzes: VideoQuizQuestion[];
+  /** 標題旁的說明：答錯的題目會怎麼處理 */
+  noteZh?: string;
   immersionMode: boolean;
   onSubmit: (wrongIds: string[], correctIds: string[]) => void;
 }
 
-export function VideoQuiz({ quizzes: source, immersionMode, onSubmit }: VideoQuizProps) {
+export function VideoQuiz({ quizzes: source, noteZh, immersionMode, onSubmit }: VideoQuizProps) {
   // 同一次作答選項順序固定，按「再做一次」才重排
   const [quizzes, setQuizzes] = useState(() => source.map(shuffleOptions));
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
   const answeredCount = Object.keys(answers).length;
-  const isRight = (q: QuizQuestion) => answers[q.id] === q.correctIndex;
+  const isRight = (q: VideoQuizQuestion) => answers[q.id] === q.correctIndex;
   const correctCount = quizzes.filter(isRight).length;
 
   const handleSubmit = () => {
@@ -34,7 +36,7 @@ export function VideoQuiz({ quizzes: source, immersionMode, onSubmit }: VideoQui
           看完小測驗
         </h2>
         <p className="text-xs text-[var(--text-secondary)]">
-          答錯的題目會加入錯題本；這 {quizzes.length} 題不列入 ECL 預估分數。
+          {noteZh ?? `答錯的題目會加入錯題本；這 ${quizzes.length} 題不列入 ECL 預估分數。`}
         </p>
       </div>
 
@@ -78,7 +80,7 @@ export function VideoQuiz({ quizzes: source, immersionMode, onSubmit }: VideoQui
               <p className={`font-bold ${isRight(q) ? 'text-[var(--success-text)]' : 'text-[var(--danger-text)]'}`}>
                 {isRight(q) ? '答對了' : `答錯了，正確答案是 ${String.fromCharCode(65 + q.correctIndex)}`}
               </p>
-              <p lang="en" className="mt-1">{q.explanationEn}</p>
+              {q.explanationEn && <p lang="en" className="mt-1">{q.explanationEn}</p>}
               {!immersionMode && <p className="mt-1">{q.explanationZh}</p>}
             </div>
           )}

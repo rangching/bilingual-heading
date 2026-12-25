@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CheckCircle2, ExternalLink, Play } from 'lucide-react';
-import type { VideoTranscript, VideoUnit } from '../types/curriculum';
+import type { VideoQuizQuestion, VideoTranscript, VideoUnit } from '../types/curriculum';
 import { stopSpeaking } from '../utils/speech';
 import {
   DONE_RATIO,
@@ -20,12 +20,23 @@ import {
 import { VideoQuiz } from './VideoQuiz';
 
 interface VideoLessonPanelProps {
-  unit: VideoUnit;
+  /** 小測驗可以晚一點才載入，還沒有題目時先不顯示 */
+  unit: Pick<VideoUnit, 'id' | 'youtubeId' | 'durationSec'> & { quizzes: VideoQuizQuestion[] };
+  /** 小節與逐字稿的檔案，相對於網站根目錄，例如 video/b01.json */
+  transcriptPath: string;
   completed: boolean;
   immersionMode: boolean;
   onComplete: (videoId: string) => void;
   onSubmitQuiz: (wrongIds: string[], correctIds: string[]) => void;
+  /** 播放器下方的 AI 生成說明 */
+  noticeZh?: string;
+  quizNoteZh?: string;
+  /** 放在逐字稿與小測驗之間的內容 */
+  children?: ReactNode;
 }
+
+const BOOK_NOTICE =
+  '影片旁白為 AI 語音，人物與場景插圖由 AI 生成；對話情節為教學虛構，不代表任何單位的規定或立場。';
 
 const POLL_MS = 500;
 const SAVE_EVERY_MS = 5000;
@@ -46,10 +57,14 @@ function lastIndexAt(items: Array<{ t: number }>, sec: number): number {
 /** 換影片時請用 key={unit.id} 重新掛載。 */
 export function VideoLessonPanel({
   unit,
+  transcriptPath,
   completed,
   immersionMode,
   onComplete,
   onSubmitQuiz,
+  noticeZh = BOOK_NOTICE,
+  quizNoteZh,
+  children,
 }: VideoLessonPanelProps) {
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | PlayerFailure>('idle');
   const [transcript, setTranscript] = useState<VideoTranscript | null>(null);
@@ -77,7 +92,7 @@ export function VideoLessonPanel({
 
   useEffect(() => {
     let alive = true;
-    fetch(`${import.meta.env.BASE_URL}video/b${String(unit.bookId).padStart(2, '0')}.json`)
+    fetch(`${import.meta.env.BASE_URL}${transcriptPath}`)
       .then((res) => {
         if (!res.ok) throw new Error(String(res.status));
         return res.json() as Promise<VideoTranscript>;
@@ -87,7 +102,7 @@ export function VideoLessonPanel({
     return () => {
       alive = false;
     };
-  }, [unit.bookId]);
+  }, [transcriptPath]);
 
   useEffect(
     () => () => {
@@ -282,7 +297,7 @@ export function VideoLessonPanel({
           </div>
 
           <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-            影片旁白為 AI 語音，人物與場景插圖由 AI 生成；對話情節為教學虛構，不代表任何單位的規定或立場。
+            {noticeZh}
           </p>
 
           {transcript && (
@@ -362,7 +377,16 @@ export function VideoLessonPanel({
         </section>
       </div>
 
-      <VideoQuiz quizzes={unit.quizzes} immersionMode={immersionMode} onSubmit={onSubmitQuiz} />
+      {children}
+
+      {unit.quizzes.length > 0 && (
+        <VideoQuiz
+          quizzes={unit.quizzes}
+          noteZh={quizNoteZh}
+          immersionMode={immersionMode}
+          onSubmit={onSubmitQuiz}
+        />
+      )}
     </div>
   );
 }
