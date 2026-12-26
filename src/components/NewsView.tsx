@@ -151,6 +151,9 @@ interface NewsCardProps {
   onOpen: () => void;
 }
 
+/** 片頭標題畫面。YouTube 自動截的縮圖每支都是同一張底圖，分不出主題。 */
+const posterOf = (id: string) => `${import.meta.env.BASE_URL}news/${id}.jpg`;
+
 function NewsCard({ item, immersionMode, onOpen }: NewsCardProps) {
   return (
     <button
@@ -160,7 +163,7 @@ function NewsCard({ item, immersionMode, onOpen }: NewsCardProps) {
     >
       <span className="relative block aspect-video w-full overflow-hidden bg-[#061327]">
         <img
-          src={`https://i.ytimg.com/vi/${item.youtubeId}/hqdefault.jpg`}
+          src={posterOf(item.id)}
           alt=""
           loading="lazy"
           className="absolute inset-0 h-full w-full object-cover opacity-80 transition group-hover:opacity-100"
@@ -265,6 +268,7 @@ function NewsLesson({ item, immersionMode, onBack }: NewsLessonProps) {
         immersionMode={immersionMode}
         onComplete={() => setCompleted(true)}
         onSubmitQuiz={() => {}}
+        posterUrl={posterOf(item.id)}
         noticeZh={NEWS_NOTICE}
         quizNoteZh={QUIZ_NOTE}
       >

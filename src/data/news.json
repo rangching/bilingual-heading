@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "id": "2026-W52-ship",
+    "week": "2026-W52",
+    "topic": "ship",
+    "titleEn": "New Aegis Destroyer Delivered",
+    "titleZh": "南韓海軍接收新神盾驅逐艦",
+    "summaryZh": "南韓海軍接收「茶山丁若鏞艦」，這是正祖大王級的二號艦。用這則新聞練習報尺寸與噸位、用被動語態描述裝備，以及分清楚已完成和預定的事。",
+    "periodStart": "2026-12-17",
+    "periodEnd": "2026-12-24",
+    "youtubeId": "dM_TS4Hi2Rc",
+    "durationSec": 227
+  },
+  {
+    "id": "2026-W52-ally",
+    "week": "2026-W52",
+    "topic": "ally",
+    "titleEn": "Closer Defense Ties, Different Approaches",
+    "titleZh": "菲越防務走近，做法不同",
+    "summaryZh": "一篇智庫文章談菲律賓與越南的防務合作。用它練習摘要報告、選對轉述動詞，以及用一句話開場簡報。",
+    "periodStart": "2026-12-17",
+    "periodEnd": "2026-12-24",
+    "youtubeId": "ltI8TBLM-ns",
+    "durationSec": 226
+  },
+  {
+    "id": "2026-W52-strait",
+    "week": "2026-W52",
+    "topic": "strait",
+    "titleEn": "Container Ships Return to Suez",
+    "titleZh": "貨櫃船回到蘇伊士運河",
+    "summaryZh": "貨櫃船走蘇伊士運河的次數，已經和繞行好望角差不多。用這則新聞練習描述航線、說明趨勢，以及轉述說法不一的消息。",
+    "periodStart": "2026-12-17",
+    "periodEnd": "2026-12-24",
+    "youtubeId": "7O29IzW-6s8",
+    "durationSec": 215
+  },
+  {
+    "id": "2026-W52-law",
+    "week": "2026-W52",
+    "topic": "law",
+    "titleEn": "Where Will the High Seas Treaty Secretariat Sit?",
+    "titleZh": "公海條約的秘書處，要設在哪裡？",
+    "summaryZh": "公海條約的首次締約方大會明年 1 月登場，秘書處所在地還有兩個申辦案。用這則新聞練習交代出處、並列兩種立場，以及談還沒定案的事。",
+    "periodStart": "2026-12-17",
+    "periodEnd": "2026-12-24",
+    "youtubeId": "8ryu-oJPnYQ",
+    "durationSec": 227
+  }
+]

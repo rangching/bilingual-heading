@@ -224,6 +224,7 @@ for (const n of newsData as NewsItem[]) {
 
   const file = new URL(`../public/news/${n.id}.json`, import.meta.url);
   assert(existsSync(file), `${n.id} 缺少逐字稿檔，請執行 scripts/build-news-unit.py`);
+  assert(existsSync(new URL(`../public/news/${n.id}.jpg`, import.meta.url)), `${n.id} 缺少縮圖，請執行 scripts/build-news-unit.py`);
   const raw = readFileSync(file, 'utf-8');
   assert(!/官校|海官|校徽|ROCNA/i.test(raw + JSON.stringify(n)), `${n.id} 出現不可使用的校名字詞`);
   const d = JSON.parse(raw) as NewsDetail;
@@ -252,7 +253,7 @@ for (const n of newsData as NewsItem[]) {
 const newsDir = new URL('../public/news/', import.meta.url);
 for (const name of existsSync(newsDir) ? readdirSync(newsDir) : []) {
   if (name.startsWith('.')) continue;
-  assert(newsIds.has(name.replace(/\.json$/, '')), `public/news/${name} 沒有列在 news.json，請刪除或重新產生`);
+  assert(newsIds.has(name.replace(/\.(json|jpg)$/, '')), `public/news/${name} 沒有列在 news.json，請刪除或重新產生`);
 }
 
 assert(

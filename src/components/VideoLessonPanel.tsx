@@ -28,6 +28,8 @@ interface VideoLessonPanelProps {
   immersionMode: boolean;
   onComplete: (videoId: string) => void;
   onSubmitQuiz: (wrongIds: string[], correctIds: string[]) => void;
+  /** 播放前的封面圖，不給就用 YouTube 的縮圖 */
+  posterUrl?: string;
   /** 播放器下方的 AI 生成說明 */
   noticeZh?: string;
   quizNoteZh?: string;
@@ -62,6 +64,7 @@ export function VideoLessonPanel({
   immersionMode,
   onComplete,
   onSubmitQuiz,
+  posterUrl,
   noticeZh = BOOK_NOTICE,
   quizNoteZh,
   children,
@@ -227,7 +230,7 @@ export function VideoLessonPanel({
                 className="group absolute inset-0 cursor-pointer text-left"
               >
                 <img
-                  src={`https://i.ytimg.com/vi/${unit.youtubeId}/hqdefault.jpg`}
+                  src={posterUrl ?? `https://i.ytimg.com/vi/${unit.youtubeId}/hqdefault.jpg`}
                   alt=""
                   className="h-full w-full object-cover opacity-60 transition group-hover:opacity-75"
                 />

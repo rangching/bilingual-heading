@@ -8,7 +8,8 @@
   build-news-unit.py --remove 2027-W01-law          下架：刪掉列表項目與詳細資料
 
 讀取 lesson.yaml、*_timeline.json（片長）、*_chapters.json（小節）、*_bilingual.srt（逐字稿），
-寫入 src/data/news.json（列表摘要）與 public/news/<id>.json（逐字稿、術語、句型、測驗、出處）。
+寫入 src/data/news.json（列表摘要）、public/news/<id>.json（逐字稿、術語、句型、測驗、出處）
+與 public/news/<id>.jpg（縮圖，取 1080p 成片第 4 秒的片頭標題畫面，需要 ffmpeg）。
 同一單元重複執行會覆蓋原本那筆，不會重複。沒有影片 ID，或影片在 YouTube 上還不能播放（私人、處理中），
 就拒絕寫入；離線時可加 --skip-playable-check 略過後者。執行後要再跑 npm run verify:data。
 """
@@ -16,6 +17,7 @@ import argparse
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 import urllib.error
 import urllib.request
@@ -140,6 +142,14 @@ def build(unit: Path, video_id: str) -> tuple[dict, dict]:
     return item, detail
 
 
+def write_poster(unit: Path, out: Path) -> None:
+    video = video_unit.one(unit / "output/1080p", "*.mp4")
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4", "-i", str(video), "-frames:v", "1",
+                        "-vf", "scale=640:360", "-q:v", "4", str(out)], capture_output=True, text=True)
+    if r.returncode or not out.exists():
+        sys.exit(f"✗ 縮圖沒有產生：{r.stderr[-300:]}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("unit", type=Path, nargs="?", help="weekly_brief/weeks/<週>/<主題> 資料夾")
@@ -162,7 +172,8 @@ def main() -> None:
         if all(n["id"] != a.remove for n in items):
             sys.exit(f"✗ 列表裡沒有 {a.remove}")
         items = [n for n in items if n["id"] != a.remove]
-        (detail_dir / f"{a.remove}.json").unlink(missing_ok=True)
+        for ext in ("json", "jpg"):
+            (detail_dir / f"{a.remove}.{ext}").unlink(missing_ok=True)
         done = f"✓ 已下架 {a.remove}"
     else:
         unit = a.unit.resolve()
@@ -176,6 +187,7 @@ def main() -> None:
         if not a.skip_playable_check:
             check_playable(video_id)
         detail_dir.mkdir(parents=True, exist_ok=True)
+        write_poster(unit, detail_dir / f"{unit_id}.jpg")
         (detail_dir / f"{unit_id}.json").write_text(
             json.dumps(detail, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
         items = [n for n in items if n["id"] != unit_id] + [item]
